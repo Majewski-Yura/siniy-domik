@@ -1,0 +1,697 @@
+<!doctype html><html lang="ru" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вода и отопление · Первая версия</title><style>
+/* Layout: drafting sheet — the plan is the hero figure, legend + tables below in a grid that stacks on phones */
+:root{
+  --paper:#EEF0EC; --sheet:#FBFBF9; --ink:#22262C; --muted:#646B74; --line:#D6D9D2;
+  --wall:#BFC4C8; --room:#FFFFFF; --furn:#F2E9E5; --furn-line:#D9C7C0;
+  --sock:#2950C2; --sock-soft:#C9D6FA; --power:#C2412D; --lamp:#B07400; --lamp-soft:#F6E1AA; --sw:#6E4A00;
+  --hl:#FFF1C9; --cl:40%;
+  --cold:#1C66C9; --hot:#CF3A2C; --sewer:#7B5626; --sewer-soft:#EADBC4; --wet:#E3EEFB; --sup:#D9480F; --ret:#8048C8; --wood:#C99B6B; --gsb:#D6D4CC; --mw:#F0CF5E; --ins:#2F9E6E; --wL:#8B4A1C; --wN:#1F62D6; --wPE:#2E9E4F; --wPEy:#E2C000;
+  --font:'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#121519; --sheet:#191D22; --ink:#DEE3E9; --muted:#97A0AA; --line:#2C323A;
+  --wall:#3A414A; --room:#1E2329; --furn:#2B2729; --furn-line:#4C4347;
+  --sock:#89A8FF; --sock-soft:#25335C; --power:#FF846F; --lamp:#F1B53C; --lamp-soft:#4A3A15; --sw:#F6CD78;
+  --hl:#3A3220; --cl:66%; --cold:#6FA8FF; --hot:#FF7B6B; --sewer:#D2A464; --sewer-soft:#3D3122; --wet:#1F2C3D; --sup:#FF8A4C; --ret:#C49BFF; --wood:#8A6A48; --gsb:#4C4F52; --mw:#857033; --ins:#5ED3A0; --wL:#D3915A; --wN:#6FA8FF; --wPE:#4CC27A; --wPEy:#D8BC2A; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#121519; --sheet:#191D22; --ink:#DEE3E9; --muted:#97A0AA; --line:#2C323A;
+  --wall:#3A414A; --room:#1E2329; --furn:#2B2729; --furn-line:#4C4347;
+  --sock:#89A8FF; --sock-soft:#25335C; --power:#FF846F; --lamp:#F1B53C; --lamp-soft:#4A3A15; --sw:#F6CD78;
+  --hl:#3A3220; --cl:66%; --cold:#6FA8FF; --hot:#FF7B6B; --sewer:#D2A464; --sewer-soft:#3D3122; --wet:#1F2C3D; --sup:#FF8A4C; --ret:#C49BFF; --wood:#8A6A48; --gsb:#4C4F52; --mw:#857033; --ins:#5ED3A0; --wL:#D3915A; --wN:#6FA8FF; --wPE:#4CC27A; --wPEy:#D8BC2A; color-scheme:dark }
+
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px;padding-block:28px 56px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4vw,36px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:19px;font-weight:600}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:grid;gap:8px}
+header p{margin:0;max-width:68ch;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;margin-top:4px}
+.stats b{font-size:18px;font-weight:600;color:var(--ink);margin-right:4px}
+.stats span{color:var(--muted)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar .lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--sheet);font-size:13px;cursor:pointer;user-select:none}
+.chip input{accent-color:var(--sock);margin:0}
+.chip:has(input:focus-visible){outline:2px solid var(--sock);outline-offset:2px}
+
+figure.plan{margin:0;background:var(--sheet);border:1px solid var(--line);border-radius:6px}
+.plan-scroll{overflow-x:auto}
+#plan,#wplan,#lplan{display:block;width:100%;min-width:760px;height:auto}
+figcaption{border-top:1px solid var(--line);padding:10px 16px;font-size:14px;min-height:44px;display:flex;align-items:center;gap:10px}
+figcaption .gtag{font-family:var(--mono);font-size:12px;padding:2px 8px;border-radius:4px;background:var(--hl);white-space:nowrap}
+figcaption .hint{color:var(--muted)}
+
+/* svg */
+#plan text,#wplan text{font-family:var(--font)}
+.wallfill{fill:var(--wall);stroke:var(--ink);stroke-width:.018}
+.room{fill:var(--room);stroke:var(--ink);stroke-width:.014}
+.opening{fill:var(--room)}
+.win{fill:var(--room);stroke:var(--ink);stroke-width:.012}
+.winl{stroke:var(--ink);stroke-width:.01}
+.leaf{stroke:var(--ink);stroke-width:.035;stroke-linecap:round}
+.swing{fill:none;stroke:var(--muted);stroke-width:.012}
+.furn{fill:var(--furn);stroke:var(--furn-line);stroke-width:.012}
+.furn-t{fill:var(--muted);font-size:.12px;text-anchor:middle;dominant-baseline:central}
+.ed-on{border-color:var(--sock)}
+.edpanel{display:grid;gap:6px;padding:12px 14px;border:1px dashed var(--sock);border-radius:8px;background:var(--sheet)}
+.edpanel .sub{margin:0}
+.edrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.edrow select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.edrow .btn:disabled{opacity:.45;cursor:default}
+.edcount{font-family:var(--mono);font-size:12px;color:var(--muted)}
+#plan.editing .el{cursor:grab;touch-action:none}
+#plan.editing .el.ed-sel{filter:drop-shadow(0 0 .05px var(--sock))}
+#plan.editing .el.ed-sel *{stroke:var(--sock)!important}
+#plan.placing{cursor:crosshair}
+#plan .edL{pointer-events:none}
+#plan .ed-way{fill:none;stroke:var(--sock);stroke-width:.03;stroke-dasharray:.07 .04;stroke-linejoin:round}
+#plan .ed-v{fill:var(--sheet);stroke:var(--sock);stroke-width:.02;pointer-events:all;cursor:grab;touch-action:none}
+#plan .ed-v.end{fill:var(--sock);pointer-events:none}
+#plan .ed-mid{fill:var(--sock);opacity:.55;pointer-events:all;cursor:copy;touch-action:none}
+#plan .ed-mid-t{fill:var(--sheet);font:700 .09px var(--mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#plan .ed-guide{stroke:var(--sock);stroke-width:.01;stroke-dasharray:.03 .03}
+#plan .ed-ghost{opacity:.55}
+#lplan text{font-family:var(--font)}
+#lplan .lp{cursor:grab;touch-action:none}
+#lplan .lp.drag{cursor:grabbing}
+#lplan .lp:hover .furn{stroke:var(--ink)}
+#lplan .lp.sel .furn{stroke:var(--cold);stroke-width:.028}
+#lplan .lp.bad .furn{stroke:var(--hot);stroke-width:.028;stroke-dasharray:.06 .04}
+#lplan .lp .furn-t{pointer-events:none;fill:var(--ink)}
+#lplan .lp.up .furn{fill-opacity:.25;stroke:var(--muted);stroke-dasharray:.05 .035}
+#lplan .lp-hb{fill:var(--furn-line);stroke:var(--furn-line)}
+#lplan .lp .furn-s{pointer-events:none;fill:var(--muted);font-family:var(--mono)!important;font-size:.085px;text-anchor:middle;dominant-baseline:central}
+#lplan .lp-fixed{pointer-events:none}
+#lplan .lp-rot{fill:var(--sheet);stroke:var(--cold);stroke-width:.018;cursor:grab;touch-action:none}
+#lplan .lp-stem{stroke:var(--cold);stroke-width:.012;pointer-events:none}
+#lplan .ldim{stroke:var(--cold);stroke-width:.012;pointer-events:none}
+#lplan .ldim-t{fill:var(--cold);font-family:var(--mono)!important;font-size:.11px;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--room);stroke-width:.035;pointer-events:none}
+#lplan .rl,#lplan .ra{pointer-events:none}
+#lplan.hide-dim .ldimL{display:none}
+#lplan .lo{cursor:grab;touch-action:none}
+#lplan .lo .lo-hit{fill:transparent;stroke:none}
+#lplan .lo:hover .win,#lplan .lo:hover .opening{stroke:var(--ink)}
+#lplan .lo.sel .win,#lplan .lo.sel .opening{stroke:var(--cold);stroke-width:.03}
+#lplan .lo.sel .leaf{stroke:var(--cold)}
+#lplan .lo .opening{stroke:var(--line);stroke-width:.01}
+#lplan .lp-size{fill:var(--cold);stroke:var(--sheet);stroke-width:.012;touch-action:none}
+#lplan .lp-size.x{cursor:ew-resize} #lplan .lp-size.y{cursor:ns-resize}
+.lsize input{width:64px;font:inherit;font-family:var(--mono);font-size:13px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.lsize input:disabled{opacity:.45}
+.toolbar .btn:disabled{opacity:.45;cursor:default}
+.dim{stroke:var(--muted);stroke-width:.01}
+.dim-t{fill:var(--muted);font-family:var(--mono)!important;font-size:.14px;text-anchor:middle}
+.ghost{fill:none;stroke:var(--muted);stroke-width:.02;stroke-dasharray:.1 .07}
+.ghost.thin{stroke-width:.012}
+.ghost-t{fill:var(--muted);font-size:.18px;font-weight:600;text-anchor:middle}
+.ghost-s{fill:var(--muted);font-size:.12px;text-anchor:middle}
+.fdoor{fill:none;stroke:var(--muted);stroke-width:.014;stroke-dasharray:.04 .03}
+.jb.stub .jb-c{stroke-dasharray:.03 .02}
+.h-sup.under,.h-ret.under{stroke-dasharray:.06 .04}
+.cap{fill:var(--ink)}
+.rl{fill:var(--ink);font-size:.2px;font-weight:600;text-anchor:middle}
+.ra{fill:var(--muted);font-family:var(--mono)!important;font-size:.12px;text-anchor:middle}
+.s-single,.s-double,.s-triple{fill:var(--room);stroke:var(--sock);stroke-width:.026}
+.s-ip44{fill:var(--sock-soft);stroke:var(--sock);stroke-width:.026}
+.s-power{fill:var(--power);stroke:var(--power);stroke-width:.026}
+.s-in,.s-tick{fill:none;stroke:var(--sock);stroke-width:.022}
+.s-tv{fill:var(--room);stroke:var(--sock);stroke-width:.022}
+.s-tvdot{fill:var(--sock)}
+.hgt{fill:var(--sock);font-family:var(--mono)!important;font-size:.105px;text-anchor:middle;dominant-baseline:central}
+.l-ring{fill:var(--room);stroke:var(--lamp);stroke-width:.026}
+.l-x{stroke:var(--lamp);stroke-width:.02}
+.l-dot{fill:var(--lamp)}
+.l-wall{fill:var(--lamp-soft);stroke:var(--lamp);stroke-width:.026}
+.l-out{fill:var(--lamp);stroke:var(--lamp);stroke-width:.026}
+.l-strip{stroke:var(--lamp);stroke-width:.055;stroke-dasharray:.13 .07}
+.l-fan{fill:var(--room);stroke:var(--muted);stroke-width:.022}
+.l-fan-t{fill:var(--muted);font-size:.15px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.sw-c{fill:var(--room);stroke:var(--sw);stroke-width:.022}
+.sw-l{stroke:var(--sw);stroke-width:.022;stroke-linecap:round}
+.wire{fill:none;stroke:var(--lamp);stroke-width:.016;stroke-dasharray:.06 .05;opacity:.75}
+.panel{fill:var(--ink)}
+.panel2{fill:var(--room);stroke:var(--ink);stroke-width:.018}
+.panel-t{fill:var(--ink);font-size:.14px;font-weight:700;text-anchor:end;dominant-baseline:central}
+.el{cursor:pointer}
+.el:focus{outline:none}
+.el:focus-visible > :first-child{stroke-width:.05}
+#plan.hide-sock .sock,#plan.hide-light .light,#plan.hide-light .sw,#plan.hide-wire .wire,#plan.hide-furn .furnL,#plan.hide-hgt .hgt,#plan.hide-cable .cableL,#plan.hide-jb .jbL,#plan.hide-x15 .x15,#plan.hide-x25 .x25{display:none}
+.cable{fill:none;stroke:hsl(var(--h) 62% var(--cl));stroke-width:.024;stroke-linejoin:round;stroke-linecap:round;cursor:pointer}
+.cable-drop{fill:hsl(var(--h) 62% var(--cl))}
+.cable.under{stroke-dasharray:.12 .07}
+.cable.x15{stroke-width:.015}
+.lowv{fill:none;stroke:var(--sw);stroke-width:.012;stroke-dasharray:.05 .03;stroke-linecap:round}
+.dev-r{fill:var(--sheet);stroke:var(--sw);stroke-width:.02}
+.dev-t{fill:var(--sw);font:700 .1px var(--mono);text-anchor:middle;dominant-baseline:central}
+.jb-c{fill:var(--sheet);stroke:hsl(var(--h) 62% var(--cl));stroke-width:.022}
+.jb-d{fill:hsl(var(--h) 62% var(--cl))}
+.cable.x25{stroke-width:.036}
+.s-under{stroke-dasharray:.05 .03}
+#plan.focus .el,#plan.focus .wire,#plan.focus .cable,#plan.focus .cable-drop{opacity:.1;transition:opacity .15s}
+#plan.focus .hl{opacity:1}
+@media (prefers-reduced-motion: reduce){#plan.focus .el,#plan.focus .wire{transition:none}}
+
+/* lower sections */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:22px}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:grid;gap:12px;min-width:0;align-content:start}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px}
+.lg{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.lg svg{width:34px;height:34px;flex:none;background:var(--room);border:1px solid var(--line);border-radius:4px}
+.sub{font-size:13px;color:var(--muted);margin:0}
+ul.notes{margin:0;padding-left:18px;display:grid;gap:7px;font-size:14px}
+ul.notes li::marker{color:var(--muted)}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,td.m{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n{font-weight:600}
+td.what{color:var(--muted);min-width:220px}
+tr.grow{cursor:pointer}
+tr.grow:hover,tr.grow:focus-visible,tr.grow.on{background:var(--hl);outline:none}
+tr.room-h td{font-weight:600;padding-top:14px;border-bottom:1px solid var(--ink)}
+tfoot td{font-weight:600;border-bottom:none}
+.ask{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ask li{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:14px}
+.ask li::before{content:"?";font-family:var(--mono);font-weight:600;color:var(--sock);width:20px;height:20px;border:1px solid var(--sock);border-radius:50%;display:grid;place-items:center;font-size:12px}
+
+/* water */
+.swatch{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle}
+#wplan{display:block;width:100%;min-width:760px;height:auto}
+#wplan text{font-family:var(--font)}
+.furn.wet{fill:var(--wet);stroke:var(--cold);stroke-opacity:.45}
+.p-cold{fill:none;stroke:var(--cold);stroke-width:.04;stroke-linejoin:round;stroke-linecap:round}
+.p-hot{fill:none;stroke:var(--hot);stroke-width:.04;stroke-linejoin:round;stroke-linecap:round}
+.p-sew{fill:none;stroke:var(--sewer);stroke-width:.05;stroke-dasharray:.16 .06;stroke-linejoin:round}
+.p-sew.big{stroke-width:.085}
+.p-in{stroke-dasharray:.1 .06}
+.arrow-c{fill:var(--cold)} .arrow-s{fill:var(--sewer)}
+.o-cold{fill:var(--cold);stroke:var(--room);stroke-width:.02}
+.o-hot{fill:var(--hot);stroke:var(--room);stroke-width:.02}
+.o-drain{fill:var(--sewer-soft);stroke:var(--sewer);stroke-width:.03}
+.stack{fill:var(--sewer);stroke:var(--room);stroke-width:.025}
+.node{fill:var(--room);stroke:var(--cold);stroke-width:.03}
+.tag{font-family:var(--mono)!important;font-size:.13px;font-weight:600;paint-order:stroke;stroke:var(--room);stroke-width:.05;stroke-linejoin:round}
+.tag.c{fill:var(--cold)} .tag.h{fill:var(--hot)} .tag.s{fill:var(--sewer)} .tag.k{fill:var(--ink)}
+.p-cold.thin,.p-hot.thin{stroke-width:.022}
+.run{fill:var(--wet);stroke:var(--cold);stroke-width:.008;stroke-dasharray:.04 .03;opacity:.8}
+.callout circle{fill:var(--sheet);stroke:var(--cold);stroke-width:.02}
+.callout text{fill:var(--cold);font:700 .16px var(--font);text-anchor:middle}
+.callout-l{stroke:var(--cold);stroke-width:.012;fill:none}
+#kdet{display:block;width:100%;min-width:760px;height:auto}
+#kdet .halo{fill:none;stroke:var(--sheet);stroke-width:.022;stroke-linecap:round;stroke-linejoin:round}
+#kdet .kc{fill:none;stroke:var(--cold);stroke-width:.009;stroke-linejoin:round;stroke-linecap:round}
+#kdet .kh{fill:none;stroke:var(--hot);stroke-width:.009;stroke-linejoin:round;stroke-linecap:round}
+#kdet .kc20,#kdet .kh20{stroke-width:.014}
+#kdet .kin{fill:none;stroke:var(--cold);stroke-width:.016}
+#kdet .ks2{fill:none;stroke:var(--sup);stroke-width:.014;stroke-linejoin:round}
+#kdet .kr{fill:none;stroke:var(--ret);stroke-width:.014;stroke-linejoin:round}
+#kdet .tsup{fill:var(--sup);font:600 .025px var(--mono)}
+#kdet .tret{fill:var(--ret);font:600 .025px var(--mono)}
+#kdet .ks{fill:none;stroke:var(--sewer);stroke-width:.02;stroke-dasharray:.03 .012}
+#kdet .khose{fill:none;stroke:var(--muted);stroke-width:.007;stroke-dasharray:.015 .01}
+#kdet .cab{fill:var(--furn);stroke:var(--furn-line);stroke-width:.004}
+#kdet .wt{fill:var(--furn-line)}
+#kdet .flr{stroke:var(--ink);stroke-width:.008}
+#kdet .hatch{fill:var(--wall)}
+#kdet .bar{stroke-width:.028;stroke-linecap:round}
+#kdet .dev{fill:var(--sheet);stroke:var(--cold);stroke-width:.007}
+#kdet .heat{fill:none;stroke:var(--power);stroke-width:.006}
+#kdet .sleeve{fill:var(--wet);stroke:var(--cold);stroke-width:.005;stroke-dasharray:.012 .008}
+#kdet .t{fill:var(--ink);font:500 .03px var(--font)}
+#kdet .ts{fill:var(--muted);font:400 .026px var(--mono)}
+#kdet .tc{fill:var(--cold);font:600 .027px var(--mono)}
+#kdet .th{fill:var(--hot);font:600 .027px var(--mono)}
+#kdet .tm{fill:var(--muted);font:500 .028px var(--font);text-anchor:middle}
+#kdet .o{stroke:var(--sheet);stroke-width:.004}
+#wplan.hide-cold .L-cold,#wplan.hide-hot .L-hot,#wplan.hide-sew .L-sew,#wplan.hide-furn .furnL,#wplan.hide-tag .tag{display:none}
+.pill{font-family:var(--mono);font-size:11.5px;padding:1px 6px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+.pill.c{color:var(--cold)} .pill.h{color:var(--hot)} .pill.s{color:var(--sewer)} .pill.n{color:var(--muted);border-style:dashed}
+
+/* shield */
+#sld{display:block;width:100%;min-width:1080px;height:auto}
+#din{display:block;width:100%;min-width:480px;height:auto}
+.sl-line{stroke:var(--ink);stroke-width:1.6;fill:none}
+.sl-bus{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.sl-dev{fill:var(--sheet);stroke:var(--ink);stroke-width:1.4}
+.sl-dev.rcd{fill:var(--hl)}
+.sl-code{fill:var(--ink);font:600 12px var(--mono);text-anchor:middle}
+.sl-spec{fill:var(--muted);font:500 11px var(--mono);text-anchor:middle}
+.sl-h{fill:var(--ink);font:600 14px var(--font);text-anchor:middle}
+.sl-s{fill:var(--muted);font:400 12px var(--font);text-anchor:middle}
+.sl-name{fill:var(--ink);font:500 12.5px var(--font)}
+.sl-meta{fill:var(--muted);font:400 11.5px var(--mono)}
+.col{cursor:pointer}
+.col:hover .sl-dev,.col.on .sl-dev{stroke-width:2.6}
+.col.on .sl-name{font-weight:700}
+.col:focus{outline:none}.col:focus-visible .sl-dev{stroke:var(--sock);stroke-width:3}
+.col.res .sl-line,.col.res .sl-dev{stroke-dasharray:5 4}
+.din-rail{fill:var(--line)}
+.din-m{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2}
+.din-e{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
+.din-t{fill:var(--ink);font:600 10.5px var(--mono);text-anchor:middle}
+.din-s{fill:var(--muted);font:400 9.5px var(--mono);text-anchor:middle}
+.btn{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+
+/* heating */
+#hplan{display:block;width:100%;min-width:760px;height:auto}
+#hplan text{font-family:var(--font)}
+#hplan .furn.wet{fill:var(--furn);stroke:var(--furn-line);stroke-opacity:1}
+.h-sup{fill:none;stroke:var(--sup);stroke-linejoin:round;stroke-linecap:round}
+.h-ret{fill:none;stroke:var(--ret);stroke-linejoin:round;stroke-linecap:round}
+.h-sup.d20,.h-ret.d20{stroke-width:.026}
+.h-sup.d16,.h-ret.d16{stroke-width:.016}
+.rad{fill:var(--sheet);stroke:var(--sup);stroke-width:.022}
+.rad-l{stroke:var(--sup);stroke-width:.008}
+.rad-t{fill:var(--sup);font:700 .14px var(--mono);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--room);stroke-width:.04}
+.boil{fill:var(--sheet);stroke:var(--sup);stroke-width:.03}
+.tee{fill:var(--ink)}
+#hplan.hide-sup .h-sup,#hplan.hide-ret .h-ret,#hplan.hide-furn .furnL{display:none}
+
+#bdet{display:block;width:100%;max-width:820px;min-width:560px;height:auto}
+#bdet .halo{fill:none;stroke:var(--sheet);stroke-width:.03;stroke-linecap:round}
+#bdet .bs{fill:none;stroke:var(--sup);stroke-width:.016}
+#bdet .br{fill:none;stroke:var(--ret);stroke-width:.016}
+#bdet .bh{fill:none;stroke:var(--hot);stroke-width:.011}
+#bdet .bc{fill:none;stroke:var(--cold);stroke-width:.011}
+#bdet .bg{fill:none;stroke:#C99A00;stroke-width:.02}
+#bdet .bf{fill:var(--sheet);stroke:var(--ink);stroke-width:.006}
+#bdet .bv{fill:var(--sheet);stroke:var(--ink);stroke-width:.005}
+#bdet .boiler{fill:var(--sheet);stroke:var(--sup);stroke-width:.012}
+#bdet .cab{fill:var(--furn);stroke:var(--furn-line);stroke-width:.005}
+#bdet .hatch{fill:var(--wall)}
+#bdet .flr{stroke:var(--ink);stroke-width:.008}
+#bdet .lead{stroke:var(--muted);stroke-width:.003;stroke-dasharray:.012 .008}
+#bdet .t{fill:var(--ink);font:500 .036px var(--font)}
+#bdet .ts{fill:var(--muted);font:400 .03px var(--font)}
+#bdet .tn{fill:var(--sup);font:700 .036px var(--mono);text-anchor:middle}
+#bdet .tm{fill:var(--muted);font:500 .034px var(--font);text-anchor:middle}
+#bdet .lowv{fill:none;stroke:var(--sw);stroke-width:.008;stroke-dasharray:.03 .015}
+#bdet .el-s{fill:var(--sheet);stroke:var(--sock);stroke-width:.008}
+.callout.b circle{stroke:var(--sup)} .callout.b text{fill:var(--sup)}
+
+/* insulation */
+#iplan{display:block;width:100%;min-width:760px;height:auto}
+#isec{display:block;width:100%;min-width:760px;height:auto}
+#iplan text,#isec text{font-family:var(--font)}
+#iplan .furn.wet{fill:var(--furn);stroke:var(--furn-line);stroke-opacity:1}
+.ib{fill:var(--ins);opacity:.85}
+.ib.bath{fill:var(--cold)}
+.ib-t{fill:var(--ins);font:600 .13px var(--mono);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--room);stroke-width:.05}
+.s-log{fill:var(--wood);stroke:var(--ink);stroke-width:.006}
+.s-gs{fill:var(--gsb);stroke:var(--ink);stroke-width:.006}
+.s-gkl{fill:var(--room);stroke:var(--ink);stroke-width:.006}
+.s-mw{fill:var(--mw);stroke:var(--ink);stroke-width:.004}
+.s-xps{fill:var(--wet);stroke:var(--cold);stroke-width:.006}
+.s-vb{stroke:var(--cold);stroke-width:.014;stroke-dasharray:.04 .02;fill:none}
+.s-board{fill:var(--furn);stroke:var(--ink);stroke-width:.005}
+.s-saw{fill:var(--furn-line);opacity:.6}
+.s-cut{fill:var(--sheet);stroke:var(--ink);stroke-width:.004;stroke-dasharray:.015 .01}
+.s-ps{fill:none;stroke:var(--sup);stroke-width:.012}
+.s-pr{fill:none;stroke:var(--ret);stroke-width:.012}
+.s-pc{fill:none;stroke:var(--cold);stroke-width:.012}
+.s-lead{stroke:var(--muted);stroke-width:.005;stroke-dasharray:.02 .012}
+.s-t{fill:var(--ink);font:500 .068px var(--font)}
+.s-ts{fill:var(--muted);font:400 .058px var(--font)}
+.s-h{fill:var(--ink);font:700 .085px var(--font)}
+.s-flr{stroke:var(--ink);stroke-width:.01}
+
+/* shopping */
+#blist table td.pick a{color:var(--sock);text-decoration:none;border-bottom:1px solid currentColor}
+#blist table td.pick a:hover{border-bottom-width:2px}
+#blist .stars{color:var(--lamp);font-family:var(--mono);white-space:nowrap}
+#blist .note{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+#blist tfoot td{font-weight:600}
+#blist .shop{display:inline-block;font:600 10.5px var(--mono);letter-spacing:.04em;padding:1px 6px;border-radius:4px;margin-right:6px;vertical-align:1px;border:1px solid currentColor}
+#blist .shop.ozon,.cmp .shop.ozon{color:var(--sock)} #blist .shop.wb,.cmp .shop.wb{color:var(--ret)} #blist .shop.v21,.cmp .shop.v21{color:var(--sup)} .cmp .shop.oma{color:var(--ins)} .cmp .shop{display:inline-block;font:600 10.5px var(--mono);padding:1px 6px;border-radius:4px;border:1px solid currentColor} #blist .shop.oma{color:var(--ins)} #blist .shop.none{color:var(--hot)}
+#blist tr.miss td{background:var(--hl)}
+
+.ib.int{fill:var(--muted);opacity:.55}
+.ib-t.int{fill:var(--muted);font-size:.11px}
+.fr-h{font-size:16px;font-weight:600;margin:6px 0 10px}
+.frgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px 18px;margin-bottom:18px}
+.frw{margin:0;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--sheet);min-width:0}
+.frw figcaption{border:0;padding:0 0 6px;min-height:0;display:block;font-size:13.5px}
+.frw svg{display:block;width:100%;height:auto}
+.fr-cnt{font:400 12px var(--mono);color:var(--muted);margin-top:4px}
+.fr-wall{fill:var(--wall);opacity:.35}
+.fr-wall.int{opacity:.18}
+.fr-zone{fill:var(--wet)}
+.fr-open{fill:var(--sheet);stroke:var(--muted);stroke-width:.01;stroke-dasharray:.04 .03}
+.fr-ot{fill:var(--muted);font:500 .13px var(--font);text-anchor:middle;dominant-baseline:central}
+.fr-pn{fill:var(--sup)}
+.fr-ps{fill:var(--cold)}
+.fr-ps.crip{fill:var(--cold);opacity:.5}
+.fr-hang{fill:var(--ins)}
+.fr-fix{stroke:var(--ink);stroke-width:.014}
+.fr-hole{fill:var(--sheet);stroke:var(--ink);stroke-width:.008}
+.fr-dim{stroke:var(--muted);stroke-width:.008}
+.fr-dt{fill:var(--muted);font:400 .12px var(--mono);text-anchor:middle}
+.fr-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink)}
+.fr-legend span{display:inline-flex;align-items:center;gap:6px}
+.fr-legend i{display:inline-block;width:18px;height:8px;border-radius:2px}
+.lg-pn{background:var(--sup)} .lg-ps{background:var(--cold);width:6px!important;height:18px!important} .lg-crip{background:var(--cold);opacity:.5;width:6px!important;height:12px!important}
+.lg-hang{background:var(--ins);width:10px!important} .lg-hole{border:1.5px solid var(--ink);border-radius:50%!important;width:9px!important;height:9px!important}
+.lg-zone{background:var(--wet);border:1px solid var(--line)} .lg-fix{font-weight:700}
+
+/* wall elevations */
+.wlgrid{display:flex;flex-wrap:wrap;gap:14px 18px;margin-bottom:18px;align-items:flex-start}
+.wlgrid .wl{flex:0 1 auto;max-width:100%}
+.wl svg{display:block;height:auto;max-width:none}
+.wl-wall{fill:var(--room);stroke:var(--ink);stroke-width:.014}
+.wl-win{fill:var(--wet);stroke:var(--muted);stroke-width:.01}
+.wl-door{fill:var(--sheet);stroke:var(--muted);stroke-width:.01}
+.wl-fut{fill:none;stroke:var(--muted);stroke-width:.01;stroke-dasharray:.05 .04}
+.wl-ot{fill:var(--muted);font:500 .11px var(--font);text-anchor:middle;dominant-baseline:central}
+.wl-pipe{fill:var(--cold);opacity:.1}
+.wl-drop{stroke-width:.022;stroke-linecap:round}
+.wl-drop.lv{stroke-width:.012;stroke-dasharray:.04 .03}
+.wl-s{fill:var(--room);stroke:var(--sock);stroke-width:.016}
+.wl-s.ip{fill:var(--sock-soft)}
+.wl-sw{fill:var(--room);stroke:var(--sw);stroke-width:.014}
+.wl-swl{stroke:var(--sw);stroke-width:.01;fill:none}
+.wl-lamp{fill:var(--lamp-soft);stroke:var(--lamp);stroke-width:.014}
+.wl-stub{fill:none;stroke:var(--ink);stroke-width:.012;stroke-dasharray:.02 .015}
+.wl-dev{fill:var(--sheet);stroke:var(--sw);stroke-width:.012}
+.wl-dt{fill:var(--sw);font:700 .06px var(--mono);text-anchor:middle;dominant-baseline:central}
+.wl-panel{fill:var(--ink)}
+.wl-pt{fill:var(--paper);font:700 .09px var(--font);text-anchor:middle;dominant-baseline:central}
+.wl-strip{stroke:var(--lamp);stroke-width:.03;stroke-dasharray:.08 .05}
+.wl-ht{fill:var(--sock);font:600 .1px var(--mono)}
+.wl-gt{font:700 .1px var(--mono);text-anchor:middle}
+.wl-dim{stroke:var(--muted);stroke-width:.006}
+.wl-dt2{fill:var(--muted);font:400 .095px var(--mono);text-anchor:middle}
+.wl-cn{fill:var(--muted);font:500 .1px var(--font)}
+/* wiring in the panel */
+#wiring{display:block;width:100%;min-width:1100px;height:auto}
+#entry{display:block;width:100%;max-width:760px;min-width:560px;height:auto;margin:0 auto}
+.e-box{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.e-wall{fill:var(--wall);opacity:.35}
+.e-tray{fill:var(--line);stroke:var(--muted);stroke-width:1}
+.e-rail{fill:var(--line)}
+.e-mod{fill:var(--room);stroke:var(--ink);stroke-width:1}
+.e-mod.empty{fill:none;stroke:var(--muted);stroke-dasharray:4 3}
+.e-ch{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.e-gl{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2}
+.e-in{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.e-dim{stroke:var(--muted);stroke-width:1}
+.w-L{fill:none;stroke:var(--wL);stroke-width:2.4;stroke-linejoin:round}
+.w-N{fill:none;stroke:var(--wN);stroke-width:2.4;stroke-linejoin:round}
+.w-PE{fill:none;stroke:var(--wPE);stroke-width:2.6;stroke-linejoin:round}
+.w-PE2{fill:none;stroke:var(--wPEy);stroke-width:2.6;stroke-dasharray:6 6;stroke-linejoin:round}
+.w-bus-L{stroke:var(--wL);stroke-width:7;stroke-linecap:round}
+.w-bus-N{stroke:var(--wN);stroke-width:7;stroke-linecap:round}
+.w-bus-PE{stroke:var(--wPE);stroke-width:7;stroke-linecap:round}
+.w-bus-PE2{stroke:var(--wPEy);stroke-width:7;stroke-dasharray:10 10}
+.w-dot-L{fill:var(--wL)} .w-dot-N{fill:var(--wN)} .w-dot-PE{fill:var(--wPE)}
+.w-cab{stroke:var(--ink);stroke-width:1}
+.w-cap{fill:var(--ink)}
+.w-pen-hl{fill:none;stroke:var(--lamp);stroke-width:12;stroke-linejoin:round;stroke-linecap:round;opacity:.28}
+.w-pen-t{fill:var(--ink);font:600 11.5px var(--font)}
+.w-t{fill:var(--muted);font:400 11px var(--mono)}
+.w-b{fill:var(--ink);font:600 12px var(--font)}
+.sl-dev.dash{stroke-dasharray:5 4;fill:none}
+.wsw{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:2px}
+/* 3D sewer */
+#k3dfig,#h3dfig{min-width:0}
+#e3dfig,#l3dfig{min-width:0}
+#i3dfig{min-width:0}
+#i3d{position:relative;height:min(74vh,640px);min-height:400px;background:var(--sheet);border-radius:6px 6px 0 0;overflow:hidden;touch-action:none;cursor:grab}
+#i3d:active{cursor:grabbing}
+#i3d canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important}
+#i3d .s3d-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+#e3d,#l3d{position:relative;height:min(74vh,640px);min-height:400px;background:var(--sheet);border-radius:6px 6px 0 0;overflow:hidden;touch-action:none;cursor:grab}
+#e3d:active,#l3d:active{cursor:grabbing}
+#e3d canvas,#l3d canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important}
+#e3d .s3d-load,#l3d .s3d-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.e3d-gr{position:absolute;left:10px;top:10px;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 520px)}
+@media (max-width:1180px){.e3d-gr{max-width:calc(100% - 20px);top:52px}}
+.e3d-gr button{font:600 11px var(--mono);padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.e3d-gr button i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.e3d-gr button.on{outline:2px solid var(--ink)}
+.e3d-card{position:absolute;right:10px;top:52px;width:min(400px,calc(100% - 20px));max-height:calc(100% - 120px);overflow:auto;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.18);cursor:default;z-index:3}
+.e3d-card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.e3d-card-h button{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+.e3d-card .sub{font-size:12px;margin:.4em 0 0}
+@media (max-width:700px){.e3d-gr{max-width:100%;top:52px}}
+#k3d,#h3d{position:relative;height:min(70vh,600px);min-height:380px;background:var(--sheet);border-radius:6px 6px 0 0;overflow:hidden;touch-action:none;cursor:grab}
+#k3d:active,#h3d:active{cursor:grabbing}
+#k3d canvas,#h3d canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important}
+#k3d .s3d-load,#h3d .s3d-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.k3d-lay{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.k3d-lay .chip{background:var(--sheet)}
+/* 3D panel */
+#s3d{position:relative;height:min(72vh,620px);min-height:380px;background:var(--sheet);border-radius:6px 6px 0 0;overflow:hidden;touch-action:none;cursor:grab}
+#s3d:active{cursor:grabbing}
+#s3dfig{min-width:0}
+#s3d canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important}
+#s3d .s3d-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.s3d-bar{position:absolute;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.s3d-bar .btn{background:var(--sheet)}
+.s3d-bar .btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.nav3d-host:focus{outline:none}
+.nav3d-host:focus-visible{outline:2px solid var(--cold);outline-offset:-2px}
+.nav3d-host.nav-drag{cursor:grabbing!important}
+.nav3d-help{position:absolute;top:52px;right:10px;z-index:4;max-width:min(330px,calc(100% - 20px));background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.14);cursor:default}
+.nav3d-help ul{margin:6px 0 0;padding-left:16px}
+#e3d .nav3d-help{top:96px}
+.nav3d-help li{margin:2px 0}
+figure.nav3d-fs{position:fixed!important;inset:0;z-index:1000;margin:0!important;max-width:none!important;width:auto!important;display:flex;flex-direction:column;background:var(--paper);padding:0;border-radius:0}
+figure.nav3d-fs .nav3d-host{flex:1 1 auto;height:auto!important;min-height:0!important;border-radius:0}
+figure.nav3d-fs figcaption{flex:0 0 auto;max-height:28vh;overflow:auto}
+html.nav3d-lock,html.nav3d-lock body{overflow:hidden}
+.s3d-steps{position:absolute;left:10px;bottom:10px;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 20px)}
+.s3d-steps .btn{background:var(--sheet);min-width:34px;padding:5px 8px;font-family:var(--mono)}
+.s3d-steps .btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* tab bar */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.tabs-in{max-width:1180px;margin:0 auto;padding-inline:16px;padding-block:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.tabs-name{font-weight:600;font-size:15px;margin-right:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--sheet);padding:3px;gap:3px}
+.seg{flex-wrap:wrap}
+.seg button{white-space:nowrap;font:inherit;font-size:14px;font-weight:500;color:var(--muted);background:none;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.seg button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.seg button:focus-visible{outline:2px solid var(--sock);outline-offset:2px}
+.seg .dot{width:9px;height:9px;border-radius:50%}
+.kbd{font-family:var(--mono);font-size:12px;color:var(--muted)}
+@media (max-width:520px){.kbd{display:none}.seg button{padding:7px 10px}}
+
+[hidden]{display:none!important}
+body{margin:0} .wrap{padding:12px}
+#ref-nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:6px 10px;background:var(--sheet)}
+#ref-nav button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+body.model .wrap{padding:0;display:block}
+body.model .wrap>:not(#k3dfig):not(#h3dfig){display:none}
+body.model :is(#k3dfig,#h3dfig){display:flex;flex-direction:column;height:calc(100dvh - 42px);box-sizing:border-box}
+body.model :is(#k3d,#h3d){flex:1;min-height:0;height:auto}
+body.model figcaption{max-height:22vh;overflow:auto}
+body.plans :is(#k3dfig,#h3dfig){display:none}
+figure.nav3d-fs{height:100dvh!important}
+</style></head><body class="model">
+<nav id="ref-nav" aria-label="Виды первой версии"><button type="button" class="btn" data-ref-view="model" aria-pressed="true">3D-модель</button><button type="button" class="btn" data-ref-view="plans" aria-pressed="false">Планы и узлы</button></nav>
+<section id="water" role="tabpanel" aria-labelledby="b-wa" hidden>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">План 1 этажа · В1 холодная вода · Т3 горячая вода · К1 канализация</div>
+    <h1>Водопровод и канализация</h1>
+    <p>Кухня и ванная стоят через одну перегородку, поэтому все мокрые точки сведены в один узел: ввод идёт в грунте под домом прямо к узлу ввода под мойкой, от коллекторов рядом каждый прибор получает свою трубу PEX-a, проложенную по стенам внутри дома, канализация собирается в один стояк в углу ванной у унитаза и выходит наружу одним выпуском. Нажмите на точку подключения, чтобы увидеть высоты выводов.</p>
+    <div class="stats" id="wstats"></div>
+  </header>
+
+  <div class="toolbar" role="group" aria-label="Слои плана">
+    <span class="lbl">Показать:</span>
+    <label class="chip"><input type="checkbox" id="t-cold" checked><span class="swatch" style="border-color:var(--cold)"></span> В1 холодная</label>
+    <label class="chip"><input type="checkbox" id="t-hot" checked><span class="swatch" style="border-color:var(--hot)"></span> Т3 горячая</label>
+    <label class="chip"><input type="checkbox" id="t-sew" checked><span class="swatch" style="border-color:var(--sewer);border-top-style:dashed"></span> К1 канализация</label>
+    <label class="chip"><input type="checkbox" id="t-tag" checked> Подписи труб</label>
+    <label class="chip"><input type="checkbox" id="t-wfurn" checked> Мебель</label>
+  </div>
+
+  <figure class="plan">
+    <div class="plan-scroll"><svg id="wplan" viewBox="-1 -1.25 11.6 11.85" role="img" aria-label="План дома со схемой водопровода и канализации"></svg></div>
+    <figcaption id="winfo"><span class="hint">Нажмите на точку подключения, стояк или узел ввода.</span></figcaption>
+  </figure>
+
+  <figure class="plan" id="k3dfig">
+    <div id="k3d" role="img" aria-label="3D-схема воды и канализации: ввод, узел ввода, коллекторы, трубы PEX-a холодной и горячей воды, канализация, приборы, трубы Ø50 и Ø110 в подполье с уклоном, стояк, выпуск через фундамент">
+      <div class="s3d-load">Загружаю 3D-схему…</div>
+      <div class="s3d-bar">
+        <button class="btn" type="button" id="k3d-top">Сверху</button>
+        <button class="btn" type="button" id="k3d-side">Сбоку</button>
+        <button class="btn" type="button" id="k3d-reset">Сбросить вид</button>
+        <button class="btn" type="button" id="k3d-in" aria-label="Приблизить">+</button>
+        <button class="btn" type="button" id="k3d-out" aria-label="Отдалить">−</button>
+      </div>
+      <div class="k3d-lay">
+        <label class="chip"><input type="checkbox" id="k3d-sew" checked> Канализация</label>
+        <label class="chip"><input type="checkbox" id="k3d-cold" checked> Холодная В1</label>
+        <label class="chip"><input type="checkbox" id="k3d-hot" checked> Горячая Т3</label>
+        <label class="chip"><input type="checkbox" id="k3d-heat" checked> Отопление</label>
+        <label class="chip"><input type="checkbox" id="k3d-house" checked> Пол, стены, приборы</label>
+        <label class="chip"><input type="checkbox" id="k3d-ins" checked> Утеплитель</label>
+        <label class="chip"><input type="checkbox" id="k3d-ground" checked> Грунт и фундамент</label>
+        <label class="chip"><input type="checkbox" id="k3d-lab" checked> Подписи</label>
+      </div>
+    </div>
+    <figcaption id="k3dinfo"><span><b>3D-схема воды, канализации и отопления.</b> Слои включаются кнопками внизу. <span class="hint">Тяните — вращение, правой кнопкой, с Shift или двумя пальцами — сдвиг, колесо или щипок — масштаб к точке под курсором, двойное нажатие — подлететь к месту. ⛶ — во весь экран, ? — все клавиши. Нажмите на трубу, фитинг, гильзу, сифон, подвес или прибор — ярким останется он и путь стока до выпуска, остальное приглушится; нажмите на пустое место, чтобы вернуть. Всё в натуральных пропорциях: трубы 16–20 мм, приборы и стены — в реальном размере.</span></span></figcaption>
+  </figure>
+  <figure class="plan" id="kfig">
+    <div class="plan-scroll"><svg id="kdet" role="img" aria-label="Узел А: подключение воды на кухне, вид на стену под мойкой"></svg></div>
+    <figcaption><span><b>Узел А — кухня, вид на стену под столешницей.</b> <span class="hint">Ввод поднимается из грунта в шкафу мойки, проходит узел ввода и попадает в коллектор холодной воды. Мойка подключена прямо от коллекторов. Вниз от коллекторов трубы уходят к полу и дальше по стене: две — влево к котлу, шесть — вправо в ванную. Коллекторы — на 52 и 62 см. В самом низу стены — отопление (6 и 14 см), над ним вода: к котлу 18,5–22,5 см, в ванную 19–37 см, к мойке 40/44 см. Высоты — от чистого пола.</span></span></figcaption>
+  </figure>
+
+  <div class="cols">
+    <section class="card">
+      <h2>Условные обозначения</h2>
+      <div class="legend" id="wlegend"></div>
+      <p class="sub">Обозначения систем по ГОСТ 21.601: В1 — холодная вода, Т3 — горячая, К1 — бытовая канализация. Стрелки на канализации показывают направление уклона.</p>
+    </section>
+    <section class="card">
+      <h2>Как устроено и почему</h2>
+      <ul class="notes">
+        <li><b>Восточная стена ванной</b> пока наружная (детских ещё нет): утепляется ЭППС, трубы к унитазу, раковине и стиральной машине — в коробе с комнатной стороны, поверх утеплителя и пароизоляции, не в холодной стене.</li>
+        <li><b>Ввод</b> идёт в траншее ниже глубины промерзания под домом прямо до точки под мойкой и поднимается вертикально через холодное подполье в утеплённой гильзе с греющим кабелем. Под полом по подполью он не тянется.</li>
+        <li><b>Узел ввода</b> под мойкой: кран, фильтр, счётчик, обратный клапан, редуктор давления. Рядом, в модуле слева от мойки, <b>коллекторный шкаф</b>: коллектор холодной воды на 7 выходов и горячей на 3, у каждого выхода свой кран.</li>
+        <li><b>Коллекторная разводка на PEX-a.</b> От каждого выхода к прибору идёт цельная труба без соединений. Разъёмные соединения только на коллекторе (евроконус) и у прибора (водорозетка на надвижной гильзе) — всё на виду.</li>
+        <li><b>Все трубы по стенам внутри дома,</b> у пола: в самом низу — отопление (6 и 14 см), над ним вода — 19–37 см к ванной, 40/44 см к мойке, 18,5/22,5 см к котлу. Коллекторы — на 52 и 62 см. На кухне — за гарнитуром, через перегородку в ванную, там в коробе вдоль северной стены за торцом ванны и дальше вдоль правой стены за унитазом, раковиной и стиральной машиной. Под пол вода не уходит, поэтому не замёрзнет.</li>
+        <li><b>Незамерзающий уличный кран</b> — седьмой выход коллектора холодной воды, прямо сквозь северную стену за коллекторным шкафом, снаружи на высоте ≈ 0,5 м. Запорный клапан у такого крана внутри, в тепле, а снаружи только носик, поэтому зимой он не перемерзает. Монтаж — с уклоном 2–3° наружу, на зиму снимать шланг. Если удобнее поставить кран у входа или со стороны огорода, его можно перенести — от коллектора к любой наружной стене.</li>
+        <li><b>Котёл:</b> две трубы за гарнитуром — холодная PEX-a 16 от коллектора и горячая PEX-a 20 от котла обратно в коллектор горячей воды.</li>
+        <li><b>Северная стена</b> кухни и ванной наружная: трубы идут у пола в канале, вырезанном в утеплителе с комнатной стороны (вкладка «Утепление»). Все трубы — в изоляции 9 мм.</li>
+        <li>На плане трубы разнесены для наглядности, в жизни пучок из 6 труб в изоляции занимает короб глубиной 10–15 см.</li>
+        <li><b>Перед тем как закрыть короба</b> — опрессовка: давление 6–10 бар, выдержать 1–2 часа, давление не должно упасть.</li>
+        <li><b>Канализация — в подполье под лагами</b>, на подвесах, в теплоизоляции: Ø50 — 20 мм, стояк и выпуск — 30–40 мм, на выпуске греющий кабель. Уклон строго выдержан, без провисов. Наверх к приборам трубы выходят через пол вертикальными отводами.</li>
+        <li>Деревянный пол в ванной: под ванной и стиральной машиной лаги усилить, на пол — обмазочная гидроизоляция с заходом на стены 20 см. Под коллекторами — поддон.</li>
+        <li>От котла через коллектор до ванной около 6–7 м трубы: горячая вода в ванной пойдёт через 10–20 секунд.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Точки подключения</h2>
+    <p class="sub">Высоты — от чистого пола до оси вывода. Уточняются по конкретной сантехнике перед черновой разводкой.</p>
+    <div class="tscroll"><table id="points"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Материалы, ориентировочно</h2>
+    <p class="sub" id="matnote"></p>
+    <div class="tscroll"><table id="mat"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Исходные данные</h2>
+    <ul class="notes">
+      <li><b>Вода — центральный водопровод.</b> Насос и гидроаккумулятор не нужны. Узел ввода уже куплен: кран, фильтр, счётчик, обратный клапан, редуктор давления на 3 бар — давление в сети бывает и 5–6 бар, редуктор бережёт коллекторы и смесители. Ввод от сети до дома — в траншее ниже промерзания (в Могилёве ≈ 1,2–1,4 м) или выше, но в утеплённой трубе с греющим кабелем; врезку и счётчик согласовать с водоканалом.</li>
+      <li><b>Канализация — септик с северной стороны</b>, как сейчас: выпуск через северный фундамент у стояка. Наружная труба Ø110 (рыжая) — с уклоном 2 см/м, без провисов, ниже промерзания или в утеплителе. Септик — не ближе 5 м от дома, к нему — подъезд для ассенизатора. Если трасса длиннее 15 м или с поворотом — смотровой колодец. Фановая труба стояка выводится через кровлю и вентилирует и дом, и септик — если у септика свою вентиляцию когда-нибудь уберут, система продолжит работать.</li>
+      <li><b>Котёл двухконтурный</b> — бойлер не нужен, горячая вода от котла идёт в коллектор горячей воды.</li>
+      <li><b>Полотенцесушитель электрический</b>. Способ питания предстоит выбрать по паспорту прибора.</li>
+    </ul>
+  </section>
+</div>
+
+</section>
+<section id="heating" role="tabpanel" aria-labelledby="b-ht" hidden>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Отопление · двухконтурный газовый котёл · радиаторы 70/55 °C · Могилёв, −25 °C</div>
+    <h1>Отопление</h1>
+    <p>Двухтрубная система: от котла две ветки, трубы PEX-a в стенах за гипсокартоном, дверные проёмы не пересекают — проходят сквозь перегородки. Все соединения — только у радиаторов, за ними, где до них можно добраться. Радиаторы с нижним подключением и термоголовками.</p>
+    <div class="stats" id="hstats"></div>
+  </header>
+  <div class="toolbar" role="group" aria-label="Слои плана">
+    <span class="lbl">Показать:</span>
+    <label class="chip"><input type="checkbox" id="t-sup" checked><span class="swatch" style="border-color:var(--sup)"></span> Подача</label>
+    <label class="chip"><input type="checkbox" id="t-ret" checked><span class="swatch" style="border-color:var(--ret)"></span> Обратка</label>
+    <label class="chip"><input type="checkbox" id="t-hfurn" checked> Мебель</label>
+  </div>
+  <figure class="plan">
+    <div class="plan-scroll"><svg id="hplan" viewBox="-1 -1.25 11.6 11.85" role="img" aria-label="План дома со схемой отопления"></svg></div>
+    <figcaption id="hinfo"><span class="hint">Нажмите на радиатор, чтобы увидеть его мощность и помещение.</span></figcaption>
+  </figure>
+
+  <figure class="plan" id="h3dfig">
+    <div id="h3d" role="img" aria-label="3D-модель отопления: котёл, подача и обратка в полу и по стенам, радиаторы с кранами, задел на детские">
+      <div class="s3d-load">Загружаю 3D-модель…</div>
+      <div class="s3d-bar">
+        <button class="btn" type="button" id="h3d-top">Сверху</button>
+        <button class="btn" type="button" id="h3d-side">Сбоку</button>
+        <button class="btn" type="button" id="h3d-reset">Сбросить вид</button>
+        <button class="btn" type="button" id="h3d-in" aria-label="Приблизить">+</button>
+        <button class="btn" type="button" id="h3d-out" aria-label="Отдалить">−</button>
+      </div>
+      <div class="k3d-lay">
+        <label class="chip"><input type="checkbox" id="h3d-heat" checked> Отопление</label>
+        <label class="chip"><input type="checkbox" id="h3d-house" checked> Пол, стены, приборы</label>
+        <label class="chip"><input type="checkbox" id="h3d-ins" checked> Утеплитель</label>
+        <label class="chip"><input type="checkbox" id="h3d-ground"> Грунт и фундамент</label>
+        <label class="chip"><input type="checkbox" id="h3d-cold"> Холодная В1</label>
+        <label class="chip"><input type="checkbox" id="h3d-hot"> Горячая Т3</label>
+        <label class="chip"><input type="checkbox" id="h3d-sew"> Канализация</label>
+        <label class="chip"><input type="checkbox" id="h3d-lab" checked> Подписи</label>
+      </div>
+    </div>
+    <figcaption id="h3dinfo"><span><b>3D-модель отопления.</b> <span class="hint">Подача — оранжевая, обратка — фиолетовая; трубы в теплоизоляции, натуральные размеры. Видно, где трубы идут по стенам и под полом, где проходят сквозь перегородки и как подключены радиаторы и котёл. Вода и канализация выключены — их можно включить кнопками внизу, чтобы проверить, что трубы не пересекаются. Тяните — вращение, правой кнопкой, с Shift или двумя пальцами — сдвиг, колесо или щипок — масштаб к точке под курсором, двойное нажатие — подлететь к месту. ⛶ — во весь экран, ? — все клавиши; нажмите на трубу, кран или радиатор — останется ярким он и его ветка.</span></span></figcaption>
+  </figure>
+
+  <figure class="plan" id="bfig">
+    <div class="plan-scroll" style="display:flex;justify-content:center"><svg id="bdet" role="img" aria-label="Узел Б: подключение котла, вид на северную стену кухни"></svg></div>
+    <figcaption><span><b>Узел Б — котёл, вид на северную стену кухни.</b> <span class="hint">Снизу у котла пять патрубков: 1 — подача отопления ¾″, 2 — выход горячей воды ½″, 3 — газ, 4 — вход холодной воды ½″, 5 — обратка отопления ¾″ (порядок у разных моделей свой — сверьте с паспортом). Вода и отопление уходят вниз в стену и дальше у пола за гипсокартоном. Газ вводится сквозь западную стену над столешницей и идёт к котлу открыто; его проектирует и монтирует облгаз. Высоты — от чистого пола.</span></span></figcaption>
+  </figure>
+  <div class="cols">
+    <section class="card">
+      <h2>Как устроено</h2>
+      <ul class="notes">
+        <li><b>Западная ветка:</b> котёл → два радиатора кухни → сквозь перегородку за диваном → спальня (у западного окна и у южного правого окна).</li>
+        <li><b>Восточная ветка:</b> котёл → за гарнитуром → радиатор ванной → вдоль восточной стены ванной → сквозь перегородку в прихожую → по восточной стене прихожей к Р6 и Р7. Под полом труб нет — в холодном подполье ничего не замёрзнет. В ванной трубы идут низом в коробе за унитазом, раковиной и стиральной машиной, вместе с водой, обходя стояк.</li>
+        <li><b>Задел на детские — без фитингов в стене.</b> Пока проёмов нет, трубы идут по стене прямо; участки в зонах будущих проёмов временные (на плане подписаны). При пристройке: вырезать трубу в проёме, конец от ванной в углу Прихожей 2, до двери, завести сквозь стену в детскую Алисы — оттуда ветка детских вдоль стен у пола, за гипсокартоном, в обход дверных проёмов, как в остальном доме, и из детской Лёши сквозь стену к Р6 и Р7. Старые подводки Р6 и Р7 заглушаются за радиаторами — там, где до них можно добраться. Магистраль PEX-a 20 до Прихожей 2 рассчитана и на детские (≈ 1,5 кВт каждая). В углу Прихожей 2, между перегородкой ванной и будущим проёмом, не ставьте ничего на стену у пола.</li>
+        <li><b>Трубы:</b> магистрали PEX-a 20, последние отрезки к крайним радиаторам — PEX-a 16. Подача и обратка идут парой у пола за гипсокартоном, в изоляции 9 мм; на наружных стенах — в канале, вырезанном в минвате (вкладка «Утепление»).</li>
+        <li><b>Соединения</b> — только тройники за радиаторами (надвижная гильза), их видно, если снять радиатор.</li>
+        <li><b>Радиаторы</b> — стальные панельные с нижним подключением и встроенным клапаном, на каждом термоголовка и кран Маевского. Подключение — через Н-узел с кранами, радиатор снимается без слива системы.</li>
+        <li><b>Наладка:</b> на ближних к котлу радиаторах клапан прикрыть (предварительная настройка), на дальних — открыть полностью, иначе ближние будут горячими, а дальние — еле тёплыми.</li>
+        <li><b>Управление:</b> комнатный термостат рядом с котлом включает котёл, когда в доме холоднее заданного, и выключает, когда тепло; по комнатам температуру добирают термоголовки. Котёл питается через стабилизатор или ИБП — электроника котла не любит скачков напряжения. Расположение — на вкладке «Электрика».</li>
+        <li><b>У котла:</b> краны на подаче и обратке, магнитно-сетчатый фильтр на обратке, кран слива в нижней точке. Объём системы около 50–55 л — встроенного бака котла (обычно 8 л) хватает.</li>
+        <li><b>Утепление стен изнутри</b> — по проекту на вкладке «Утепление»: каркас 50 мм, минвата, пароизоляция, гипсокартон. Трубы идут у пола в полосе 20 см, в канале, вырезанном в минвате с комнатной стороны: обратка на 6 см, подача на 14 см — по всей трассе, ниже всех труб воды; вода идёт над ними, на 18–44 см. Выше 45 см в стенах труб нет, поэтому нижние розетки на 30 см ставятся спокойно (кроме кухни за гарнитуром справа от коллектора).</li>
+        <li><b>Перед зашивкой гипсокартоном</b> — опрессовка 6 бар 1–2 часа и фото трасс с рулеткой.</li>
+        <li><b>Если зимой дом может остаться без отопления</b> надолго — слейте систему или залейте теплоноситель на основе пропиленгликоля, совместимый с котлом.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Почему столько тепла уходит</h2>
+      <ul class="notes">
+        <li>Стены кухни и спальни — бревно ≈ 220–250 мм, старый гипсокартон, 50 мм минваты с пароизоляцией и второй слой гипсокартона: теплопередача ≈ 0,38 Вт/(м²·°C) вместо ≈ 0,8 у голого бревна. Это снижает потери кухни и спальни почти на 0,9 кВт, поэтому радиаторы там стали меньше. Проверьте конопатку: продуваемые швы добавляют потерь больше, чем считает расчёт.</li>
+        <li>Газосиликат 300 мм + 50 мм минваты изнутри — ≈ 0,31 Вт/(м²·°C), в ванной с ЭППС — ≈ 0,29 (см. вкладку «Утепление»).</li>
+        <li>Потолок с опилками — ≈ 0,5 Вт/(м²·°C) (опилки 150–200 мм, со временем слёживаются). Досыпать до 250 мм или добавить сверху 100 мм минваты — минус ≈ 0,6 кВт.</li>
+        <li>Пол из досок над холодным подпольем — самая большая статья, около трети всех потерь. Утеплённый пол сокращает теплопотери дома примерно на 2,6 кВт; радиаторы подобраны на нынешний пол, после утепления термоголовки сами убавят.</li>
+      </ul>
+    </section>
+  </div>
+  <section class="card">
+    <h2>Теплопотери и радиаторы по помещениям</h2>
+    <p class="sub">Расчёт при −25 °C на улице. Мощность радиатора по каталогу дана при 75/65/20 °C; в режиме 70/55 он отдаёт примерно 80% (в прихожей при +18 °C — 86%, в ванной при +25 °C — 69%).</p>
+    <div class="tscroll"><table id="hloss"></table></div>
+  </section>
+  <section class="card">
+    <h2>Материалы, ориентировочно</h2>
+    <div class="tscroll"><table id="hmat"></table></div>
+  </section>
+</div>
+</section>
+
+<script>
+const legacyScene='h3d';
+document.getElementById('heating').hidden=false;
+document.getElementById('ref-nav').addEventListener('click',event=>{
+ const target=event.target.closest('[data-ref-view]');if(!target)return;
+ document.body.className=target.dataset.refView;
+ document.querySelectorAll('[data-ref-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===target)));window.scrollTo(0,0);
+});
+</script>
+<script src="three.r128.min.js"></script><script src="навигация 3D.js"></script><script src="отопление дома.js"></script><script src="вода и отопление.js"></script>
+</body></html>

@@ -1,0 +1,10 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Проводка дома</title>
+<style>
+*{box-sizing:border-box}body,figure{margin:0;background:#191e23;color:#e6eef2;font:13px/1.4 system-ui,sans-serif}
+#cables{height:100dvh;position:relative;overflow:hidden;touch-action:none;cursor:grab}#cables.nav-drag{cursor:grabbing}canvas{display:block;width:100%;height:100%}
+.s3d-bar,.layers{position:absolute;display:flex;gap:5px;align-items:center;flex-wrap:wrap;left:9px;right:9px;pointer-events:none}.s3d-bar{top:8px;justify-content:flex-end}.layers{bottom:8px}
+.s3d-bar button,.layers label,.nav3d-help{pointer-events:auto;background:#252e35ed;color:#e6eff3;border:1px solid #4f5d68;border-radius:5px;padding:4px 7px;font:inherit}.s3d-bar button,.layers label{cursor:pointer}.layers label{font-size:12px}.layers input{vertical-align:middle;accent-color:#b6e78b;margin:0 4px 0 0}
+#labels{pointer-events:none;position:absolute;inset:0;overflow:hidden}.tag{pointer-events:auto;cursor:pointer;color:inherit;font-family:inherit;border:1px solid #46515c;position:absolute;transform:translate(-50%,-110%);font-size:10px;background:#20272ddd;color:#cfdae2;border-radius:4px;padding:1px 4px;white-space:nowrap}.nav3d-help{position:absolute;top:47px;right:8px;max-width:min(340px,95%);z-index:3}
+</style>
+<figure><div id="cables" aria-label="Проводка и электроточки дома"><div id="labels"></div><div class="s3d-bar"><button class="btn" id="cables-reset">Исходный вид</button><button class="btn" id="cables-in" aria-label="Приблизить">+</button><button class="btn" id="cables-out" aria-label="Отдалить">−</button></div><div class="layers"></div></div></figure>
+<script src="three.r128.min.js"></script><script src="навигация 3D.js"></script><script src="проводка дома.js"></script></html>
