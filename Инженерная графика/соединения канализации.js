@@ -19,7 +19,7 @@ const sewerFittingCatalog={
  bathTee:{part:'РТП ELITE · тройник Ø110 × 50 × 87°',sku:'1542033512',shape:'stackTee',angle:87,diameter:110,branch:50,note:'Боковой раструб принимает слив ванны ниже подключения унитаза. До сборки проверьте отметку сифона и совместимость раструбов.'},
  wcTee:{part:'Flextron · тройник Ø110 × 110 × 87,5°',sku:'648573336',shape:'stackTee',angle:87.5,diameter:110,branch:110,note:'Для эскиза боковой патрубок соосен короткому подводу от унитаза. При примерке рамы измерьте высоты осей от чистого пола и расстояние до стояка. Проверьте направление комплектного отвода, диаметр выпуска (может потребоваться переход Ø90/110) и монтажную длину с учётом раструбов. Соединения должны сойтись без натяга.'},
  verticalClean:{part:'Uponor HTP · ревизия Ø110, два раструба',sku:'3195088375',shape:'verticalClean',diameter:110,note:'Крышку разверните к сервисному проёму. До зашивки проверьте рукой, что её можно снять и ввести трос.'},
- mainClean:{part:'Uponor HTP · ревизия Ø110, два раструба',sku:'3195088375',shape:'mainClean',diameter:110,note:'Прочистка расположена вдоль западного края люка, за врезкой мойки по течению. При примерке проверьте снятие крышки и ввод троса в сторону септика.'},
+ mainClean:{part:'Uponor HTP · ревизия Ø110, два раструба',sku:'3195088375',shape:'mainClean',diameter:110,note:'Прочистка расположена вдоль западного края люка, за врезкой мойки по течению. Возле прочистки показан вариант напольной стойки под трубой. Ставьте её на устойчивое основание после обмера подполья. Оставьте свободными спуск из люка, снятие крышки и ввод троса в сторону септика.'},
  sleeve:{part:'VALFEX · наружная труба Ø110, 2 м',sku:'3271383318',shape:'sleeve',diameter:110,note:'По ссылке проходящая через фундамент труба. Гильзу и уплотнение подбирают отдельно по конструкции фундамента, толщине стены и ожидаемой осадке.'}
 };
 
@@ -62,35 +62,76 @@ function sewerTeeDrawing(f,item){
  T(230,157,'Сток вниз ↓',12)+T(137,56,String(item.angle).replace('.',',')+'°',12,'#ffce89'):
  T(74,22,'Ветвь Ø'+item.branch,12)+T(220,67,'45°',12,'#ffce89')+
  T(63,146,'Вход Ø'+item.diameter,11)+T(268,146,'Выход Ø'+item.diameter,11);
- return '<svg role="img" aria-label="'+esc(f.name+' · корпус, два входных раструба и гладкий выпуск')+'" width="100%" viewBox="0 0 340 194">'+
- defs+R(0,0,340,194,'#192124','none',0,8)+assembly+labels+
- R(66,181,13,5,'#aab7bb','none',0,2)+T(109,187,'Тройник',11)+R(179,181,13,5,'#bea1dd','none',0,2)+T(217,187,'Трубы',11)+'</svg>';
+ return defs+assembly+labels+
+ R(66,181,13,5,'#aab7bb','none',0,2)+T(109,187,'Тройник',11)+R(179,181,13,5,'#bea1dd','none',0,2)+T(217,187,'Трубы',11);
+}
+
+function sewerInlineAssembly(item){
+ const {shape,diameter}=item,body='#a3b4bc',pipe='#b99bd8',rim='#33404a',gold='#ffce89';
+ const tube=(path,color)=>P(path,rim,19)+P(path,color,16);
+ // Открытая сторона раструба смотрит в сторону отрицательной местной оси X.
+ const bell=(x,y,angle,color)=>'<g transform="translate('+x+' '+y+') rotate('+angle+')">'+
+ R(0,-10,15,20,color,rim,1,2)+R(-1,-12,5,24,color,rim,1,1.5)+'</g>';
+ const chevron=(x,y,angle)=>'<g transform="translate('+x+' '+y+') rotate('+angle+')">'+P('M-4 -4l5 4 -5 4','#fff9e7',2)+'</g>';
+ if(shape==='sleeve'){
+  return R(137,24,66,106,'#59636b')+R(128,61,84,35,'#283337',gold,2)+
+   tube('M40 78H299',pipe)+chevron(273,78,0)+T(170,18,'Фундамент',12)+T(72,104,'Труба Ø110',12)+
+   P('M212 64l18 -19h21',gold,1)+T(270,48,'Гильза',12,gold)+T(170,149,'Через гильзу проходит цельная труба',12);
+ }
+ if(shape==='bend')return tube('M41 49H89',pipe)+tube('M89 49H148Q155 49 160 54L203 97',body)+
+  tube('M203 97L237 131',pipe)+bell(89,49,0,body)+bell(199,93,45,pipe)+chevron(58,49,0)+
+  T(77,24,'Вход Ø'+diameter,12)+T(188,55,'45°',12,gold)+T(270,111,'Выход Ø'+diameter,12);
+ if(shape==='base')return tube('M104 18V46',pipe)+tube('M104 46V69Q104 74 109 79L141 111Q146 116 153 116H214',body)+
+  tube('M214 116H280',pipe)+bell(104,40,90,body)+bell(123,93,45,body)+bell(214,116,0,pipe)+chevron(262,116,0)+
+  T(61,20,diameter===50?'Спуск':'Стояк',12)+T(184,82,'2 × 45°',12,gold)+T(248,141,'Выход Ø'+diameter,12);
+ const upright=shape==='verticalClean';
+ const revision=tube('M-107 0H-47',pipe)+tube('M47 0H107',pipe)+R(-48,-10,96,20,body,rim,1,2)+
+  R(-13,-29,26,22,body,rim,1,2)+R(-18,-35,36,8,gold,rim,1,2)+
+  bell(-49,0,0,body)+bell(49,0,180,body)+chevron(86,0,0);
+ return '<g transform="'+(upright?'translate(165 78) rotate(90) scale(.64)':'translate(168 88)')+'">'+revision+'</g>'+
+  (upright?T(235,29,'Стояк Ø110',12)+T(235,77,'Крышка',12,gold)+T(234,136,'Сток вниз ↓',12):
+  T(168,37,'Съёмная крышка',12,gold)+T(80,119,'Вход Ø110',12)+T(257,119,'Выход Ø110',12));
+}
+
+// Наглядный разрез отдельной двухраструбной муфты. Стороны открыты, виден сквозной просвет.
+function sewerCouplingDetail(diameter){
+ const shell='#92ccc4',lip='#b4e3d9',ring='#ffd18e',tube='#b99bd8';
+ const wall=(y,sign)=>'<g transform="translate(0 '+y+') scale(1 '+sign+')">'+
+  R(48,0,119,4,tube)+R(174,0,118,4,tube)+R(108,-5,125,5,shell)+
+  [108,225].map(x=>R(x,-8,8,5,lip)+R(x+2,-3,4,3,ring)).join('')+'</g>';
+ return '<g data-sewer-coupling="">'+T(170,15,'Два гладких конца · муфта Ø'+diameter,12)+
+ wall(45,1)+wall(64,-1)+P('M113 37l-12 -9H83',ring,1)+T(59,31,'Кольцо',10,ring)+
+ P('M169 39V29h17',shell,1)+T(211,32,'Корпус',10,shell)+T(170,87,'Разрез · вариант при стыковке обрезков',10,'#c3cdd2')+'</g>';
+}
+
+function sewerSupportDetail(item){
+ const vertical=['stackTee','verticalClean','base'].includes(item.shape);
+ const substrate='#786f61',metal='#97d0d0',pipe='#b99bd8';
+ if(item.shape==='sleeve')return '<g data-sewer-support="">'+T(170,16,'Опора наружной трубы',12)+
+ R(44,53,250,16,'#847661','none',0,2)+R(59,42,220,12,pipe,'#514568',1,3)+
+ T(170,85,'В траншее · подготовленное основание',11)+'</g>';
+ if(item.shape==='mainClean')return '<g data-sewer-support="">'+
+ R(43,67,87,7,substrate)+R(67,61,38,5,metal)+R(83,33,6,28,metal)+
+ R(49,21,74,14,pipe,'#514568',1)+R(81,18,10,20,metal,'#355153',1,2)+
+ T(220,29,'Опорная стойка с хомутом',12)+T(221,50,'Вариант возле прочистки',11,metal)+
+ T(170,87,'Опора на устойчивое основание',10,'#c3cdd2')+'</g>';
+ // Вид сбоку. Крепёж передаёт вес на основание, кольцо охватывает трубу.
+ const clamp=R(43,12,8,48,substrate)+R(51,28,5,15,metal)+P('M56 35h28',metal,3)+
+ R(84,3,15,61,pipe,'#514568',1)+R(81,31,21,8,metal,'#355153',1,2)+circ(82,35,2.2,'#e2efeb');
+ return '<g data-sewer-support="">'+(vertical?'<g transform="translate(8 10)">'+clamp+'</g>':
+ '<g transform="translate(123 -20) rotate(90)">'+clamp+'</g>')+
+ T(220,30,vertical?'Опора вертикальной трубы':'Подвес трубы под полом',12)+
+ T(220,50,vertical?'Хомут и шпилька к стене':'Хомут и шпилька к балке',11,metal)+
+ T(170,87,'Крепление показано условно',10,'#c3cdd2')+'</g>';
 }
 
 function sewerFittingDrawing(f,item){
- if(item.branch)return sewerTeeDrawing(f,item);
- const vertical=item.shape==='verticalClean';
- const main=vertical?'M180 24V112':'M80 82H274';
- const strokes={bend:['M65 42H136L200 106'],base:['M110 19V48L145 83H266'],verticalClean:[main,'M180 63H145'],mainClean:[main,'M170 82V55'],sleeve:[main]};
- let svg='<svg role="img" aria-label="'+esc('Схема соединения · '+f.name)+'" width="100%" viewBox="0 0 340 146">'+R(0,0,340,146,'#192124','none',0,8);
- if(item.shape==='sleeve')svg+=R(147,22,48,91,'#555e5e')+R(132,66,80,32,'#20282a','#ffcf8e',2)+T(171,17,'Гильза',10);
- strokes[item.shape].forEach((path,i)=>{
-  const w=i&&item.branch===50&&item.diameter===110?8:13;
-  svg+=P(path,'#514568',w+4)+P(path,'#bf9eeb',w);
- });
- let arrows,labels;
- if(item.shape==='bend'){
-  arrows='M116 36l7 6 -7 6M182 95l10 2 -2 -10';labels=T(83,27,'Вход Ø'+item.diameter,12)+T(222,124,'Выход Ø'+item.diameter,12)+T(177,52,'45°',12,'#ffcf8e');
- }else if(item.shape==='base'){
-  arrows='M104 33l6 7 6 -7M245 77l7 6 -7 6';labels=T(71,20,item.diameter===50?'От прибора':'Стояк',12)+T(159,50,'2 × 45°',12,'#ffcf8e')+T(230,103,'В трубу Ø'+item.diameter,12);
- }else if(vertical){
-  arrows='M174 91l6 8 6 -8';labels=T(232,32,'Стояк Ø110',12)+T(180,135,'В магистраль ↓',12);
-  svg+=R(134,52,8,22,'#f3c880')+T(94,66,'Крышка',12);
- }else{
-  arrows='M248 76l8 6 -8 6';labels=T(72,107,'Ø'+item.diameter,12)+T(233,113,'По ходу стока',12);
-  if(item.shape==='mainClean')svg+=R(159,45,22,7,'#f3c880')+T(170,33,'Съёмная крышка',12);
- }
- return svg+P(arrows,'#fff9e7',2.4)+labels+'</svg>';
+ const bodyHeight=item.branch?194:158;
+ const row=(y,content)=>'<g transform="translate(0 '+y+')">'+P('M16 0H324','#364047',1)+content+'</g>';
+ const height=bodyHeight+194;
+ return '<svg role="img" aria-label="'+esc(f.name+' · узел, пример опоры и отдельная муфта в разрезе')+'" width="100%" viewBox="0 0 340 '+height+'">'+
+ R(0,0,340,height,'#192124','none',0,8)+(item.branch?sewerTeeDrawing(f,item):sewerInlineAssembly(item))+
+ row(bodyHeight+4,sewerSupportDetail(item))+row(bodyHeight+98,sewerCouplingDetail(item.diameter))+'</svg>';
 }
 
 function openSewerFitting(trigger){
@@ -119,8 +160,9 @@ function openSewerFitting(trigger){
    line('Перепад оси на этом участке','≈ '+fmt((a[2]-b[2])*1000,0)+' мм');
  }
  const level=f.pos[2]*100;
+ const supportNote=item.shape==='sleeve'?'В гильзе запланирован цельный участок. Если снаружи потребуется соединить два гладких конца, разместите муфту за пределами фундамента. Основание трубы уточните по грунту и паспорту наружной системы.':'При штатной сборке гладкий конец входит в раструб с уплотнительным кольцом. Отдельная муфта на рисунке пригодится, если после раскроя встретятся два гладких конца одного диаметра. Тип, шаг и крепёж опор подберите по системе труб и материалу стены или балки. При примерке оставьте доступ к обслуживаемым деталям.';
  dialog.innerHTML='<div class="connection-body"><header><div><small>'+esc(typ(f.id))+'</small><h2 id="sewer-fitting-title">'+esc(typ(f.name))+'</h2></div><button type="button" data-close-fitting autofocus>Закрыть ×</button></header>'+
- sewerFittingDrawing(f,item)+angleNote+(item.branch?para('Трубы входят в два расширенных конца тройника — раструба. Гладкий конец тройника входит в раструб следующей трубы по ходу стока. Форма показана условно, монтажную длину сверьте по выбранному изделию.'):'')+line('Ось узла · эскиз',fmt(Math.abs(level),1)+' см '+(level<0?'ниже':'выше')+' чистого пола')+para(note)+
+ sewerFittingDrawing(f,item)+angleNote+(item.branch?para('Трубы входят в два расширенных конца тройника — раструба. Гладкий конец тройника входит в раструб следующей трубы по ходу стока. Форма показана условно, монтажную длину сверьте по выбранному изделию.'):'')+line('Ось узла · эскиз',fmt(Math.abs(level),1)+' см '+(level<0?'ниже':'выше')+' чистого пола')+para(note)+para(supportNote)+
  '<p><a target="_blank" rel="noopener" href="'+sewerProductUrls[item.sku]+'">'+esc(typ(item.part))+' ↗</a></p>'+line('Ozon · артикул',item.sku)+(item.quantity?line('На этот узел',item.quantity+' шт.'):'')+next+'</div>';
  if(!dialog.open)dialog.showModal();
  dialog.querySelector('[data-close-fitting]').focus();dialog.scrollTop=0;
