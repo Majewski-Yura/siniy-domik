@@ -57,7 +57,7 @@ function potableNetwork(){
   const entryY=room.y+.045,south=room.y+room.h-.055-lane*.025;
   const coords=[[port,fromY,top],[port,fromY,level],[port,entryY,level],[west,entryY,level]];
   if(destination==='Унитаз'){
-   // В подполье вдоль стены прихожей, подъём внутри северного короба.
+   // В подполье вдоль стены прихожей, подъём в нише северной перегородки.
    const floorZ=-.09;
    return [[port,fromY,top],[port,fromY,floorZ],[toX,fromY,floorZ],[toX,toY,floorZ],[toX,toY,outZ]];
   }
