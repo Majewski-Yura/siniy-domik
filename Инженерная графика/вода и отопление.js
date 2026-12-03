@@ -486,6 +486,7 @@ new IntersectionObserver((entries,observer)=>{
  started=true;observer.disconnect();
  try{build()}catch(error){
   console.error(error);
+  if(project){parent.postMessage({heating:'fallback'},'*');return}
   const message=document.createElement('p');message.textContent='Для 3D-модели требуется WebGL. Чертежи доступны во вкладке «Планы и узлы».';
   host.replaceChildren(message);
  }
@@ -498,6 +499,7 @@ function build(){
   const P=(x,h,y)=>new T.Vector3(x,h*VX,y);       // plan x, height, plan y
   const scene=new T.Scene(), cam=new T.PerspectiveCamera(35,1,.05,200);
   const ren=new T.WebGLRenderer({antialias:true,alpha:true}); ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); host.prepend(ren.domElement);
+  if(project)ren.domElement.addEventListener('webglcontextlost',()=>parent.postMessage({heating:'fallback'},'*'),{once:true});
   scene.add(new T.HemisphereLight(0xffffff,0x6a5a48,.9));
   const dl=new T.DirectionalLight(0xffffff,.6); dl.position.set(4,8,6); scene.add(dl);
   const root=new T.Group(); scene.add(root);

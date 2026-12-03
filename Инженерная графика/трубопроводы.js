@@ -288,13 +288,18 @@ function originalPipeModel(){
  return '<iframe class="pipe-reference" title="'+title+' · первая версия" allowfullscreen src="Инженерная графика/вода и отопление.html?system='+section+'"></iframe>';
 }
 
+let heatingVolumeFailed=false;
+function useHeatingVolume(){
+ return hasOriginalPipeModel()&&pipeEdition==='current'&&!heatingVolumeFailed&&!ruler.active;
+}
 function currentHeatingVolume(){
  pipeDefaults();
- return '<iframe id="current-heating" class="pipe-reference" title="Отопление текущего дома" allowfullscreen src="Инженерная графика/вода и отопление.html?system=heat&amp;layout=current"></iframe>';
+ return '<iframe id="current-heating" class="pipe-reference" title="Отопление текущего дома" allowfullscreen src="Инженерная графика/вода и отопление.html?system=heat&amp;layout=current&amp;v=orbit2"></iframe>';
 }
 window.addEventListener('message',e=>{
  const frame=document.getElementById('current-heating');
  if(!frame||frame.contentWindow!==e.source)return;
+ if(e.data?.heating==='fallback'){heatingVolumeFailed=true;render();return}
  if(e.data?.heating==='ready')e.source.postMessage({heating:'model',data:waterSceneData()},'*');
  if(e.data?.heating==='pick')document.getElementById('details').innerHTML=e.data.title?card('Отопление',e.data.title,para(e.data.description)+'<a href="#heat/0">Обвязка и защита котла →</a>'):pipeSelectionInfo();
 });

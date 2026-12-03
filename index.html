@@ -24,7 +24,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/комплект заземления.js"></script>
 <script src="Инженерная графика/внутри щита.js"></script>
 <script src="Инженерная графика/оборудование воды.js"></script>
-<script src="Инженерная графика/трубопроводы.js"></script>
+<script src="Инженерная графика/трубопроводы.js?v=orbit2"></script>
 <script src="Инженерная графика/коробки.js"></script>
 <script src="Инженерная графика/рукава.js"></script>
 <script src="Инженерная графика/этапы подключения.js"></script>
@@ -1761,7 +1761,7 @@ function refreshRuler(){
  rulerBar();if(mode==='draw')rulerOverlay($('plan'),(x,y)=>[x,y]);
  if(mode==='iso'&&isCableView()&&(useCableVolume()!==!!$('cable-volume'))){render();return}
  if(mode==='iso'&&section==='water'&&(isWaterVolume()!==!!$('water-volume'))){render();return}
- if(hasOriginalPipeModel()&&pipeEdition==='current'&&!activeInstallation()&&ruler.active===!!$('current-heating')){render();return}
+ if(hasOriginalPipeModel()&&pipeEdition==='current'&&!activeInstallation()&&useHeatingVolume()!==!!$('current-heating')){render();return}
  if(mode==='iso'&&orbitProjection&&$('orbit-scene'))rulerOverlay($('orbit-scene'),orbitProjection.project);
 }
 function rulerPick(e,svg){
@@ -2176,9 +2176,9 @@ function renderModes(){
   }
   const chooseEdition=hasOriginalPipeModel(),original=chooseEdition&&pipeEdition==='original';
   if(isGroundView()&&mode==='iso'){$('extra').innerHTML=earthViewBar()+(earthHouseView?isometric():earthVolume());$('rulerbar').hidden=!earthHouseView}
-  else if(useCableVolume())showCableVolume();else $('extra').innerHTML=(chooseEdition?pipeEditionBar():'')+(original?originalPipeModel():chooseEdition&&!ruler.active?currentHeatingVolume():isWaterVolume()?waterVolume():mode==='iso'?isometric():visualization());
+  else if(useCableVolume())showCableVolume();else $('extra').innerHTML=(chooseEdition?pipeEditionBar():'')+(original?originalPipeModel():useHeatingVolume()?currentHeatingVolume():isWaterVolume()?waterVolume():mode==='iso'?isometric():visualization());
   if(original)$('rulerbar').hidden=true;
-  else if(mode==='iso'&&(!chooseEdition||ruler.active)&&(!isGroundView()||earthHouseView)&&!isWaterVolume()&&!useCableVolume())paintOrbit();
+  else if(mode==='iso'&&!useHeatingVolume()&&(!isGroundView()||earthHouseView)&&!isWaterVolume()&&!useCableVolume())paintOrbit();
   if(mode==='visual'&&((interiorWall?.room??visualRoom)===2||((interiorWall?.room??visualRoom)<0&&section==='gas'))){
    $('details').insertAdjacentHTML('beforeend',card('Кухня-гостиная','Трубы и свет',para('Серебристый канал над вытяжкой и белый дымоход котла показаны раздельно. Золотистая линия обозначает газ к котлу и плите. Положение труб и проходов эскизное. Окончательную трассу определяют по проекту газоснабжения и паспорту котла.')+para('На потолке показан общий светильник, над круглым столом — подвес, под верхними шкафами — подсветка столешницы.')));
   }
