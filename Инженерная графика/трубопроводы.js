@@ -191,7 +191,7 @@ function floorHeaderMains(){
 }
 function hydraulicModel(){
  const {pipes,nodes}=potableNetwork(),boiler=points.heat[0],stack=points.sewer[0],out=points.sewer[1];
- const bb=boiler.name,hh=heatHeader.name,drain=stack.name,outlet=out.name;
+ const bb=boiler.name,hh=heatHeader.name;
  const add=(layer,id,tags,coords,diameter)=>pipes.push({layer,id,tags:[...new Set([id,...tags])],coords,diameter});
  const node=(id,label,layer,coords)=>recordPipeNode(nodes,id,label,layer,coords);
  const xy=(p,z)=>[p.x,p.y,z];
@@ -223,31 +223,12 @@ function hydraulicModel(){
   add('floor',p.name,[hh,bb],coords,.016);
   node(p.name,p.name,'floor',[p.x,p.y,coil[0][2]]);
  }
- const sewageFixtures=points.sewer.slice(2),trunkX=out.x;
- // Продольный профиль условный до нивелировки выпуска.
- const invert=y=>-.48-(stack.y-y)*.018;
- for(const f of sewageFixtures){
-  if(f.name==='Ванна'){
-   const trapX=f.x-.065,zJoin=-.30,zStart=zJoin+.022*(Math.abs(stack.x-trapX)+Math.abs(f.y-stack.y));
-   add('sewer',f.name,[drain,outlet],[xy(f,.13),xy(f,.057),[trapX,f.y,.057],[trapX,f.y,.087],[trapX,f.y,zStart],[stack.x,f.y,zStart-.022*Math.abs(stack.x-trapX)],[stack.x,stack.y,zJoin]],.05);
-   node(f.name,f.name,'sewer',xy(f,.13));continue;
-  }
-  if(f.name==='Унитаз'){
-   const zJoin=-.42,zElbow=zJoin+.022*Math.abs(stack.y-f.y);
-   const start=xy(f,.22),zStart=zElbow+.022*Math.abs(stack.x-f.x);
-   add('sewer',f.name,[drain,outlet],[start,xy(f,zStart),[stack.x,f.y,zElbow],xy(stack,zJoin)],.11);
-   node(f.name,f.name,'sewer',start);continue;
-  }
-  const start=xy(f,.39),joinY=f.y,joinX=trunkX;
-  const bottom=invert(joinY)+Math.abs(joinX-f.x)*.022;
-  const coords=[start,xy(f,bottom),[joinX,joinY,invert(joinY)]];
-  add('sewer',f.name,[outlet],coords,.05);
-  node(f.name,f.name,'sewer',start);
+ pipes.push(...sewerLayout().pipes);
+ for(const f of points.sewer){
+  const pipe=pipes.find(p=>p.layer==='sewer'&&p.id===f.name);
+  const pos=f===stack?xy(stack,1):f===out?pipes.filter(p=>p.layer==='sewer'&&p.id===out.name).at(-1).coords.at(-1):xy(f,f.name==='Ванна'?.045:f.name==='Унитаз'?.22:.39);
+  if(pipe)node(f.name,f.name,'sewer',pos);
  }
- add('sewer',drain,[outlet,'Унитаз','Ванна'],[xy(stack,2.75),xy(stack,-.48),[trunkX,stack.y,-.48]],.11);
- const joins=[...new Set([stack.y,...sewageFixtures.filter(f=>!['Унитаз','Ванна'].includes(f.name)).map(f=>f.y),out.y])].sort((a,b)=>b-a);
- for(let i=1;i<joins.length;i++)add('sewer',outlet,[drain,...sewageFixtures.filter(f=>f.name==='Унитаз'||(f.name==='Ванна'?stack.y:f.y)>=joins[i-1]).map(f=>f.name)],[[trunkX,joins[i-1],invert(joins[i-1])],[trunkX,joins[i],invert(joins[i])]],.11);
- node(drain,drain,'sewer',xy(stack,.7));node(outlet,outlet,'sewer',xy(out,invert(out.y)));
  return {pipes,nodes};
 }
 function pipeControls(extra=''){
@@ -265,10 +246,11 @@ function paintHydraulics(project){
   const layer=[...n.layers].find(l=>pipeFilter.has(l)),[x,y]=project(...n.coordsByLayer[layer]),active=n.id===pipeFocus,color=pipeLayers[layer][1];
   return '<g data-pipe-id="'+esc(n.id)+'" role="button" tabindex="0" aria-label="'+esc(n.label)+'" opacity="'+(!pipeFocus||active?1:.52)+'"><title>'+esc(n.label)+'</title>'+circ(x,y,.14,'transparent','none',0)+circ(x,y,active?.105:.063,color,'#20262c',.017)+'</g>';
  }).join('');
- $('orbit-overlay').innerHTML=paths+pins;
+ $('orbit-overlay').innerHTML=paths+(section==='sewer'&&pipeFilter.has('sewer')?sewerSymbols(project,pipeFocus):'')+pins;
  for(const id of ['orbit-base','orbit-plane','orbit-solids','orbit-lines'])$(id).style.display=pipeHouse?'':'none';
 }
 function pipeSelectionInfo(){
+ if(section==='sewer'&&(!pipeFocus||points.sewer.some(p=>p.name===pipeFocus)))return sewerGuide(pipeFocus);
  const {pipes}=hydraulicModel(),flow=pipes.filter(p=>p.tags.includes(pipeFocus)&&pipeFilter.has(p.layer));
  return card('Общая 3D-схема',pipeFocus||'Вода, отопление и стоки',para(pipeFocus?'Ярко показаны участки, связанные с выбранным узлом.':'Нажмите на трубу или прибор. Включите соседние сети для сравнения, снимите «Дом», чтобы увидеть подполье.')+
  [...new Set(flow.map(p=>p.layer))].map(l=>line(pipeLayers[l][0],l==='sewer'?'Путь к северному выпуску':l==='floor'?'От коллектора и обратно':l==='return'?'К котлу':l==='supply'?'От котла':l==='hot'?'Через котёл и коллектор':'От ввода и коллектора')).join('')+
