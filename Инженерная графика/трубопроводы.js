@@ -296,7 +296,7 @@ function waterSceneData(){
  const owners=new Map([['Ванна','Ванна'],['Раковина','Раковина'],['СМ','Стиральная машина'],['Унитаз','Унитаз'],['Мойка','Кухонная мойка'],[boilerName,boilerName],['Стена','']]);
  const faces=buildHouseSurfaces().filter(f=>owners.has(f.owner)).map(f=>({v:f.v,wall:f.owner==='Стена',id:owners.get(f.owner),color:f.paint}));
  const radiators=points.heat.filter(p=>p.type==='Радиаторы'&&inStage(p));
- const radiatorModels=radiators.map((p,i)=>({x:p.x,y:p.y,vertical:!!(p.west||p.vertical),room:p.r,number:i+1,
+ const radiatorModels=radiators.map((p,i)=>({x:p.x,y:p.y,vertical:!!(p.west||p.vertical),needsSelection:p===bathroomRadiator,room:p.r,number:i+1,
   id:p.r+' · радиатор '+(radiators.filter(r=>r.r===p.r).indexOf(p)+1)}));
  return {radiators:radiatorModels,boilerPoint:[points.heat[0].x,points.heat[0].y,boilerBody.bottom],pipes,nodes:[...nodes.values()].map(n=>({...n,layers:[...n.layers]})),faces,rooms:roomsInStage,north:northEdge,
   equipment:{floor:[heatHeader.x,heatHeader.y,.94],loops:[bathroomLoop.name,hallLoop.name]},header:waterHeader.name,floorHeader:heatHeader.name,boiler:boilerName,feed:points.water[0].name,colors:pipeLayers,state:waterSceneState()};

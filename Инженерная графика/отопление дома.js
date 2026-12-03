@@ -106,7 +106,7 @@ function renderCurrentHeating(data,{T,M,reg,boxM,glass,items,root,label,proxies}
   }
  }
  for(const r of data.radiators){
-  const {x,y,id,vertical}=r,sys=branch(id),name='Р'+r.number+' · '+r.room,desc='Купленный радиатор. Подача сверху, обратка снизу. Размер корпуса, расположение пробок и резьбы уточнить по прибору.';
+  const {x,y,id,vertical}=r,sys=branch(id),name='Р'+r.number+' · '+r.room,desc=r.needsSelection?'Радиатор для ванной предстоит подобрать. Размеры и привязки труб эскизные.': 'Купленный радиатор. Подача сверху, обратка снизу. Размер корпуса, расположение пробок и резьбы уточнить по прибору.';
   const pos=(a,b,z)=>[x+(vertical?b:a),y+(vertical?a:b),z];
   const panel=(a,b,z,length,depth,height,color,title=name)=>block(pos(a,b,z),vertical?depth:length,height,vertical?length:depth,color,'heat',id,title,desc,sys);
   const front=panel(0,-.04,.415,.52,.022,.49,0xf7f7f5);
