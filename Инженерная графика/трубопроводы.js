@@ -119,16 +119,18 @@ function bathFloorLayout(){
  feed.push(at(feedX,rowY-r));
  quarter(feed,south,east,r);
  const coil=[feed.at(-1)];
- // Первые четыре прохода идут перед умывальником и чашей унитаза.
- // Последняя пара длиннее: греет место, куда встают при выходе из ванны.
- for(let row=0;row<5;row++){
+ // На коротких рядах разворот остаётся западнее инсталляции.
+ // Как только весь разворот помещается перед чашей, пара занимает ширину прохода.
+ const rows=2*Math.floor((zone.h+1e-8)/(2*pitch));
+ for(let row=0;row<rows-1;row++){
   const rightTurn=row%2===0;
-  const tangentX=rightTurn?(row===4?zone.x+zone.w-.16:zone.shoulderX-.16):left;
+  const rightEdge=rowY+row*pitch>=zone.shoulderY?zone.x+zone.w:zone.shoulderX;
+  const tangentX=rightTurn?rightEdge-.06-r:left;
   coil.push(at(tangentX,rowY+row*pitch));
   quarter(coil,rightTurn?east:west,south,r);
   quarter(coil,south,rightTurn?west:east,r);
  }
- coil.push(at(returnX+r,rowY+5*pitch));
+ coil.push(at(returnX+r,rowY+(rows-1)*pitch));
  const back=[coil.at(-1)];
  quarter(back,west,north,r);
  back.push(at(returnX,9.98));
