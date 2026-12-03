@@ -60,8 +60,10 @@ function sewerLayout(){
  fit(out.name,axis[1],'bend110','Отвод Ø110 · 45°');
  fit(out.name,axis[5],'sleeve','Проход через северный фундамент существующего дома');
  fit(out.name,axis[6],'sleeve','Гильза в будущем фундаменте детской');
- const bowl=graded([xy(wc),xy(stack)],.21,main);
- run(wc.name,[stack.name],bowl,sizes.main,main);
+ // Прямая короткая подводка в эскизе соосна боковому раструбу вертикального тройника.
+ const wcSlope=Math.tan((90-sewerFittingCatalog.wcTee.angle)*Math.PI/180);
+ const bowl=graded([xy(wc),xy(stack)],.21,wcSlope);
+ run(wc.name,[stack.name],bowl,sizes.main,wcSlope);
  fit(wc.name,bowl.at(-1),'wcTee','Врезка унитаза в вертикаль · тройник по системе рамы');
  const bathPlan=[xy(tub),[tub.x,stack.y+(stack.x-tub.x)],xy(stack)];
  const bathPipe=graded(bathPlan,-.20,small);

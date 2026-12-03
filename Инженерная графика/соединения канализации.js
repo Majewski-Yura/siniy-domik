@@ -16,8 +16,8 @@ const sewerFittingCatalog={
  base:{part:'РТП · отвод Ø110 × 45°',sku:'944912479',quantity:2,shape:'base',diameter:110,note:'Два отвода последовательно переводят поток из вертикального стояка в магистраль под полом. Примерьте оба раструба по месту.'},
  tee110:{part:'РТП · косой тройник Ø110 × 50 × 45°',sku:'948351132',shape:'tee',diameter:110,branch:50},
  tee50:{part:'РТП · косой тройник Ø50 × 50 × 45°',sku:'948370824',shape:'tee',diameter:50,branch:50},
- bathTee:{part:'РТП ELITE · тройник Ø110 × 50 × 87°',sku:'1542033512',shape:'stackTee',diameter:110,branch:50,note:'Боковой раструб принимает слив ванны ниже подключения унитаза. До сборки проверьте отметку сифона и совместимость раструбов.'},
- wcTee:{part:'Flextron · тройник Ø110 × 110 × 87,5°',sku:'648573336',shape:'stackTee',diameter:110,branch:110,note:'Это тройник на стояке. Выходной патрубок и переход от рамы унитаза сверяют с комплектом выбранной инсталляции.'},
+ bathTee:{part:'РТП ELITE · тройник Ø110 × 50 × 87°',sku:'1542033512',shape:'stackTee',angle:87,diameter:110,branch:50,note:'Боковой раструб принимает слив ванны ниже подключения унитаза. До сборки проверьте отметку сифона и совместимость раструбов.'},
+ wcTee:{part:'Flextron · тройник Ø110 × 110 × 87,5°',sku:'648573336',shape:'stackTee',angle:87.5,diameter:110,branch:110,note:'Для эскиза боковой патрубок соосен короткому подводу от унитаза. При примерке рамы измерьте высоты осей от чистого пола и расстояние до стояка. Проверьте направление комплектного отвода, диаметр выпуска (может потребоваться переход Ø90/110) и монтажную длину с учётом раструбов. Соединения должны сойтись без натяга.'},
  verticalClean:{part:'Uponor HTP · ревизия Ø110, два раструба',sku:'3195088375',shape:'verticalClean',diameter:110,note:'Крышку разверните к сервисному проёму. До зашивки проверьте рукой, что её можно снять и ввести трос.'},
  mainClean:{part:'Uponor HTP · ревизия Ø110, два раструба',sku:'3195088375',shape:'mainClean',diameter:110,note:'Прочистка расположена вдоль западного края люка, за врезкой мойки по течению. При примерке проверьте снятие крышки и ввод троса в сторону септика.'},
  sleeve:{part:'VALFEX · наружная труба Ø110, 2 м',sku:'3271383318',shape:'sleeve',diameter:110,note:'По ссылке проходящая через фундамент труба. Гильзу и уплотнение подбирают отдельно по конструкции фундамента, толщине стены и ожидаемой осадке.'}
@@ -25,7 +25,7 @@ const sewerFittingCatalog={
 
 // Деталь в сборе. Местная ось X направлена к гладкому выпуску тройника.
 function sewerTeeDrawing(f,item){
- const upright=item.shape==='stackTee',angle=upright?(item.branch===110?-87.5:-87):45;
+ const upright=item.shape==='stackTee',angle=upright?-item.angle:45;
  const half=16,side=half*item.branch/item.diameter;
  const shell='url(#sewer-shell)',pipe='url(#sewer-pipe)',edge='#273238';
  const gradient=(id,colors)=>'<linearGradient id="'+id+'" x2="0" y2="1" gradientUnits="objectBoundingBox">'+
@@ -51,8 +51,15 @@ function sewerTeeDrawing(f,item){
  const assembly='<g data-tee-body="" transform="'+(upright?'translate(175 96) rotate(90) scale(.76)':'translate(173 109)')+'">'+
  inlet+branchIn+R(54,-half,finish-54,2*half,pipe,edge,1)+outline+arm+socket(half)+downstream+
  '<g transform="translate('+(finish-12)+' 0)">'+arrow+'</g></g>';
- const labels=upright?T(236,34,'Стояк Ø110',12)+T(76,66,'От прибора Ø'+item.branch,11)+
- T(226,157,'Сток вниз ↓',12)+T(242,86,String(Math.abs(angle)).replace('.',',')+'°',12,'#ffce89'):
+ let angleMark='';
+ if(upright){
+  const tilt=(90-item.angle)*Math.PI/180;
+  const onBranch=r=>(175-r*Math.cos(tilt))+' '+(96-r*Math.sin(tilt));
+  angleMark=P('M175 46V96L'+onBranch(60),'#47515a',.9,'3 2')+
+   P('M'+onBranch(31)+'A31 31 0 0 1 175 65','#ffce89',1.3);
+ }
+ const labels=upright?angleMark+T(236,34,'Стояк Ø110',12)+T(72,73,(f.type==='wcTee'?'От унитаза Ø':'От ванны Ø')+item.branch,11)+
+ T(230,157,'Сток вниз ↓',12)+T(137,56,String(item.angle).replace('.',',')+'°',12,'#ffce89'):
  T(74,22,'Ветвь Ø'+item.branch,12)+T(220,67,'45°',12,'#ffce89')+
  T(63,146,'Вход Ø'+item.diameter,11)+T(268,146,'Выход Ø'+item.diameter,11);
  return '<svg role="img" aria-label="'+esc(f.name+' · корпус, два входных раструба и гладкий выпуск')+'" width="100%" viewBox="0 0 340 194">'+
@@ -87,7 +94,7 @@ function sewerFittingDrawing(f,item){
 }
 
 function openSewerFitting(trigger){
- const fittings=sewerLayout().fittings,index=Number(trigger.dataset.sewerFitting),f=fittings[index];
+ const {fittings,pipes}=sewerLayout(),index=Number(trigger.dataset.sewerFitting),f=fittings[index];
  if(!f)return;
  const item=sewerFittingCatalog[f.type];
  let dialog=document.getElementById('sewer-fitting-popup');
@@ -103,9 +110,17 @@ function openSewerFitting(trigger){
  const next=neighbors.length?'<details><summary>Другие соединения на этой оси</summary>'+neighbors.map(({part,i})=>'<button type="button" class="action" data-sewer-fitting="'+i+'">'+esc(typ(part.name))+'</button>').join('')+'</details>':'';
  const sink=f.type==='tee110'&&f.id===points.sewer[6].name;
  const note=item.note||(sink?'Труба мойки Ø50 входит по диагонали под западным краем люка в прихожей 2. Боковой раструб принимает стоки кухни, общий выход Ø110 направлен к северному септику.':item.branch?'Боковой раструб принимает сток от прибора. Общий выход направлен вниз по уклону магистрали.':'Поворот трубы в плане. До закрытия пола проверьте уклон уровнем и пролейте ветвь водой.');
+ let angleNote='';
+ if(f.type==='wcTee'){
+  const [a,b]=pipes.find(p=>p.id===f.id).coords;
+  const span=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  angleNote=para('Угол '+fmt(item.angle,1)+'° отсчитан от вертикали. Боковой вход наклонён на '+fmt(90-item.angle,1)+'° к горизонту. Сток идёт от рамы с понижением к стояку.')+
+   line('Расстояние между осями в плане',fmt(span*100,0)+' см')+
+   line('Перепад оси на этом участке','≈ '+fmt((a[2]-b[2])*1000,0)+' мм');
+ }
  const level=f.pos[2]*100;
  dialog.innerHTML='<div class="connection-body"><header><div><small>'+esc(typ(f.id))+'</small><h2 id="sewer-fitting-title">'+esc(typ(f.name))+'</h2></div><button type="button" data-close-fitting autofocus>Закрыть ×</button></header>'+
- sewerFittingDrawing(f,item)+(item.branch?para('Трубы входят в два расширенных конца тройника — раструба. Гладкий конец тройника входит в раструб следующей трубы по ходу стока. Форма показана условно, монтажную длину сверьте по выбранному изделию.'):'')+line('Ось узла · эскиз',fmt(Math.abs(level),1)+' см '+(level<0?'ниже':'выше')+' чистого пола')+para(note)+
+ sewerFittingDrawing(f,item)+angleNote+(item.branch?para('Трубы входят в два расширенных конца тройника — раструба. Гладкий конец тройника входит в раструб следующей трубы по ходу стока. Форма показана условно, монтажную длину сверьте по выбранному изделию.'):'')+line('Ось узла · эскиз',fmt(Math.abs(level),1)+' см '+(level<0?'ниже':'выше')+' чистого пола')+para(note)+
  '<p><a target="_blank" rel="noopener" href="'+sewerProductUrls[item.sku]+'">'+esc(typ(item.part))+' ↗</a></p>'+line('Ozon · артикул',item.sku)+(item.quantity?line('На этот узел',item.quantity+' шт.'):'')+next+'</div>';
  if(!dialog.open)dialog.showModal();
  dialog.querySelector('[data-close-fitting]').focus();dialog.scrollTop=0;
