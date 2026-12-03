@@ -223,7 +223,9 @@ function hydraulicModel(){
   add('floor',p.name,[hh,bb],coords,.016);
   node(p.name,p.name,'floor',[p.x,p.y,coil[0][2]]);
  }
- pipes.push(...sewerLayout().pipes);
+ const sewer=sewerLayout();
+ pipes.push(...sewer.pipes);
+ node(sewerVentName,sewerVentName,'sewer',sewer.pipes.find(p=>p.kind==='vent').coords.at(-1));
  for(const f of points.sewer){
   const pipe=pipes.find(p=>p.layer==='sewer'&&p.id===f.name);
   const pos=f===stack?xy(stack,1):f===out?pipes.filter(p=>p.layer==='sewer'&&p.id===out.name).at(-1).coords.at(-1):xy(f,f.name==='Ванна'?.045:f.name==='Унитаз'?.22:.39);
@@ -238,18 +240,20 @@ function pipeControls(extra=''){
 function paintHydraulics(project){
  const {pipes,nodes}=hydraulicModel(),show=p=>pipeFilter.has(p.layer);
  const paths=pipes.filter(show).sort((a,b)=>Number(a.tags.includes(pipeFocus))-Number(b.tags.includes(pipeFocus))).map(p=>{
-  const color=pipeLayers[p.layer][1],d='M'+p.coords.map(pt=>project(...pt).join(' ')).join('L'),mute=pipeFocus&&!p.tags.includes(pipeFocus);
+  const color=p.kind==='vent'?sewerVentColor:pipeLayers[p.layer][1],d='M'+p.coords.map(pt=>project(...pt).join(' ')).join('L'),mute=pipeFocus&&!p.tags.includes(pipeFocus);
   const sleeve=pipeInsulation&&p.layer!=='floor'&&p.layer!=='sewer'?P(d,'#79949c',p.diameter+.04):'';
   return '<g data-pipe-id="'+esc(p.id)+'" data-pipe-system="'+p.layer+'" opacity="'+(mute?.12:1)+'"><title>'+esc(typ(pipeLayers[p.layer][0]+' · '+p.id))+'</title>'+sleeve+P(d,color,p.diameter)+P(d,'#ffffff70',p.diameter*.26)+'<path d="'+d+'" fill="none" stroke="transparent" stroke-width=".095" pointer-events="stroke"/></g>';
  }).join('');
  const pins=[...nodes.values()].filter(n=>[...n.layers].some(l=>pipeFilter.has(l))).map(n=>{
-  const layer=[...n.layers].find(l=>pipeFilter.has(l)),[x,y]=project(...n.coordsByLayer[layer]),active=n.id===pipeFocus,color=pipeLayers[layer][1];
+  const layer=[...n.layers].find(l=>pipeFilter.has(l)),[x,y]=project(...n.coordsByLayer[layer]),active=n.id===pipeFocus,color=n.id===sewerVentName?sewerVentColor:pipeLayers[layer][1];
   return '<g data-pipe-id="'+esc(n.id)+'" role="button" tabindex="0" aria-label="'+esc(n.label)+'" opacity="'+(!pipeFocus||active?1:.52)+'"><title>'+esc(n.label)+'</title>'+circ(x,y,.14,'transparent','none',0)+circ(x,y,active?.105:.063,color,'#20262c',.017)+'</g>';
  }).join('');
- $('orbit-overlay').innerHTML=paths+(section==='sewer'&&pipeFilter.has('sewer')?sewerSymbols(project,pipeFocus):'')+pins;
+ const roof=section==='sewer'&&pipeFilter.has('sewer')?sewerRoofLayout(points.sewer[0]):null;
+ $('orbit-overlay').innerHTML=(roof&&pipeHouse?sewerRoofSurface(project,roof):'')+paths+(roof?sewerSymbols(project,pipeFocus)+sewerRoofMarker(project,roof):'')+pins;
  for(const id of ['orbit-base','orbit-plane','orbit-solids','orbit-lines'])$(id).style.display=pipeHouse?'':'none';
 }
 function pipeSelectionInfo(){
+ if(section==='sewer'&&pipeFocus===sewerVentName)return card('Канализация',sewerVentName,sewerRoofGuide(points.sewer[0])+para('Бирюзовая труба Ø110 проходит через холодный чердак к восточному скату. Высоты ската и оголовка условны. Перед монтажом проверьте стропила, положение открываемых окон и воздухозаборов.'));
  if(section==='sewer'&&(!pipeFocus||points.sewer.some(p=>p.name===pipeFocus)))return sewerGuide(pipeFocus);
  const {pipes}=hydraulicModel(),flow=pipes.filter(p=>p.tags.includes(pipeFocus)&&pipeFilter.has(p.layer));
  return card('Общая 3D-схема',pipeFocus||'Вода, отопление и стоки',para(pipeFocus?'Ярко показаны участки, связанные с выбранным узлом.':'Нажмите на трубу или прибор. Включите соседние сети для сравнения, снимите «Дом», чтобы увидеть подполье.')+

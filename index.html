@@ -24,8 +24,8 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/комплект заземления.js"></script>
 <script src="Инженерная графика/внутри щита.js"></script>
 <script src="Инженерная графика/оборудование воды.js?v=tub-access"></script>
-<script src="Инженерная графика/канализация дома.js?v=ridge1"></script>
-<script src="Инженерная графика/трубопроводы.js?v=north5"></script>
+<script src="Инженерная графика/канализация дома.js?v=roof3d"></script>
+<script src="Инженерная графика/трубопроводы.js?v=roof3d"></script>
 <script src="Инженерная графика/коробки.js"></script>
 <script src="Инженерная графика/рукава.js"></script>
 <script src="Инженерная графика/этапы подключения.js?v=wet3"></script>
@@ -1375,7 +1375,7 @@ function routes(layer=section){
   const mains=floorHeaderMains().map(p=>route(floorPlanPath(p.coords),pipeLayers[p.layer][1])).join('');
   return trunk+mains+leads;
  }
- if(section==='sewer')return tubHatchMark()+sewerLayout().pipes.map(p=>P(floorPlanPath(p.coords),'#c49bff',p.diameter*.6)).join('')+sewerSymbols((x,y)=>[x,y]);
+ if(section==='sewer')return tubHatchMark()+sewerLayout().pipes.map(p=>P(floorPlanPath(p.coords),p.kind==='vent'?sewerVentColor:'#c49bff',p.diameter*.6,p.kind==='vent'?'.12 .07':'')).join('')+sewerSymbols((x,y)=>[x,y]);
  if(layer==='air')return P('M5.955 9.73L'+bathExhaust.x+' '+bathExhaust.y,'#56dcb6',.023,'.07 .05');
  if(section==='gas')return route('M.06 7.2H2.41V7.05M.6 7.2V7.18','#ff9e46');
  return '';

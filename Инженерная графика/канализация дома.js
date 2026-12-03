@@ -1,4 +1,32 @@
 // Размеры осевых линий в метрах. Ноль высоты — чистый пол существующего дома.
+const sewerVentName='Фановая труба';
+const sewerVentColor='#73e6ed';
+function sewerRoofLayout(stack){
+ const kitchen=ROOMS[2],ridgeX=kitchen.x+kitchen.w/2,eaveX=footprint.x+footprint.w;
+ // Высоты ската и оголовка условны до обмера стропил и выбора проходки.
+ const roofZ=x=>2.85+(eaveX-x)*.44;
+ const x=ridgeX+1.30,y=ROOMS[3].y+.15;
+ const start=[stack.x,stack.y,roomCeiling(ROOMS[6])+.40];
+ const hole=[x,y,roofZ(x)],tip=[x,y,hole[2]+.5];
+ const coords=[start,[x,y,start[2]+.02*Math.hypot(x-stack.x,y-stack.y)],hole,tip];
+ const slope=[[ridgeX,3.25],[eaveX,3.25],[eaveX,12.1],[ridgeX,12.1]].map(([u,v])=>[u,v,roofZ(u)]);
+ return {ridgeX,roofZ,slope,coords,hole,tip};
+}
+function sewerRoofSurface(project,roof){
+ const vertices=roof.slope.map(p=>project(...p).join(',')).join(' ');
+ return '<g data-sewer-roof="" pointer-events="none"><polygon points="'+vertices+'" fill="#94b0bc" fill-opacity=".09" stroke="#8ba9b5" stroke-width=".028"/>'+
+ P('M'+[roof.slope[0],roof.slope[3]].map(p=>project(...p).join(' ')).join('L'),'#c2cfd3',.042)+'</g>';
+}
+function sewerRoofMarker(project,roof){
+ const [x,y]=roof.hole,[u,v]=project(...roof.hole);
+ const plate=[[-.17,-.18],[.17,-.18],[.17,.18],[-.17,.18]].map(([dx,dy])=>project(x+dx,y+dy,roof.roofZ(x+dx)).join(',')).join(' ');
+ const dimmed=pipeFocus&&pipeFocus!==sewerVentName&&pipeFocus!==points.sewer[0].name;
+ const opacity=dimmed?.35:1;
+ const unit=1/($('orbit-scene')?.getScreenCTM()?.a||45);
+ const labelX=u+20*unit,labelY=v-13*unit;
+ return '<g data-pipe-id="'+sewerVentName+'" data-roof-outlet="" opacity="'+opacity+'"><title>Проход через шифер · эскиз</title><polygon points="'+plate+'" fill="#29494c" stroke="'+sewerVentColor+'" stroke-width=".03"/>'+
+ P('M'+u+' '+v+'L'+labelX+' '+labelY,sewerVentColor,unit)+R(labelX,labelY-10*unit,81*unit,16*unit,'#203436','#589096',unit,3*unit)+T(labelX+40.5*unit,labelY+2*unit,'Выход · эскиз',11*unit,'#c6fcff')+'</g>';
+}
 function sewerLayout(){
  const [stack,out,tub,wc,basin,machine,sink]=points.sewer;
  const pipes=[],fittings=[],sizes={small:.05,main:.11},small=.03,main=.02;
@@ -22,7 +50,9 @@ function sewerLayout(){
   run(out.name,[stack.name,...common,...(i>=3?grey:[]),...(i>=4?[sink.name]:[])],[axis[i-1],axis[i]],sizes.main,main);
  }
  const stackEnd=[...xy(stack),axis[0][2]+span(foot,xy(stack))];
- run(stack.name,common,[[...xy(stack),roomCeiling(ROOMS[6])+.40],[...xy(stack),1.0],[...xy(stack),.21],[...xy(stack),-.20],stackEnd,axis[0]],sizes.main,0,'stack');
+ const roof=sewerRoofLayout(stack);
+ run(sewerVentName,[stack.name],roof.coords,sizes.main,0,'vent');
+ run(stack.name,[...common,sewerVentName],[roof.coords[0],[...xy(stack),1.0],[...xy(stack),.21],[...xy(stack),-.20],stackEnd,axis[0]],sizes.main,0,'stack');
  fit(stack.name,[...xy(stack),1.0],'Ревизия Ø110 · доступ из помещения');
  fit(stack.name,stackEnd,'Основание стояка · два отвода 45°');
  fit(out.name,axis[1],'Отвод Ø110 · 45°');
@@ -53,7 +83,7 @@ function sewerLayout(){
  return {pipes,fittings,axis,length,access};
 }
 function sewerRoofGuide(stack){
- const kitchenRoom=ROOMS[2],ridgeX=kitchenRoom.x+kitchenRoom.w/2;
+ const roof=sewerRoofLayout(stack),ridgeX=roof.ridgeX;
  const westDistance=stack.x-ridgeX;
  const left=17,top=26,scale=17;
  const x=v=>left+scale*v,y=v=>top+scale*(v-septicPlan.existingFacadeY);
@@ -62,9 +92,9 @@ function sewerRoofGuide(stack){
  R(left,top,7.35*scale,8.85*scale,'#30373d','#a9b8bd',.8)+R(join,top,(7.35-ROOMS[6].x)*scale,8.85*scale,'#36453f')+
  P('M'+rx+' '+top+'v'+(8.85*scale),'#ffd184',1.5,'4 2')+T(rx,top-7,'Конёк',9,'#ffd184')+T(x(6),y(6.4),'Скат',8,'#bfdacb')+
  T(rx,y(5.1),'Кухня',8)+T(rx,y(9.1),'Спальня',8)+T(x(6),y(11.2),'Ванная',8)+circ(sx,sy,3,'#c49bff','#2e2537',.6)+T(sx+23,sy+3,'Стояк',8,'#dfcdff')+
- P('M'+(sx-5)+' '+sy+'h-23m5 -3 -5 3 5 3','#c49bff',1.4)+'</svg>';
+ P('M'+sx+' '+sy+'L'+x(roof.hole[0])+' '+y(roof.hole[1]),sewerVentColor,1.5)+circ(x(roof.hole[0]),y(roof.hole[1]),3,sewerVentColor,'#21494b',.8)+'</svg>';
  return sketch+line('От стояка до оси конька в плане',fmt(westDistance,2)+' м')+
- para('Конёк существующего дома проходит с севера на юг над серединами кухни и спальни. От конька кровля понижается на восток над прихожей и ванной. Стрелка показывает направление возможного смещения фановой трубы вверх по скату. Для выхода выберите ближайший подходящий промежуток между стропилами выше карниза. Если над прихожей есть перелом ската или отдельная низкая крыша, сначала снимите высоты с обеих сторон примыкания и проверьте, сообщаются ли чердачные пространства.');
+ para('Конёк существующего дома проходит с севера на юг над серединами кухни и спальни. От конька кровля понижается на восток над прихожей и ванной. Бирюзовая точка — эскиз прохода через шифер над северной частью спальни. Для выхода выберите ближайший подходящий промежуток между стропилами выше карниза. Если над прихожей есть перелом ската или отдельная низкая крыша, сначала снимите высоты с обеих сторон примыкания и проверьте, сообщаются ли чердачные пространства.');
 }
 function sewerGuide(focus=''){
  const model=sewerLayout(),[stack,out]=points.sewer;
@@ -81,7 +111,7 @@ function sewerGuide(focus=''){
  card('Ванная и прихожая 1','Стояк и доступ для прочистки',para('Предложение — стояк Ø110 в восточном конце новой северной перегородки, рядом с рамой унитаза. Ревизия — закрываемое отверстие для прочистки. Крышку и инструмент должно быть удобно вынуть из отдельного проёма выше пола. Перед сборкой примерьте раструб, хомут, стойку каркаса и выключатели со стороны прихожей. Если места мало, расширьте сервисную зону в сторону прихожей после примерки.')+
  para('Фановый стояк Ø110 у унитаза проходит через холодный чердак и выходит наружу над шиферной кровлей. Холодный участок утепляют. Для выхода нужен проходной элемент — деталь, которая герметизирует стык трубы и кровли. Подберите его по материалу листа, профилю, уклону ската и наружному диаметру утеплённого выхода.')+
  sewerRoofGuide(stack)+
- para('В 3D показано направление подъёма. Точку прохода уточните по стропилам, высоте ската, открывающемуся южному окну ванной, окнам спальни, приточным отверстиям и дымоходу. При смещении трубы на чердаке предусматривают уклон для возврата конденсата к стояку. Для подбора прохода пригодятся фото маркировки листа и, если лист волнистый, шаг и высота волны. Эти сведения можно снять с запасного листа.')+
+ para('В 3D бирюзовым показаны труба на чердаке, проход через скат и оголовок. Для эскиза принята точка в 1,3 м по горизонтали к востоку от оси конька. Высоты, уклон кровли и положение стропил требуют обмера. Точку прохода уточните по стропилам, высоте ската, открывающемуся южному окну ванной, окнам спальни, приточным отверстиям и дымоходу. При смещении трубы на чердаке предусматривают уклон для возврата конденсата к стояку. Для подбора прохода пригодятся фото маркировки листа и, если лист волнистый, шаг и высота волны. Эти сведения можно снять с запасного листа.')+
  para('Под ванной и прихожей 1 люков в тёплом полу нет. В прихожей 2 зарезервируйте доступ из люка к прочистке на прямом участке магистрали. Проверьте рулеткой высоту подполья и достижимость крышки рукой и тросом. При недостатке места вывод прочистки поднимите в доступный шкаф. До настила выполните пролив всех приборов, осмотрите каждое соединение, проверьте уклоны и сфотографируйте трассы относительно лаг.'))+
  card('Участок','Северный септик',para('От люка в прихожей 2 магистраль идёт прямо на север через линию существующего фундамента, под будущей детской и через её будущий северный фундамент. Принятый отступ от будущего фасада до ближайшей стенки септика — '+septicPlan.setback+' м. Модель предполагает входной патрубок на этой стенке, на оси трубы.')+
  sewerSitePlan(model)+
