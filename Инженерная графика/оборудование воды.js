@@ -22,6 +22,8 @@ const inletParts=[
 const bathDrain={x:6.91,y:11.49};
 const tubPlan={x:5.30,y:11.16,length:1.80,width:.69};
 const bathMixer={wall:tubPlan.x+tubPlan.length,y:tubPlan.y+tubPlan.width/2,z:.81,spacing:.15,holder:1.68};
+const tubHatch={cx:bathDrain.x-.06,y:tubPlan.y,width:.40,bottom:.075,height:.35};
+const tubServiceNote='Изголовье ванны со стороны западной столешницы. Слив, перелив и душ — у восточного торца. Сифон снимается из прохода через съёмный люк в длинном переднем экране ванны. На эскизе панель 40 × 35 см. До облицовки примерьте панель и сифон, проверьте доступ рукой к обеим гайкам, возможность вынуть сифон и герметичность при сливе полной ванны и через перелив.';
 function bathShowerParts(){
  const {wall:x,y,z,spacing,holder}=bathMixer,parts=[];
  const rod=(a,b,r,finish='metal',endRadius=r)=>parts.push({a,b,r,endRadius,finish});

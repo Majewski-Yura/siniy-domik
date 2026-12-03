@@ -19,13 +19,13 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <div class="app"><aside class="side" id="side"><div class="brand"><span class="mark" id="mark"></span>Синий домик</div><button id="menu" class="mobile" aria-expanded="false">Разделы</button><div class="sidegroup"><div class="eyebrow">Проект</div><nav class="nav" id="projectnav"></nav></div><div class="sidegroup"><div class="eyebrow">Инженерные сети</div><nav class="nav" id="sysnav"></nav></div><div class="foot">СИНИЙ ДОМИК / ВЕРСИЯ 03</div></aside>
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
 <nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
-<script src="Интерьеры/views.js"></script>
+<script src="Интерьеры/views.js?v=tub-service"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
 <script src="Инженерная графика/внутри щита.js"></script>
-<script src="Инженерная графика/оборудование воды.js"></script>
-<script src="Инженерная графика/канализация дома.js?v=north2"></script>
-<script src="Инженерная графика/трубопроводы.js?v=sewer3"></script>
+<script src="Инженерная графика/оборудование воды.js?v=tub-access"></script>
+<script src="Инженерная графика/канализация дома.js?v=north5"></script>
+<script src="Инженерная графика/трубопроводы.js?v=north5"></script>
 <script src="Инженерная графика/коробки.js"></script>
 <script src="Инженерная графика/рукава.js"></script>
 <script src="Инженерная графика/этапы подключения.js?v=wet3"></script>
@@ -119,7 +119,7 @@ const systems={
  plan:['Общий план','#b5ff62','Помещения, проёмы и расстановка мебели. Выберите комнату на чертеже.'],
  electric:['Электрика','#ffcb47','Щит, розетки, освещение и выключатели на плане первого этажа.'],
  water:['Водоснабжение','#3ae0ff','Южный ввод и предлагаемые связи от него до кухни и ванной.'],
- sewer:['Канализация','#c49bff','Сантехнические приборы, стояк и возможное направление выпуска.'],
+ sewer:['Канализация','#c49bff','Сливы приборов, стояк и прямая магистраль к северному септику.'],
  heat:['Отопление','#ff785e','Котёл, радиаторы и два контура тёплого пола — в ванной и Прихожей 1.'],
  air:['Вентиляция','#52edaf','Приток в жилые комнаты и отдельные вытяжные пути кухни и ванной.'],
  gas:['Газоснабжение','#ff9e46','Котёл, плита и предусмотренный в прежнем эскизе западный ввод.']
@@ -196,6 +196,8 @@ const boilerNote='Котёл висит над первой тумбой южн�
 const radiatorZone=(r,x,y)=>point('Зона радиатора',r,x,y,'Место купленного радиатора у наружной стены. Привязку уточнить по габаритам прибора и подоконника.','Радиаторы');
 const hallRadiator=point(futureStage?'Радиатор на восточной стене':'Радиатор под северным окном',hall2,futureStage?6.92:5.90,futureStage?5.65:3.60,hallChange,'Радиаторы');
 hallRadiator.vertical=futureStage;
+const septicPlan={axisX:5.90,setback:5,futureFacadeY:0,existingFacadeY:3.25};
+const septicInletY=septicPlan.futureFacadeY-septicPlan.setback;
 const points={electric:el,water:[
  point('Ввод холодной воды',bed,...inlet,'Положение по синей отметке на плане владельца. Привязка ориентировочная. Источник воды и глубина ввода требуют уточнения.','Ввод'),
  waterHeader,
@@ -207,7 +209,7 @@ const points={electric:el,water:[
  point(boilerName,kitchen,.6,7.18,boilerNote)
 ],sewer:[
  point('Стояк',bath,7.02,9.61,'Ревизия и фановая часть в восточном конце новой перегородки ванной. Ось и место люка уточнить при примерке рамы.'),
- point('Выпуск к северному септику','Участок',7.60,4.90,'Предлагаемое направление через восточный фундамент прихожей 2. Дальше трасса обходит будущие детские с востока.'),
+ point('Выпуск к северному септику','Участок',septicPlan.axisX,septicInletY,'Вход в септик на обращённой к дому стороне. Прямая трасса из прихожей 2 идёт под будущей детской. Отступ 5 м отсчитан от будущего северного фасада до ближайшей стенки септика.'),
  ...[['Ванна',bathDrain.x,bathDrain.y],['Унитаз',wcPlan.cx,9.61],['Раковина',4.82,10.70],['Стиральная машина',4.77,10.00]].map(([n,x,y])=>point(n,bath,x,y,'Предварительная связь с канализацией ванной.')),
  point('Кухонная мойка',kitchen,3.62,7.05,'Предусмотреть связь с магистралью в подполье.')
 ],heat:[
@@ -230,9 +232,12 @@ const points={electric:el,water:[
  point('Газовая плита',kitchen,2.41,7.05,'Положение плиты принято по расстановке кухонного ряда.')
 ]};
 const notes={electric:'Уточнить выделенную мощность, число фаз и параметры ввода по техническим условиям.',water:'Уточнить источник и глубину южного ввода, замерить простенок в Прихожей 1.',sewer:'Снять высотные отметки выпуска и приёмной ёмкости, проверить проход через фундамент.',heat:'Нужны состав стен, пола и перекрытий, характеристики окон и расчётная температура.',air:'Уточнить число жильцов, режим вытяжки и пути перетока при закрытых дверях.',gas:'Сверить точку подключения и оборудование с проектом газоснабжения.'};
-const baseFacts={plan:'Размеры комнат даны до внутренней отделки. Север сверху.',electric:'Расположение точек перенесено из последнего эскиза электрики.',water:'Сплошная синяя линия показывает ввод. Пунктиром показаны предлагаемые связи разводки.',sewer:'Стоки уходят к северному участку через предложенный восточный выпуск. Расчётные перепады приведены в карточках.',heat:'Коллектор в Прихожей 1 обслуживает тёплый пол ванной и самой прихожей. В ванной предусмотрен резервный радиатор.',air:'На плане показаны функции точек. Сечения каналов зависят от расчёта воздухообмена.',gas:'Пунктир связывает ввод и газовые приборы. Монтажную трассу определяет проект газоснабжения.'};
+const baseFacts={plan:'Размеры комнат даны до внутренней отделки. Север сверху.',electric:'Расположение точек перенесено из последнего эскиза электрики.',water:'Сплошная синяя линия показывает ввод. Пунктиром показаны предлагаемые связи разводки.',sewer:'Прямая магистраль через прихожую 2 идёт к септику в 5 м за северным фасадом будущих детских. Расчётные перепады приведены в карточках.',heat:'Коллектор в Прихожей 1 обслуживает тёплый пол ванной и самой прихожей. В ванной предусмотрен резервный радиатор.',air:'На плане показаны функции точек. Сечения каналов зависят от расчёта воздухообмена.',gas:'Пунктир связывает ввод и газовые приборы. Монтажную трассу определяет проект газоснабжения.'};
 let section='plan',selected=null,mode='draw',filter='Все',zoom=1,center=[3.68,6.05],placing=false;
-const full=[-1.75,northEdge-1.35,10.86,houseDepth+2.7];
+function drawingBounds(){
+ const north=section==='sewer'?septicInletY:northEdge;
+ return [-1.75,north-1.35,10.86,12.1-north+2.7];
+}
 const R=(x,y,w,h,fill,stroke='none',sw=.018,rad=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
 const P=(d,c,w=.032,dash='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
 const T=(x,y,t,size=.21,color='#e6ebee')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-family="Arial,sans-serif" font-size="'+size+'">'+esc(typ(t))+'</text>';
@@ -244,7 +249,7 @@ function showBathComparison(){
  if(!d){
   d=document.createElement('dialog');d.id='bath-compare';d.setAttribute('aria-labelledby','bath-compare-title');document.body.append(d);
   const scene=(title,src,alt)=>'<figure><figcaption>'+esc(typ(title))+'</figcaption><a href="'+src+'" target="_blank" rel="noopener"><img src="'+src+'" alt="'+esc(alt)+'"></a></figure>';
-  d.innerHTML='<form method="dialog"><h2 id="bath-compare-title">Сравнение планировок ванной</h2><button autofocus>Закрыть ×</button></form><div class="bath-pair">'+scene('Прежняя планировка','Интерьеры/Ванная — прежняя планировка.jpg','Ванна у западной стены')+scene('Основной проект','Интерьеры/current-6.jpg','Ванна вдоль южной стены, единая западная столешница и подвесной унитаз справа от двери')+'</div>'+
+  d.innerHTML='<form method="dialog"><h2 id="bath-compare-title">Сравнение планировок ванной</h2><button autofocus>Закрыть ×</button></form><div class="bath-pair">'+scene('Прежняя планировка','Интерьеры/Ванная — прежняя планировка.jpg','Ванна у западной стены')+scene('Основной проект','Интерьеры/current-6.jpg?v=tub-service','Ванна вдоль южной стены, единая западная столешница и подвесной унитаз справа от двери')+'</div>'+
    para('В основном проекте у столешницы одна рабочая поверхность от северной стены до южной, длиной около 2,10 м. Стиральная машина стоит ближе к двери, дальше расположена раковина. Средний проход остаётся свободным.')+
    para('В юго-западном углу на стык с ванной остаётся 2,40 − 1,80 = 0,60 м. Сверьте чистовую ширину комнаты, габарит ванны по борту и глубину стиральной машины с люком и шлангами.')+
    para('Северный простенок справа от двери занимает инсталляция. Между подвесным унитазом и ванной на восточной стене над радиатором показан эскиз Тополь 1000 × 500 мм. Перед монтажом проверить доступ к лючку в прихожей и к ревизии стояка в новой перегородке и допустимость установки сушилки по паспорту и зонам ванной.');
@@ -263,10 +268,14 @@ function hallManifoldSymbol(p,focused=false){
  return '<g data-header="'+(water?'water':'heat')+'"><title>'+esc(p.name)+'</title>'+
   R(p.x-.18,p.y-.09,.36,.18,water?'#184754':'#4a3725',color,focused?.035:.018,.02)+T(p.x,p.y+.025,water?'ХВС/ГВС':'Пол',.072,color)+'</g>';
 }
+function tubHatchMark(){
+ const h=tubHatch;
+ return '<g><title>Люк к сифону со стороны прохода</title>'+P('M'+(h.cx-h.width/2)+' '+(h.y-.025)+'h'+h.width,'#ffd489',.035)+T(h.cx,h.y-.08,'Люк',.08,'#ffd489')+'</g>';
+}
 function bathroomOverlay(){
  const amber='#ffb754',blue='#3ae0ff';
  const label=(x,y,t)=>T(x,y,t,.115,'#edf2f5');
- return towelSymbol()+
+ return tubHatchMark()+towelSymbol()+
   floorZoneDrawing(floorHeating,'#ffb75412',amber,.014)+P(floorPlanPath(floorLoopLayout(bathroomLoop).coil),amber,.016)+T(5.96,10.60,'Тёплый пол',.11,amber)+
   label(wcPlan.cx,wcBack+wcPlan.length/2,'Унитаз')+P('M'+inlet[0]+' 12.42V12.1',blue,.045)+T(inlet[0],12.57,'Ввод ХВС',.105,blue)+
   circ(bathDrain.x,bathDrain.y,.031,'#657780','#c1d1d7',.009)+P('M'+bathMixer.wall+' '+bathMixer.y+'h-.19','#a6bcc5',.028)+label(6.2,11.53,'Ванна')+label(4.99,10.74,'Раковина')+label(4.99,10.1,'СМ');
@@ -519,6 +528,13 @@ function buildHouseSurfaces(){
    block(0,.13,palette.ceramic);
    block(.13,.57,palette.ceramic,0,0,w,.08);block(.13,.57,palette.ceramic,0,d-.08,w,.08);
    block(.13,.57,palette.ceramic,0,.08,.065,d-.16);block(.13,.57,palette.ceramic,w-.065,.08,.065,d-.16);
+   const h=tubHatch,left=h.cx-h.width/2;
+   owner='Спинка ванны';
+   prism([[x+.24,y+.076],[x+.265,y+.076],[x+.265,y+d-.076],[x+.24,y+d-.076]],.13,.55,palette.ceramic,-.19);
+   owner='Люк к сифону';
+   box(left,h.y-.009,h.width,.009,h.bottom,h.bottom+h.height,palette.dark);
+   box(left+.004,h.y-.012,h.width-.008,.006,h.bottom+.004,h.bottom+h.height-.004,palette.ceramic);
+   owner='Перелив ванны';box(x+w-.072,bathDrain.y-.026,.009,.052,.455,.481,palette.metal);
    owner='Слив ванны';oval(bathDrain.x-.028,bathDrain.y-.028,.056,.056,.13,.136,palette.metal);
    oval(bathDrain.x-.016,bathDrain.y-.016,.032,.032,.136,.137,palette.dark);
   }else if(name==='Унитаз'){
@@ -1359,7 +1375,7 @@ function routes(layer=section){
   const mains=floorHeaderMains().map(p=>route(floorPlanPath(p.coords),pipeLayers[p.layer][1])).join('');
   return trunk+mains+leads;
  }
- if(section==='sewer')return sewerLayout().pipes.map(p=>P(floorPlanPath(p.coords),'#c49bff',p.diameter*.6)).join('')+sewerSymbols((x,y)=>[x,y]);
+ if(section==='sewer')return tubHatchMark()+sewerLayout().pipes.map(p=>P(floorPlanPath(p.coords),'#c49bff',p.diameter*.6)).join('')+sewerSymbols((x,y)=>[x,y]);
  if(layer==='air')return P('M5.955 9.73L'+bathExhaust.x+' '+bathExhaust.y,'#56dcb6',.023,'.07 .05');
  if(section==='gas')return route('M.06 7.2H2.41V7.05M.6 7.2V7.18','#ff9e46');
  return '';
@@ -1415,7 +1431,7 @@ function diagram(){
  // Инженерные точки получают клик поверх стен, стены — поверх выбора комнаты.
  const selectable=section==='plan'?hits+walls:walls+hits;
  $('plan').innerHTML=dimensions()+structure()+labels+(section==='plan'?hallManifoldSymbol(waterHeader)+hallManifoldSymbol(heatHeader)+points.heat.filter(p=>p.type==='Радиаторы'&&inStage(p)).map(p=>panelRadiatorSymbol(p)).join(''):'')+routes()+selectable+(previewBath()?'<g pointer-events="none">'+bathroomOverlay()+'</g>':'');
- const [x,y,w,h]=full,ww=w/zoom,hh=h/zoom;
+ const [x,y,w,h]=drawingBounds(),ww=w/zoom,hh=h/zoom;
  const left=Math.max(x,Math.min(center[0]-ww/2,x+w-ww)),top=Math.max(y,Math.min(center[1]-hh/2,y+h-hh));
  $('plan').setAttribute('viewBox',[left,top,ww,hh].join(' '));
  $('reset').textContent=Math.round(zoom*100)+' %';$('minus').disabled=zoom===1;$('plus').disabled=zoom>=3;
@@ -1440,7 +1456,7 @@ function detail(){
  h='<section class="card"><button class="back" id="back">← '+(overview?'Все помещения':'Все точки')+'</button><div class="eyebrow">'+(overview?'Помещение':esc(p.type))+'</div><h2>'+esc(typ(overview?p.n:p.name))+'</h2>';
  if(overview){h+=line('Размеры',fmt(p.w,2)+' × '+fmt(p.h,2)+' м')+line('Площадь',fmt(p.w*p.h)+' м²');
  if(p.n===bath){
-  h+=para(bathroomDescription)+para(wcAccessNote)+para(wcFitNote)+para(wcBeforeClosing)+para('Между передним краем чаши и ванной по эскизу '+Math.round((tubPlan.y-wcBack-wcPlan.length)*100)+' см. Посередине этого участка восточной стены внизу стоит радиатор. Выше, на той же оси, показан электрический Тополь 1000 × 500 мм. От края корпуса сушилки до борта ванны в плане около '+fmt((tubPlan.y-bathHeatAxis-bathTowelBody.width/2)*100,1)+' см. До разметки электрик должен подтвердить допустимость такого размещения и подключения по паспорту конкретной модели и электрическим зонам ванной.');
+  h+=para(bathroomDescription)+para(tubServiceNote)+para(wcAccessNote)+para(wcFitNote)+para(wcBeforeClosing)+para('Между передним краем чаши и ванной по эскизу '+Math.round((tubPlan.y-wcBack-wcPlan.length)*100)+' см. Посередине этого участка восточной стены внизу стоит радиатор. Выше, на той же оси, показан электрический Тополь 1000 × 500 мм. От края корпуса сушилки до борта ванны в плане около '+fmt((tubPlan.y-bathHeatAxis-bathTowelBody.width/2)*100,1)+' см. До разметки электрик должен подтвердить допустимость такого размещения и подключения по паспорту конкретной модели и электрическим зонам ванной.');
   h+=line('Ширина × высота × глубина','80 × 81 × 13,4 см')+line('Низ зеркального шкафа','1,20 м от пола · эскиз')+'<a href="'+mirrorCabinet.url+'" target="_blank" rel="noopener">Зеркало-шкаф на Ozon ↗</a>';
   h+='<h3 style="margin-top:14px">Коллекторы в прихожей</h3>'+para(hallHeaderNote);
  }
@@ -1460,6 +1476,7 @@ function detail(){
  if(section==='water'&&p.r===bath&&p.type==='Узел')h+=para(bathRouteNote);
  if(p===bathroomLoop)h+=line('Зона обогрева','≈ '+heatedArea)+para(bathFloorNote)+para('Электрический полотенцесушитель включён постоянно.')+line('Мощность сушителя','Уточнить по паспорту')+para('Под ванной, унитазом, тумбой и стиральной машиной труба на эскизе не проходит.')+para('Укладка показана условно. Шаг трубы и температуру теплоносителя уточним после выбора конструкции пола.');
  if(p===waterHeader||p===heatHeader)h+=para(hallHeaderNote);
+ if(p===points.sewer[2]||p===points.water.find(q=>q.name==='Ванна'))h+=para(tubServiceNote);
  if(section==='sewer')h+=sewerGuide(p.name);
  if(p===points.air[2])h+=bathAirGuide();
  if(p===waterHeader)h+=waterLocationGuide();
@@ -1825,8 +1842,9 @@ function paintOrbit(){
  const project=(x,y,z=0)=>[x*co-y*si,(x*si+y*co)*tilt-z*rise];
  orbitProjection={co,si,tilt,dir:[si*rise,co*rise,tilt],project};
  const corners=[[0,northEdge],[7.35,northEdge],[7.35,12.1],[0,12.1]];
- const [cx,cy]=project(3.675,northEdge+houseDepth/2);
- const span=Math.hypot(7.35,houseDepth)+1.3,height=span*tilt+2.80*rise+1.0;
+ const sceneNorth=section==='sewer'?septicInletY:northEdge,sceneDepth=12.1-sceneNorth;
+ const [cx,cy]=project(3.675,sceneNorth+sceneDepth/2);
+ const span=Math.hypot(7.35,sceneDepth)+1.3,height=span*tilt+2.80*rise+1.0;
  const top=cy-height/2-rise,bottom=isGroundView()?Math.max(top+height,project(earthExit.x+.54,earthExit.y,-.18-earthKit.count*earthKit.rodLength)[1]+.4):top+height;
  svg.setAttribute('viewBox',[cx-span/2,top,span,bottom-top].join(' '));
  $('orbit-plane').setAttribute('transform','matrix('+[co,si*tilt,-si,co*tilt,0,0].join(' ')+')');
@@ -1922,7 +1940,7 @@ function visualization(){
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
  return '<div class="viewbar interiorbar"><label for="visual-room">Помещение</label><select id="visual-room"><option value="-1">Весь дом</option>'+mapRooms((r,i)=>'<option value="'+i+'" '+(room===i?'selected':'')+'>'+esc(typ(r.n))+'</option>').join('')+'</select>'+(room>=0?'<span>Высота '+fmt(roomCeiling(ROOMS[room]),2)+' м</span>':'')+toggle+'</div>'+studioBar()+
- '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
+ '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+(room===6||room===-1?'?v=tub-service':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
 }
 function selectInteriorRoom(i){
  interiorWall=null;visualRoom=i;selected=section==='plan'&&i>=0?i:null;history.replaceState(null,'',modeHash());render();$('visual-room').focus({preventScroll:true});
@@ -2021,6 +2039,11 @@ function wallView(){
   const width=horizontal?w:h,high=n==='Холод.'?1.82:n==='ТВ над столом'?1.8:n==='Шкаф'?1.95:n.includes('Кровать')?.49:n==='Ванна'?.57:n==='Унитаз'?.43:n==='Столешница'?.88:.82;
   const low=n==='ТВ над столом'?1.2:n==='Столешница'?.83:n==='Унитаз'?.08:0;
   drawing+=R(c-width/2,floor-high,width,high-low,n==='Холод.'?'#eaebe7':n==='Столешница'?'#a4784b':'#47494a','#979995',.014,.02);
+  if(n==='Ванна'&&r.n===bath&&wallSide===2){
+   const h=tubHatch,center=at(h.cx,h.y);
+   drawing+=R(center-h.width/2,floor-h.bottom-h.height,h.width,h.height,'#535b5d','#ffd489',.009)+T(center,floor-h.bottom-h.height/2+.025,'Люк',.08);
+   caption.push('Съёмный люк к сифону со стороны прохода');
+  }
   if(r.n===bath&&wallSide===3){
    if(n==='СМ')drawing+=circ(c,floor-.42,.19,'#b4bac0','#777c82',.014)+circ(c,floor-.42,.148,'#43565e','#303b40',.012);
    if(n==='Раковина')drawing+=R(c-.33,floor-.83,.66,.83,'#f2f2ee','#a5a6a1',.012)+P('M'+c+' '+(floor-.81)+'v.76','#b9a99a',.008); 
@@ -2271,7 +2294,7 @@ function render(){
  const reserveNote={
  electric:'Общая линия розеток детских Л11 доходит от щита до РК-17. Для света от коробки спальни предусмотрен отдельный участок до РК-19. Крышки обеих коробок доступны со стороны существующего дома.',
  heat:'До отделки прихожей отметьте будущий проём и место радиатора на восточной стене. При подборе котла учтите теплопотери дома на обоих этапах.',
- sewer:'Северную трассу выпуска сверить с будущим фундаментом до земляных работ. Конец линии показывает направление выпуска относительно контура выбранного этапа.',
+ sewer:'Северную трассу выпуска сверить с будущим фундаментом до земляных работ. Конец линии отмечает вход в септик на расстоянии 5 м от будущего северного фасада.',
  air:'Приток для обеих детских появится после пристройки. Учтите их при расчёте будущей вентиляции.'
  };
  if(reserveNote[section]&&mode==='draw'&&selected===null)$('details').insertAdjacentHTML('beforeend',card('Этапы строительства','Подготовка к пристройке',para(reserveNote[section])));
@@ -2380,7 +2403,7 @@ function svgPosition(e){const p=$('plan').createSVGPoint();p.x=e.clientX;p.y=e.c
 let drag=null,ignoreClick=false;
 $('plan').addEventListener('pointerdown',e=>{if(zoom===1||placing||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,c:[...center],scale:$('plan').getScreenCTM().a}});
 $('plan').addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)<5&&!ignoreClick)return;ignoreClick=true;$('plan').setPointerCapture(e.pointerId);
- const [x,y,w,h]=full;center=[Math.max(x+w/zoom/2,Math.min(x+w-w/zoom/2,drag.c[0]-dx/drag.scale)),Math.max(y+h/zoom/2,Math.min(y+h-h/zoom/2,drag.c[1]-dy/drag.scale))];diagram()});
+ const [x,y,w,h]=drawingBounds();center=[Math.max(x+w/zoom/2,Math.min(x+w-w/zoom/2,drag.c[0]-dx/drag.scale)),Math.max(y+h/zoom/2,Math.min(y+h-h/zoom/2,drag.c[1]-dy/drag.scale))];diagram()});
 window.addEventListener('pointerup',()=>{drag=null;setTimeout(()=>ignoreClick=false,0)});window.addEventListener('pointercancel',()=>{drag=null;ignoreClick=false});
 $('plan').addEventListener('click',e=>{if(ignoreClick){e.stopPropagation();e.preventDefault()}},true);
 function openAddress(){
