@@ -56,6 +56,11 @@ function potableNetwork(){
   const level=.13+lane*.058,west=room.x+.035+lane*.012;
   const entryY=room.y+.045,south=room.y+room.h-.055-lane*.025;
   const coords=[[port,fromY,top],[port,fromY,level],[port,entryY,level],[west,entryY,level]];
+  if(destination==='Унитаз'){
+   // В подполье вдоль стены прихожей, подъём внутри северного короба.
+   const floorZ=-.09;
+   return [[port,fromY,top],[port,fromY,floorZ],[toX,fromY,floorZ],[toX,toY,floorZ],[toX,toY,outZ]];
+  }
   if(destination==='Ванна')coords.push([west,south,level],[toX,south,level]);
   else if(['Раковина','Стиральная машина'].includes(destination))coords.push([west,toY,level]);
   else{
@@ -185,7 +190,7 @@ function hydraulicModel(){
   let path;
   if(p.r===kitchen)path=[[.53,7.12],[.53,p.y]];
   else if(p.r===bed)path=[[.53,7.12],[4.32,7.12],[4.32,11.52],[bedroomWest.includes(p)?.51:p.x,11.52],...(bedroomWest.includes(p)?[[.51,p.y]]:[])];
-  else if(p.r===bath)path=[[.53,7.12],[4.82,7.12],[4.82,9.13],[6.55,9.13],[6.55,p.y]];
+  else if(p.r===bath)path=[[.53,7.12],[4.82,7.12],[4.82,9.13],[6.99,9.13],[6.99,p.y-.36]];
   else if(p.r===alice)path=[[.53,7.12],[4.82,7.12],[4.82,3.64],[.53,3.64],[.53,.59],[p.x,.59]];
   else if(p.r===lesha)path=[[.53,7.12],[4.82,7.12],[4.82,.59],[p.x,.59]];
   else path=[[.53,7.12],[4.82,7.12],[futureStage?6.83:4.82,7.12],[futureStage?6.83:4.82,p.y]];
@@ -215,11 +220,16 @@ function hydraulicModel(){
    add('sewer',f.name,[drain,outlet],[xy(f,.13),xy(f,.057),[trapX,f.y,.057],[trapX,f.y,.087],[trapX,f.y,zStart],[stack.x,f.y,zStart-.022*Math.abs(stack.x-trapX)],[stack.x,stack.y,zJoin]],.05);
    node(f.name,f.name,'sewer',xy(f,.13));continue;
   }
-  const start=xy(f,.39),joinY=f.y,joinX=f.name==='Унитаз'?stack.x:trunkX;
+  if(f.name==='Унитаз'){
+   const zJoin=-.42,zElbow=zJoin+.022*Math.abs(stack.y-f.y);
+   const start=xy(f,.22),zStart=zElbow+.022*Math.abs(stack.x-f.x);
+   add('sewer',f.name,[drain,outlet],[start,xy(f,zStart),[stack.x,f.y,zElbow],xy(stack,zJoin)],.11);
+   node(f.name,f.name,'sewer',start);continue;
+  }
+  const start=xy(f,.39),joinY=f.y,joinX=trunkX;
   const bottom=invert(joinY)+Math.abs(joinX-f.x)*.022;
   const coords=[start,xy(f,bottom),[joinX,joinY,invert(joinY)]];
-  if(f.name==='Унитаз')coords.push(xy(stack,-.48));
-  add('sewer',f.name,[outlet,...(f.name==='Унитаз'?[drain]:[])],coords,f.name==='Унитаз'?.11:.05);
+  add('sewer',f.name,[outlet],coords,.05);
   node(f.name,f.name,'sewer',start);
  }
  add('sewer',drain,[outlet,'Унитаз','Ванна'],[xy(stack,2.75),xy(stack,-.48),[trunkX,stack.y,-.48]],.11);
