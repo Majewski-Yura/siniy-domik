@@ -59,7 +59,7 @@ function openConnectionPopup(index){
  }
  const drawing=box?junctionDiagram(p):deviceConnections(p);
  dialog.innerHTML='<div class="connection-body"><header><div><small>'+esc(typ(p.r))+'</small><h2 id="connection-title">'+esc(typ(p.name))+'</h2></div><button type="button" data-close-connection autofocus aria-label="Закрыть схему">Закрыть ×</button></header>'+
-  line('От чистого пола · эскиз',fmt(cableHeight(p)*100,1)+' см')+line('До чего измерять',ref)+drawing+
+  line('От чистого пола · эскиз',fmt(cableHeight(p)*100,1)+' см')+line('До чего измерять',ref)+(socketByPoint.has(p)?para(socketByPoint.get(p).l):'')+drawing+
   (box?'<details><summary>Выбор соединителя</summary>'+connectionMethodGuide()+'</details>':'')+
   para('Схема показывает назначение жил. До подключения электрик сверяет её с паспортом изделия и проверяет отсутствие напряжения двухполюсным указателем.')+'</div>';
  dialog.returnTarget=document.querySelector('#plan [data-select="'+index+'"]')||document.activeElement;
@@ -192,12 +192,21 @@ document.addEventListener('change',e=>{
 });
 function wagoDrawing(signal,color,bank){
  const n=bank.leads.length,slots=connectorSlots(n),sku='221-41'+slots;
- const h=slots*19+12;
+ const labels=Array.from({length:slots},(_,i)=>{
+  const lines=[''];
+  for(const word of typ(bank.leads[i]||'Свободно').split(' ')){
+   const last=lines.length-1,joined=lines[last]?lines[last]+' '+word:word;
+   if(lines[last]&&joined.length>27)lines.push(word);else lines[last]=joined;
+  }
+  return lines;
+ });
+ const heights=labels.map(lines=>Math.max(19,lines.length*12+4));
+ const h=heights.reduce((sum,height)=>sum+height,12);let top=6;
  const rows=Array.from({length:slots},(_,i)=>{
-  const y=16+i*19,name=bank.leads[i];
+  const y=top+heights[i]/2,name=bank.leads[i];top+=heights[i];
   const wire=name?P('M9 '+y+'H41',color,2.6)+(signal==='PE'?P('M9 '+y+'H41','#ffdf76',1,'4 3'):''):'';
   return wire+circ(40,y,3.3,'#242b30',name?color:'#73818a',1.3)+R(52,y-5,16,10,'#ef954a','#ffbf82',.8,2)+T(80,y+3,String(i+1),9,'#fff')+
-   '<text x="102" y="'+(y+3)+'" font-family="system-ui" font-size="10" fill="'+(name?'#e5ecef':'#a4afb5')+'">'+esc(typ(name||'Свободно'))+'</text>';
+   '<text x="102" y="'+(y+3)+'" font-family="system-ui" font-size="10" fill="'+(name?'#e5ecef':'#a4afb5')+'">'+labels[i].map((part,k)=>'<tspan x="102" y="'+(y+3+12*(k-(labels[i].length-1)/2))+'">'+esc(part)+'</tspan>').join('')+'</text>';
  }).join('');
  return '<div class="wago-bank" data-wago="'+sku+'" data-signal="'+esc(signal)+'"><div><b>W'+bank.id+' · '+esc(signal)+'</b> <a target="_blank" rel="noopener" href="https://www.wago.com/global/p/'+sku+'">WAGO '+sku+'</a></div><svg width="100%" viewBox="0 0 280 '+h+'" role="img" aria-label="'+esc('W'+bank.id+' · '+signal+', занято '+n+' из '+slots)+'">'+R(33,4,56,h-7,'#415057','#a4b2b8',1.3,4)+rows+'</svg></div>';
 }
