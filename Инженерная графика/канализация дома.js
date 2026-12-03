@@ -87,14 +87,21 @@ function sewerSymbols(project,focus=''){
 function sewerSitePlan(m){
  const project=(x,y)=>[20+13*x,20+13*(y+3)],poly=a=>a.map(p=>project(...p).join(',')).join(' ');
  const room=(x,y,w,h,color)=>{const [u,v]=project(x,y);return R(u,v,w*13,h*13,color,'#a9b8bd',.9)};
+ const direct=[...m.axis.slice(0,4),m.access,m.site.at(-1)];
+ const directLength=direct.slice(1).reduce((n,b,i)=>n+Math.hypot(b[0]-direct[i][0],b[1]-direct[i][1]),0);
  const box=(pt,label,dy=3)=>{const [u,v]=project(...pt);return circ(u,v,3,'#ffbd65','#664827',.7)+'<text x="'+(u+7)+'" y="'+(v+dy)+'" fill="#ffcf8e" font-size="9">'+esc(typ(label))+'</text>'};
  const path=(pts,color)=>'<polyline points="'+poly(pts)+'" fill="none" stroke="'+color+'" stroke-width="2"/>';
- const plan='<svg role="img" aria-label="Обход будущих детских по восточной стороне" width="100%" viewBox="0 0 230 231">'+room(0,3.25,7.35,8.85,'#30373d')+room(0,0,7.35,3.25,'#354338')+path(m.axis,'#bba1ff')+path(m.site,'#ffbc66')+T(56,76,'Детские',10)+T(56,153,'Дом',10)+box(m.site.at(-1),'Вход в септик',-7)+box(m.access,'Люк')+box(m.axis[0],'Стояк ванной',9)+'</svg>';
+ const plan='<svg role="img" aria-label="Обход будущих детских по восточной стороне" width="100%" viewBox="0 0 230 231">'+room(0,3.25,7.35,8.85,'#30373d')+room(0,0,7.35,3.25,'#354338')+path(m.axis,'#bba1ff')+path(m.site,'#ffbc66')+'<polyline points="'+poly([m.access,m.site.at(-1)])+'" fill="none" stroke="#66ded1" stroke-width="2" stroke-dasharray="4 3"/>'+T(56,76,'Детские',10)+T(56,153,'Дом',10)+box(m.site.at(-1),'Вход в септик',-7)+box(m.access,'Люк')+box(m.axis[0],'Стояк ванной',9)+'</svg>';
  const branchLength=name=>m.pipes.filter(p=>p.id===name).reduce((v,p)=>v+p.coords.slice(1).reduce((n,b,i)=>n+Math.hypot(b[0]-p.coords[i][0],b[1]-p.coords[i][1]),0),0);
  const [stack]=points.sewer,base=Math.hypot(stack.x-m.axis[0][0],stack.y-m.axis[0][1]);
  return plan+line('От основания стояка до выпуска',fmt(base+m.length,2)+' м')+line('Наружный обход · пример',fmt(m.outsideLength,2)+' м')+
  line('От унитаза по трассе',fmt(branchLength('Унитаз')+base+m.length+m.outsideLength,1)+' м')+
  line('От слива ванны по трассе',fmt(branchLength('Ванна')+base+m.length+m.outsideLength,1)+' м')+
+ line('Прямо на север · от стояка',fmt(base+directLength,1)+' м')+
+ line('Прямо на север · от слива ванны',fmt(branchLength('Ванна')+base+directLength,1)+' м')+
+ para('Бирюзовый пунктир — вариант напрямик. От люка в прихожей 2 труба продолжается на север и проходит под будущей детской. Оранжевая линия обходит пристройку с востока. Оба варианта заканчиваются у одного условного патрубка. При одинаковом уклоне 2 см/м прямой вариант экономит '+fmt(m.length+m.outsideLength-directLength,1)+' м трубы и около '+Math.round(2*(m.length+m.outsideLength-directLength))+' см перепада магистрали.')+
+ para('Прямой выпуск предпочтителен, если конструктор подтвердит проходы через существующий и будущий фундамент с учётом осадки и земляных работ. Уровнем и рейкой сверьте высоты лотков у дома и на входе в септик. Наметьте прочистку в прихожей 2 и доступ за будущим северным фасадом. Если пристройка перекроет обслуживание или её фундамент ещё меняется, оставьте обход.')+
+ para('В существующем фундаменте можно рассмотреть алмазное бурение после проверки материала, толщины и допустимого места конструктором. В железобетоне перед бурением найдите арматуру и скрытые сети сканером. Диаметр отверстия зависит от гильзы и уплотнения. В фундаменте пристройки заложите проход по проектной отметке до бетонирования. В узле учитывают осадку и герметизацию, чтобы фундамент не передавал нагрузку на трубу.')+
  para('Это длины горизонтальных проекций до условного входа в 3 м к северу от будущего фасада. Повороты учтены. Для закупки дополнительно измерьте вертикальные участки, проверьте раструбы и согласованное положение входа. В разъяснении районного центра гигиены для септика указано минимум 5 м от обслуживаемого дома. Уточните условия для вашего типа сооружения до земляных работ.')+
  '<a href="https://volses.by/be/novosti/item/5644-o-trebovaniyakh-k-razmeshcheniyu-septika-otstojnika-dlya-sbora-stochnykh-vod-na-territorii-chastnogo-domovladeniya-razmeshchennogo-v-gorodskikh-ili-selskikh-naselennykh-punktakh.html" target="_blank" rel="noopener">Разъяснение центра гигиены ↗</a>';
 }
