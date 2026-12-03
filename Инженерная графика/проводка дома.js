@@ -43,7 +43,7 @@ function buildCableScene(data){
   if(layer==='house')walls.push(m);
  }
  for(const r of data.rooms){
-  for(const [layer,z,opacity] of [['house',-.035,.65],['ceiling',data.ceiling+.015,.13]]){
+  for(const [layer,z,opacity] of [['house',-.035,.65],['ceiling',r.ceiling+.015,.13]]){
    const m=mesh(new T.BoxGeometry(r.w,.025,r.h),layer==='house'?'#414d57':'#d8e0e5',vec([r.x+r.w/2,r.y+r.h/2,z]),layer,null,opacity);
    const edge=new T.LineSegments(new T.EdgesGeometry(m.geometry),new T.LineBasicMaterial({color:'#62707b',transparent:true,opacity:.45}));m.add(edge);
   }

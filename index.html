@@ -28,9 +28,9 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
 <script src="Инженерная графика/трубопроводы.js?v=bath-floor-north-wc"></script>
 <script src="Инженерная графика/коробки.js?v=towel-outlet"></script>
-<script src="Инженерная графика/рукава.js?v=hall-feeds"></script>
+<script src="Инженерная графика/рукава.js?v=ceiling-lanes"></script>
 <script src="Инженерная графика/этапы подключения.js?v=towel-outlet"></script>
-<script src="Инженерная графика/модель проводки.js?v=hall-feeds"></script>
+<script src="Инженерная графика/модель проводки.js?v=ceiling-lanes"></script>
 <style>.wire-chips{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:5px}.wire-chips button{padding:3px 8px;background:#262b30;border:1px solid #454c54;border-radius:5px;font-size:12px;color:#e7eaee}.wire-chips button:before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--wire);border-radius:50%}.wire-chips button[aria-pressed=true]{border-color:var(--wire);background:#373e42}#wire-filter{flex-wrap:wrap}#plan [data-wire-group]{cursor:pointer}</style>
 <script src="Инженерная графика/управление.js"></script>
 <script>
@@ -880,11 +880,11 @@ function electricVisible(p){
 // Каждая строка — отдельная обслуживаемая коробка одной группы.
 // Л6 и Л9 идут от щита непосредственно к единственному потребителю.
 const junctions=[
- [15,hall1,4.88,8.42],[1,hall2,5.22,6.69],[1,kitchen,4.02,6.93],
+ [15,hall1,5.34,9.12],[1,hall2,5.22,6.69],[1,kitchen,4.02,6.93],
  [2,bed,3.98,8.48],[2,alice,2.94,2.49],[2,lesha,4.43,2.49],
- [3,kitchen,3.95,6.30],[5,kitchen,3.64,6.75],[7,kitchen,3.94,5.85],
+ [3,kitchen,3.03,6.71],[5,kitchen,1.96,6.90],[7,kitchen,4.02,5.28],
  [8,hall1,6.49,9.04],[10,bed,4.01,8.85],[11,alice,2.94,2.12],
- [11,lesha,4.48,2.14],[13,hall1,6.46,8.12],[14,hall1,5.79,8.92],[16,hall1,6.89,8.83]
+ [11,lesha,4.48,2.14],[13,hall2,5.04,5.36],[14,hall1,5.42,8.68],[16,hall1,6.89,8.83]
 ].map(([group,room,x,y],i)=>{
  const tag='РК-'+String(i+1).padStart(2,'0');
  const p=point(tag,room,x,y,'Распаечная коробка группы Л'+group+' на потолке. Оставьте крышку доступной после отделки.','Распаечные коробки');
@@ -928,7 +928,7 @@ const towelOutlet=point(towelSocket.name,towelSocket.r,towelSocket.x,towelSocket
 el.push(towelOutlet);deviceGroups.set(towelOutlet,[towelSocket.g]);socketByPoint.set(towelOutlet,towelSocket);
 function siteFloorScope(){return cableScope==='all'||cableScope==='r4'}
 function siteRoutePoints(p){
- const [x,y]=panelEntry(siteSupply.id),z=wireCeiling-conduitSpec(siteSupply.id).outside/2000;
+ const [x,y]=panelEntry(siteSupply.id),z=roomCeiling(panelRoom)-conduitSpec(siteSupply.id).outside/2000;
  return [[x,y,panelCabinet.z+panelCabinet.height/2],[x,y,z],[x,7.04,z],[p.x,7.04,z],[p.x,3.52,z],[p.x,3.52,.65],[p.x,p.y,.65]];
 }
 function siteRoutes(project,ceilingOnly=false){
@@ -1016,20 +1016,20 @@ function ceilingOptions(from,to,spec,group){
    if(r===hall1&&s===hall2){
     // Полоса слева от арки. Встречные ветви одной группы получают собственные места.
     const lane=hallPassageLane(group,from,to);
-    const x=5.00+lane*.046;
+    const x=from===el[0]?start[0]:5.00+lane*.046;
     a=[x,7.83+lane*.028];b=[x,7.32-lane*.019];
    }
    if(r===hall2&&s===kitchen){
     // Выходы щита поворачивают к кухне с северной стороны пучка прихожих.
     // Возврат от обогрева остаётся южнее щита возле своей розетки.
-    const levels={11:6.31,7:6.36,3:6.41,5:6.46,6:6.51,1:6.69,14:7.19};
+    const levels={7:6.64,3:6.71,5:6.90,6:6.75,1:6.93,14:7.19};
     const y=levels[group]??near[1];
     a=[from===el[0]?start[0]:near[0],y];b=[far[0],y];
    }
    if(r===hall1&&s===bath){
     // Свет проходит слева от проёма. Силовые ветви подходят со стороны своих приборов.
     let x=near[0];
-    if(group===15)x=to.x<5.8?4.88:to.x<6?5.092:5.28;
+    if(group===15)x=to.x<5.8?4.96:to.x<6?5.12:5.34;
     if(group===14)x=6.25;
     if(group===9)x=to.x;
     if(group===8)x=to.x<5.3?4.99:6.75;
@@ -1109,7 +1109,7 @@ function buildWiringScheme(group){
 }
 function cableHeight(p){
  if(p.site)return .65;
- if(ceilingTerminals.has(p)||p.type==='Распаечные коробки')return wireCeiling;
+ if(ceilingTerminals.has(p)||p.type==='Распаечные коробки')return cableRoomCeiling(p);
  const index=el.indexOf(p)-1;
  if(index<0)return panelCabinet.z;
  if(socketByPoint.has(p))return socketByPoint.get(p).h??1.55;
@@ -1139,7 +1139,7 @@ function groundRoutes(project,showBoxes){
  if(!project)for(const p of [el[0],...devices.filter(p=>!ceilingTerminals.has(p))])paths+=circ(p.x,p.y,.15,'none','#6ce7ac',.028);
  const panel=el[0],[x,y]=xyz(panel.x,panel.y,panelCabinet.z);
  paths+=R(x-.41,y-.36,.35,.19,'#1c3b30','#74e2a1',.016,.03)+T(x-.235,y-.218,'PE',.135,'#d3f3ab');
- return '<g data-ground-routes="true" pointer-events="none">'+paths+'</g>'+(showBoxes?boxes.filter(p=>futureStage||!p.extension).map(p=>junctionMark(p,...xyz(p.x,p.y,wireCeiling))).join(''):'');
+ return '<g data-ground-routes="true" pointer-events="none">'+paths+'</g>'+(showBoxes?boxes.filter(p=>futureStage||!p.extension).map(p=>junctionMark(p,...xyz(p.x,p.y,cableHeight(p)))).join(''):'');
 }
 const earthLegend='Мятный пунктир — предполагаемый путь к заземлителю через восточный фасад.';
 let earthHouseView=false;
@@ -1220,11 +1220,36 @@ function moveAlong(a,b,d){
  const len=routeDistance(a,b);
  return a.map((n,i)=>n+(b[i]-n)*d/len);
 }
+function cableRoomCeiling(p){
+ return roomCeiling(ROOMS.find(r=>r.n===p.r)||panelRoom);
+}
+function ceilingAxis(run,spec){
+ const radius=spec.outside/2000;
+ let room=ROOMS.find(r=>r.n===run.from.r)||panelRoom;
+ let z=roomCeiling(room)-radius;
+ const start=run.path[0];
+ const coords=[[...start,run.from===el[0]?panelCabinet.z+panelCabinet.height/2:Math.min(cableHeight(run.from),z)],[...start,z]];
+ for(let i=1;i<run.path.length;i++){
+  const a=run.path[i-1],b=run.path[i];
+  const next=roomsInStage.find(r=>b[0]>=r.x&&b[0]<=r.x+r.w&&b[1]>=r.y&&b[1]<=r.y+r.h)||room;
+  const nextZ=roomCeiling(next)-radius;
+  if(z!==nextZ){
+   // Через перегородку идём на нижней отметке. Ступень размещаем в высокой комнате.
+   const axis=a[0]===b[0]?1:0,high=z>nextZ?room:next;
+   const lo=axis?high.y:high.x,hi=lo+(axis?high.h:high.w);
+   const towardLow=Math.sign(b[axis]-a[axis])*(high===room?1:-1);
+   const target=towardLow>0?hi-.12:lo+.12;
+   const at=[...a];at[axis]=Math.max(Math.min(a[axis],b[axis]),Math.min(Math.max(a[axis],b[axis]),target));
+   coords.push([...at,z],[...at,nextZ]);
+  }
+  coords.push([...b,nextZ]);room=next;z=nextZ;
+ }
+ coords.push([run.to.x,run.to.y,Math.min(cableHeight(run.to),z)]);
+ return coords;
+}
 function conduitGeometry(run,spec){
  const points=[];
- const centerHeight=wireCeiling-spec.outside/2000;
- const endHeight=p=>Math.min(cableHeight(p),centerHeight);
- const axisPoints=run.to.site?siteRoutePoints(run.to):[[...run.path[0],run.from===el[0]?panelCabinet.z+panelCabinet.height/2:endHeight(run.from)],...run.path.map(([x,y])=>[x,y,centerHeight]),[run.to.x,run.to.y,endHeight(run.to)]];
+ const axisPoints=run.to.site?siteRoutePoints(run.to):ceilingAxis(run,spec);
  for(const p of axisPoints){
   if(points.length&&routeDistance(points.at(-1),p)<.000001)continue;
   while(points.length>=2&&axisOf(points.at(-2),points.at(-1))===axisOf(points.at(-1),p))points.pop();
@@ -1309,8 +1334,8 @@ function wireRoutes(project,showBoxes=true){
  if(isGroundView())return groundRoutes(project,showBoxes);
  const xyz=project||((x,y)=>[x,y]),ends=[...displayedEnds];
  let svg=displayedGroups.map(({id,runs,spec})=>'<g data-wire-group="'+id+'">'+runs.map(run=>conduitDrawing(run,spec,xyz,!project,circuitColors[id])).join('')+'</g>').join('');
- if(!project)svg+=ends.filter(p=>cableHeight(p)<wireCeiling).map(p=>circ(p.x,p.y,.105,'none','#83ceff',.018)).join('');
- if(showBoxes)svg+=ends.filter(p=>p.type==='Распаечные коробки').map(p=>junctionMark(p,...xyz(p.x,p.y,wireCeiling))).join('');
+ if(!project)svg+=ends.filter(p=>cableHeight(p)<cableRoomCeiling(p)).map(p=>circ(p.x,p.y,.105,'none','#83ceff',.018)).join('');
+ if(showBoxes)svg+=ends.filter(p=>p.type==='Распаечные коробки').map(p=>junctionMark(p,...xyz(p.x,p.y,cableHeight(p)))).join('');
  return svg;
 }
 function panelConduitSection(){
@@ -1819,7 +1844,7 @@ function cableShoppingGuide(){
  para('Кандидат для Л10 — медный круглый ВВГнг(А)-LS 3×2,5 мм². Ориентир для сравнения цен — 50 м одним отрезом. До покупки сверьте длину каждого участка на месте и добавьте концы для разделки в щите, коробке и розетках. Раскладка световых линий с проходными выключателями требует отдельной проверки числа жил.')+
  '<details class="offer"><summary>Отрезки для обмера спальни</summary>'+branches+'</details>'+
  '<details class="offer"><summary>Длина трасс по группам · выбранный этап</summary>'+estimates+para('Длина по оси содержит спуски и модельные изгибы. Запасы на концы и участки по земле до гаража и беседки считайте отдельно.')+'</details>'+
- para('Трассы будут скрыты за обшивкой деревянного потолка. До сверления электрик должен сверить состав потолка, выбрать систему прокладки, коробки с доступными крышками и совместимые вводы и крепления. На схеме общая отметка трасс 2,60 м, в прихожих и ванной высота помещения 2,30 м. Рулеткой проверьте фактическую отметку прокладки и переход между помещениями.')+
+ para('Трассы будут скрыты за обшивкой деревянного потолка. До сверления электрик должен сверить состав потолка, выбрать систему прокладки, коробки с доступными крышками и совместимые вводы и крепления. На схеме потолок в прихожих и ванной на отметке 2,30 м, в спальне и кухне — 2,60 м. Переход высоты показан со стороны высокого помещения. Рулеткой проверьте фактическую отметку прокладки и переход между помещениями.')+
  para('Для разметки пригодятся рулетка, карандаш, маркер и бирки на оба конца каждой ветви. Коробку РК-11 расположите так, чтобы после зашивки её крышка открывалась.')+
  '<a class="action" href="#electric/cables?scope=10">Посмотреть трассу Л10</a></section>';
 }
@@ -2200,7 +2225,7 @@ function wallView(){
   const c=at(p.x,p.y),sock=socketByPoint.get(p),z=sock?.h;
   const height=el.includes(p)?cableHeight(p):z??(p===el[0]?panelCabinet.z:p.name===boilerName?boilerBody.bottom+boilerBody.height*.8:p.type==='Выводы'?1.55:p.type==='Освещение'?2.18:p.type==='Коллекторы'?.82:.62);
   const color=systems[Object.keys(points).find(k=>points[k].includes(p))||'plan'][1];
-  if(isCableView()&&height<wireCeiling){
+  if(isCableView()&&height<cableRoomCeiling(p)){
    for(const {id,runs,spec} of displayedGroups)for(const run of runs.filter(v=>v.from===p||v.to===p)){
     const g=sleeveLayout().get(run),end=run.from===p?run.path[0]:run.path.at(-1);
     for(const edge of g.edges.filter(e=>e.axis===2&&Math.hypot(e.start[0]-end[0],e.start[1]-end[1])<.001)){
@@ -2210,7 +2235,7 @@ function wallView(){
      drawing+=P('M'+(at(clip.p[0],clip.p[1])-.045)+' '+(floor-clip.p[2])+'h.09','#e5eff2',.021);
     }
    }
-  }else if(isGroundView()&&height<wireCeiling){const d='M'+c+' '+(floor-wireCeiling)+'V'+(floor-height);drawing+=isGroundView()?P(d,'#4fce8a',.052)+P(d,'#ffe777',.022,'.08 .06'):P(d,'#83ceff',.024,'.07 .045')}
+  }else if(isGroundView()&&height<cableRoomCeiling(p)){const d='M'+c+' '+(floor-cableRoomCeiling(p))+'V'+(floor-height);drawing+=isGroundView()?P(d,'#4fce8a',.052)+P(d,'#ffe777',.022,'.08 .06'):P(d,'#83ceff',.024,'.07 .045')}
   if(p===el[0]){
    const q=panelCabinet;drawing+=R(c-q.width/2,floor-q.z-q.height/2,q.width,q.height,'#4b5154','#ebcc7b',.018,.012)+T(c,floor-q.z+.035,'Щит',.105);
   }else if(radiators.includes(p)){

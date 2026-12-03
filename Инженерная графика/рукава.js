@@ -18,8 +18,8 @@ function crossingCost(a,b){
     if(!(pEnd&&qEnd))score+=pEnd||qEnd?.5:1;
    }
    // Длинное наложение осей потребует развести их по соседним местам на повороте.
-   for(const q of b.axes[axis])if(Math.abs(p.at-q.at)<.03){
-    score+=.12*Math.max(0,Math.min(p.hi,q.hi)-Math.max(p.lo,q.lo));
+   for(const q of b.axes[axis])if(Math.abs(p.at-q.at)<.036){
+    score+=.65*Math.max(0,Math.min(p.hi,q.hi)-Math.max(p.lo,q.lo));
    }
   }
  }
@@ -116,7 +116,7 @@ function sleeveLayout(){
   }
  }
  for(const {edge:a,run:ar} of horizontal[0])for(const {edge:b,run:br} of horizontal[1]){
-  if(ar===br)continue;
+  if(ar===br||Math.abs(a.start[2]-b.start[2])>=(a.diameter+b.diameter)/2+.010)continue;
   let x=b.start[0],y=a.start[1];
   for(let i=0;i<3;i++){y=a.start[1]+laneOffset(a,x);x=b.start[0]+laneOffset(b,y)}
   const depth=(a.diameter+b.diameter)/2+.010+b.start[2]-a.start[2];
