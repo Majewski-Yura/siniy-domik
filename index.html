@@ -24,8 +24,9 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/комплект заземления.js"></script>
 <script src="Инженерная графика/внутри щита.js"></script>
 <script src="Инженерная графика/оборудование воды.js?v=tub-access"></script>
-<script src="Инженерная графика/канализация дома.js?v=roof3d"></script>
-<script src="Инженерная графика/трубопроводы.js?v=roof3d"></script>
+<script src="Инженерная графика/соединения канализации.js?v=tee-fit2"></script>
+<script src="Инженерная графика/канализация дома.js?v=tee-fit2"></script>
+<script src="Инженерная графика/трубопроводы.js?v=tee-fit2"></script>
 <script src="Инженерная графика/коробки.js"></script>
 <script src="Инженерная графика/рукава.js"></script>
 <script src="Инженерная графика/этапы подключения.js?v=wet3"></script>
@@ -211,7 +212,7 @@ const points={electric:el,water:[
  point('Стояк',bath,7.02,9.61,'Ревизия и фановая часть в восточном конце новой перегородки ванной. Ось и место люка уточнить при примерке рамы.'),
  point('Выпуск к северному септику','Участок',septicPlan.axisX,septicInletY,'Вход в септик на обращённой к дому стороне. Прямая трасса из прихожей 2 идёт под будущей детской. Отступ 5 м отсчитан от будущего северного фасада до ближайшей стенки септика.'),
  ...[['Ванна',bathDrain.x,bathDrain.y],['Унитаз',wcPlan.cx,9.61],['Раковина',4.82,10.70],['Стиральная машина',4.77,10.00]].map(([n,x,y])=>point(n,bath,x,y,'Предварительная связь с канализацией ванной.')),
- point('Кухонная мойка',kitchen,3.62,7.05,'Предусмотреть связь с магистралью в подполье.')
+ point('Кухонная мойка',kitchen,3.62,7.05,'От мойки труба Ø50 в подполье идёт на восток, затем по диагонали к люку прихожей 2. Косой тройник под западным краем люка направляет сток на север к септику.')
 ],heat:[
  point(boilerName,kitchen,.6,7.18,boilerNote),
  radiatorZone(alice,1.9,.4),radiatorZone(lesha,5.46,.4),kitchenRadiators.at(-1),
@@ -1375,7 +1376,7 @@ function routes(layer=section){
   const mains=floorHeaderMains().map(p=>route(floorPlanPath(p.coords),pipeLayers[p.layer][1])).join('');
   return trunk+mains+leads;
  }
- if(section==='sewer')return tubHatchMark()+sewerLayout().pipes.map(p=>P(floorPlanPath(p.coords),p.kind==='vent'?sewerVentColor:'#c49bff',p.diameter*.6,p.kind==='vent'?'.12 .07':'')).join('')+sewerSymbols((x,y)=>[x,y]);
+ if(section==='sewer')return tubHatchMark()+sewerLayout().pipes.map(p=>P(floorPlanPath(p.coords),p.kind==='vent'?sewerVentColor:'#c49bff',p.diameter*.6,p.kind==='vent'?'.12 .07':'')).join('');
  if(layer==='air')return P('M5.955 9.73L'+bathExhaust.x+' '+bathExhaust.y,'#56dcb6',.023,'.07 .05');
  if(section==='gas')return route('M.06 7.2H2.41V7.05M.6 7.2V7.18','#ff9e46');
  return '';
@@ -1430,7 +1431,7 @@ function diagram(){
  const walls=placing?'':wallTargets();
  // Инженерные точки получают клик поверх стен, стены — поверх выбора комнаты.
  const selectable=section==='plan'?hits+walls:walls+hits;
- $('plan').innerHTML=dimensions()+structure()+labels+(section==='plan'?hallManifoldSymbol(waterHeader)+hallManifoldSymbol(heatHeader)+points.heat.filter(p=>p.type==='Радиаторы'&&inStage(p)).map(p=>panelRadiatorSymbol(p)).join(''):'')+routes()+selectable+(previewBath()?'<g pointer-events="none">'+bathroomOverlay()+'</g>':'');
+ $('plan').innerHTML=dimensions()+structure()+labels+(section==='plan'?hallManifoldSymbol(waterHeader)+hallManifoldSymbol(heatHeader)+points.heat.filter(p=>p.type==='Радиаторы'&&inStage(p)).map(p=>panelRadiatorSymbol(p)).join(''):'')+routes()+selectable+(section==='sewer'?sewerSymbols((x,y)=>[x,y]):'')+(previewBath()?'<g pointer-events="none">'+bathroomOverlay()+'</g>':'');
  const [x,y,w,h]=drawingBounds(),ww=w/zoom,hh=h/zoom;
  const left=Math.max(x,Math.min(center[0]-ww/2,x+w-ww)),top=Math.max(y,Math.min(center[1]-hh/2,y+h-hh));
  $('plan').setAttribute('viewBox',[left,top,ww,hh].join(' '));
@@ -1894,7 +1895,7 @@ function finishOrbit(e){
  g.svg.classList.remove('rotating');swallowOrbitClick=g.moved;orbitGesture=null;
  if(!g.moved&&e.pointerType==='touch'&&e.type==='pointerup'){
   // На узкой перегородке выбираем грань под пальцем до коррекции цели касания браузером.
-  tappedOrbitTarget=document.elementFromPoint(e.clientX,e.clientY)?.closest('#orbit-scene [data-wall-room],#orbit-scene [data-select],#orbit-scene [data-pipe-id]')||null;
+  tappedOrbitTarget=document.elementFromPoint(e.clientX,e.clientY)?.closest('#orbit-scene [data-wall-room],#orbit-scene [data-select],#orbit-scene [data-pipe-id],#orbit-scene [data-sewer-fitting]')||null;
  }
 }
 window.addEventListener('pointerup',finishOrbit);
@@ -1902,7 +1903,7 @@ window.addEventListener('pointercancel',finishOrbit);
 $('extra').addEventListener('click',e=>{
  if(tappedOrbitTarget&&e.detail&&e.target.closest('#orbit-scene')){
   const target=tappedOrbitTarget;tappedOrbitTarget=null;
-  if(target.isConnected){e.stopPropagation();e.preventDefault();if(target.dataset.pipeId)pickPipe(target.dataset.pipeId);else if(target.hasAttribute('data-wall-room'))openWall(target);else selectPoint(Number(target.dataset.select));return}
+  if(target.isConnected){e.stopPropagation();e.preventDefault();if(target.hasAttribute('data-sewer-fitting'))openSewerFitting(target);else if(target.dataset.pipeId)pickPipe(target.dataset.pipeId);else if(target.hasAttribute('data-wall-room'))openWall(target);else selectPoint(Number(target.dataset.select));return}
  }
  if(swallowOrbitClick&&e.detail&&e.target.closest('#orbit-scene')){e.stopPropagation();e.preventDefault();swallowOrbitClick=false}
 },true);
@@ -2314,6 +2315,8 @@ function render(){
 function selectPoint(i){if(!inStage((section==='plan'?ROOMS:points[section])[i]))return;if(section==='electric'&&el[i].type==='Распаечные коробки'){if(!isGroundView()){electricTab='cables';cableScope='group';branchEnd=null}circuit=deviceGroups.get(el[i])[0]}else if(section==='electric'&&!electricVisible(el[i]))electricTab=i===0?'panel':el[i].type==='Освещение'?'lights':'outlets';selected=i;placing=false;const p=section==='plan'?ROOMS[i]:points[section][i];if(mode==='visual'&&section==='plan')visualRoom=i;if((mode==='draw'||mode==='list')&&(p.type==='Напольное отопление'||p===bathroomRadiator||p.type==='Выводы'||p.type==='Коллекторы'||previewBath())){mode='draw';zoom=3}if(zoom>1)center=[p.x+(p.w||0)/2,p.y+(p.h||0)/2];render()}
 function switchSystem(k,room=-1){branchEnd=null;visualRoom=room;if(room<0)interiorWall=null;section=k;filter='Все';selected=k==='plan'&&room>=0?room:null;zoom=1;center=[3.68,6.05];placing=false;$('side').classList.remove('open');$('menu').setAttribute('aria-expanded','false');render()}
 document.addEventListener('click',e=>{
+ const fitting=e.target.closest('[data-sewer-fitting]');
+ if(fitting){if(!ruler.active&&!(ignoreClick&&fitting.closest('#plan')))openSewerFitting(fitting);return}
  if(placing&&e.target.closest('#plan')){const pos=svgPosition(e);if(pos.x<.25||pos.x>4.45||Math.abs(pos.y-12.1)>.48){$('place-status').textContent='Выберите участок южной стены спальни.';return}
  inlet=[Math.round(pos.x*100)/100,12.1];points.water[0].x=inlet[0];points.water[0].y=12.1;placing=false;let saved=true;try{localStorage.setItem(storageKey,JSON.stringify(inlet))}catch{saved=false}render();$('place-status').textContent=saved?'Положение сохранено в этом браузере.':'Положение изменено до закрытия страницы.';return}
  if(isCableView()&&mode==='draw'&&!ruler.active&&!ignoreClick&&e.target.closest('#plan')&&!e.target.closest('[data-select],[data-wall-room],[data-wire-group]')&&cableScope==='group'){
@@ -2444,7 +2447,7 @@ openAddress();
 .rulerbar{justify-content:flex-start;flex-wrap:wrap;border-bottom:1px solid #383e44}.rulerbar button{font-size:13px;margin:0}.rulerbar button[aria-pressed=true]{background:#394634;color:#d6ffab;border-color:#718663}.rulerbar span{font-variant-numeric:tabular-nums}.ruler-marks text{paint-order:stroke;stroke:#242b30;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round}.measuring :is(#plan,#orbit-scene),.measuring :is(#plan,#orbit-scene) *{cursor:crosshair!important}.measuring .wall-target:hover{stroke:transparent}
 .interiorbar{justify-content:flex-start;flex-wrap:wrap}.interiorbar button{font-size:13px;margin-left:auto}.interiorbar button[aria-pressed=true]{color:#ceeab9;background:#364033}.studio-walls{display:flex;flex-wrap:wrap;gap:4px}.studio-walls [aria-pressed=true]{background:#47583c;color:#dcf4cb}#interior-scene{height:auto;max-height:76vh;aspect-ratio:1100/790;background:#303436}#interior-scene *{-webkit-tap-highlight-color:transparent}.interior-room,.interior-wall{fill:transparent;stroke:none;cursor:pointer;outline:none}.interior-wall:hover,.interior-wall:focus-visible{fill:#c2e4a5;fill-opacity:.24}.interior-room:hover,.interior-room:focus-visible{fill:white;fill-opacity:.09}#interior-scene g[data-select]:focus{outline:none}#interior-scene g[data-select]:focus-visible circle:last-child{stroke:white;stroke-width:2}
 .install-nav{border-bottom:1px solid #384147}.install-links a,.install-nav a{display:inline-flex;align-items:center;color:#bfe5de;border:1px solid #44565b;border-radius:6px;padding:5px 9px;text-decoration:none;font-size:13px}.install-links a:hover,.install-nav a:hover{background:#354347}.install-nav select{max-width:min(62vw,320px)}.install-nav button:disabled{opacity:.4}.card .install-links{padding:4px 0;border:0;gap:6px}
-#connection-popup{position:fixed;inset:0;margin:auto;width:min(480px,94vw);max-height:86dvh;padding:0;overflow:auto;border:1px solid #52616b;border-radius:14px;background:#202529;color:#ebeff2}#connection-popup::backdrop{background:#080c10b8}.connection-body{padding:18px}.connection-body header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.connection-body h2{margin:4px 0 12px;font-size:21px}.connection-body small{color:#adbdc5}.connection-body header button{color:#d8e3e8;background:#30383f;border:1px solid #52616b;border-radius:6px;padding:6px 10px}.connection-body .card{margin:12px 0}.connection-body p,.connection-body summary{font-size:14px;line-height:1.48}.connection-body summary{cursor:pointer}.connection-body svg{max-width:100%}
+#connection-popup,#sewer-fitting-popup{position:fixed;inset:0;margin:auto;width:min(480px,94vw);max-height:86dvh;padding:0;overflow:auto;border:1px solid #52616b;border-radius:14px;background:#202529;color:#ebeff2}#connection-popup::backdrop,#sewer-fitting-popup::backdrop{background:#080c10b8}.connection-body{padding:18px}.connection-body header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.connection-body h2{margin:4px 0 12px;font-size:21px}.connection-body small{color:#adbdc5}.connection-body header button{white-space:nowrap;color:#d8e3e8;background:#30383f;border:1px solid #52616b;border-radius:6px;padding:6px 10px}.connection-body .card{margin:12px 0}.connection-body p,.connection-body summary{font-size:14px;line-height:1.48}.connection-body summary{cursor:pointer}.connection-body svg{max-width:100%}
 .wago-bank{border:1px solid #47545b;border-radius:7px;padding:8px;margin:7px 0;background:#242b2f}.wago-bank>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.wago-bank a{color:#ffc28d}.wago-bank svg{display:block;margin-top:4px}
 #bath-compare{position:fixed;inset:0;margin:auto;background:#22272b;color:#edf1f3;width:min(1020px,94vw);max-height:90dvh;overflow:auto;border:1px solid #52616b;border-radius:14px;padding:18px}#bath-compare::backdrop{background:#080c10bd}#bath-compare form{display:flex;align-items:center;justify-content:space-between;gap:12px}#bath-compare h2{font-size:22px;margin:0}#bath-compare button{background:#323a40;color:#e4eff2;border:1px solid #52616b;padding:6px 10px;border-radius:6px}.bath-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bath-pair figure{margin:12px 0}.bath-pair img{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;background:#191d20;border-radius:6px}.bath-pair figcaption{margin-bottom:5px}#bath-compare p{line-height:1.45;font-size:14px}@media(max-width:650px){.bath-pair{grid-template-columns:1fr}}
 </style></html>

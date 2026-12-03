@@ -249,7 +249,7 @@ function paintHydraulics(project){
   return '<g data-pipe-id="'+esc(n.id)+'" role="button" tabindex="0" aria-label="'+esc(n.label)+'" opacity="'+(!pipeFocus||active?1:.52)+'"><title>'+esc(n.label)+'</title>'+circ(x,y,.14,'transparent','none',0)+circ(x,y,active?.105:.063,color,'#20262c',.017)+'</g>';
  }).join('');
  const roof=section==='sewer'&&pipeFilter.has('sewer')?sewerRoofLayout(points.sewer[0]):null;
- $('orbit-overlay').innerHTML=(roof&&pipeHouse?sewerRoofSurface(project,roof):'')+paths+(roof?sewerSymbols(project,pipeFocus)+sewerRoofMarker(project,roof):'')+pins;
+ $('orbit-overlay').innerHTML=(roof&&pipeHouse?sewerRoofSurface(project,roof):'')+paths+(roof?sewerRoofMarker(project,roof):'')+pins+(roof?sewerSymbols(project,pipeFocus):'');
  for(const id of ['orbit-base','orbit-plane','orbit-solids','orbit-lines'])$(id).style.display=pipeHouse?'':'none';
 }
 function pipeSelectionInfo(){

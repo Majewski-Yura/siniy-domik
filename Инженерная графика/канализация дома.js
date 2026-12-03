@@ -35,14 +35,16 @@ function sewerLayout(){
   const p={layer:'sewer',id,tags:[...new Set([id,...tags])],coords,diameter,slope,kind};
   pipes.push(p);return p;
  }
- function fit(id,pos,name){fittings.push({id,pos,name})}
+ function fit(id,pos,type,name){fittings.push({id,pos,type,name})}
  // Вычисляем отметки из длины каждого пролёта в плане, включая диагонали.
  function graded(plan,endZ,grade){
   let z=endZ;return plan.map((p,i)=>{const k=plan.length-1-i;if(i)z+=grade*span(plan[k],plan[k+1]);return [...plan[k],z]}).reverse();
  }
  const foot=[stack.x-.09,stack.y-.09],lane=out.x;
- const turn=[lane,foot[1]-(foot[0]-lane)],greyJoin=[lane,8.04],sinkJoin=[lane,6.80];
- const mainPlan=[foot,turn,greyJoin,sinkJoin,[lane,5.75],[lane,septicPlan.existingFacadeY],[lane,septicPlan.futureFacadeY],xy(out)];
+ const turn=[lane,foot[1]-(foot[0]-lane)],greyJoin=[lane,8.04],sinkJoin=[lane,5.75];
+ // Фитинги вдоль западного края люка, свободный спуск восточнее трубы.
+ const hatch={x:lane-.09,y:sinkJoin[1]-.48,width:.64,depth:.64};
+ const mainPlan=[foot,turn,greyJoin,sinkJoin,[lane,sinkJoin[1]-.32],[lane,septicPlan.existingFacadeY],[lane,septicPlan.futureFacadeY],xy(out)];
  const length=mainPlan.slice(1).reduce((m,p,i)=>m+span(mainPlan[i],p),0);
  const axis=graded(mainPlan,-.55-main*length,main);
  const common=[wc.name,tub.name],grey=[basin.name,machine.name];
@@ -53,34 +55,36 @@ function sewerLayout(){
  const roof=sewerRoofLayout(stack);
  run(sewerVentName,[stack.name],roof.coords,sizes.main,0,'vent');
  run(stack.name,[...common,sewerVentName],[roof.coords[0],[...xy(stack),1.0],[...xy(stack),.21],[...xy(stack),-.20],stackEnd,axis[0]],sizes.main,0,'stack');
- fit(stack.name,[...xy(stack),1.0],'Ревизия Ø110 · доступ из помещения');
- fit(stack.name,stackEnd,'Основание стояка · два отвода 45°');
- fit(out.name,axis[1],'Отвод Ø110 · 45°');
- fit(out.name,axis[5],'Проход через северный фундамент существующего дома');
- fit(out.name,axis[6],'Гильза в будущем фундаменте детской');
+ fit(stack.name,[...xy(stack),1.0],'verticalClean','Ревизия Ø110 · доступ из помещения');
+ fit(stack.name,stackEnd,'base','Основание стояка · два отвода 45°');
+ fit(out.name,axis[1],'bend110','Отвод Ø110 · 45°');
+ fit(out.name,axis[5],'sleeve','Проход через северный фундамент существующего дома');
+ fit(out.name,axis[6],'sleeve','Гильза в будущем фундаменте детской');
  const bowl=graded([xy(wc),xy(stack)],.21,main);
  run(wc.name,[stack.name],bowl,sizes.main,main);
- fit(wc.name,bowl.at(-1),'Врезка унитаза в вертикаль · тройник по системе рамы');
+ fit(wc.name,bowl.at(-1),'wcTee','Врезка унитаза в вертикаль · тройник по системе рамы');
  const bathPlan=[xy(tub),[tub.x,stack.y+(stack.x-tub.x)],xy(stack)];
  const bathPipe=graded(bathPlan,-.20,small);
  run(tub.name,[stack.name],[[tub.x,tub.y,.045],...bathPipe],sizes.small,small);
- fit(tub.name,bathPipe[1],'Отвод Ø50 · 45°');
- fit(tub.name,bathPipe.at(-1),'Ответвление стояка Ø110 × 50 под унитазом');
+ fit(tub.name,bathPipe[0],'drop50','Спуск от сифона ванны к ветви Ø50');
+ fit(tub.name,bathPipe[1],'bend50','Отвод Ø50 · 45°');
+ fit(tub.name,bathPipe.at(-1),'bathTee','Ответвление стояка Ø110 × 50 под унитазом');
  const greyX=5.00,merge=[greyX,machine.y-(greyX-machine.x)];
  const tail=graded([merge,[greyX,greyJoin[1]+(lane-greyX)],greyJoin],axis[2][2],small);
  run(basin.name,grey,tail,sizes.small,small);
- fit(basin.name,tail[1],'Отвод Ø50 · 45°');
- fit(basin.name,tail.at(-1),'Косой тройник Ø110 × 50 · 45°');
+ fit(basin.name,tail[1],'bend50','Отвод Ø50 · 45°');
+ fit(basin.name,tail.at(-1),'tee110','Косой тройник Ø110 × 50 · 45°');
  for(const f of [basin,machine,sink]){
   const plan=f===sink?[xy(f),[lane-(f.y-sinkJoin[1]),f.y],sinkJoin]:f===machine?[xy(f),merge]:[xy(f),[greyX,f.y-(greyX-f.x)],merge];
   const branch=graded(plan,f===sink?axis[3][2]:tail[0][2],small);
   run(f.name,[],[[f.x,f.y,.39],...branch],sizes.small,small);
-  if(plan.length===3)fit(f.name,branch[1],'Отвод Ø50 · 45°');
-  if(f===sink||f===machine)fit(f.name,branch.at(-1),f===sink?'Косой тройник Ø110 × 50 · 45°':'Косой тройник Ø50 × 50 · 45°');
+  fit(f.name,branch[0],'drop50','Поворот спуска Ø50 под прибором');
+  if(plan.length===3)fit(f.name,branch[1],'bend50','Отвод Ø50 · 45°');
+  if(f===sink||f===machine)fit(f.name,branch.at(-1),f===sink?'tee110':'tee50',f===sink?'Врезка мойки под западным краем люка · косой тройник Ø110 × 50 · 45°':'Косой тройник Ø50 × 50 · 45°');
  }
  const access=axis[4];
- fit(out.name,access,'Прочистка Ø110 · из люка прихожей 2');
- return {pipes,fittings,axis,length,access};
+ fit(out.name,access,'mainClean','Прочистка Ø110 · из люка прихожей 2');
+ return {pipes,fittings,axis,length,access,hatch};
 }
 function sewerRoofGuide(stack){
  const roof=sewerRoofLayout(stack),ridgeX=roof.ridgeX;
@@ -107,26 +111,58 @@ function sewerGuide(focus=''){
  }).join('');
  const notes=model.fittings.filter(f=>!focus||f.id===focus);
  return card('Самотёк','Уклоны по участкам',details+para('Длина по горизонтальной проекции. Падение относится к наклонным участкам. Вертикальные спуски и гидрозатворы приборов считаются отдельно. Начальная ось магистрали в подполье условно на 55 см ниже чистого пола. Для привязки снаружи снимите нивелиром отметки лотков — внутреннего дна трубы.')+
- '<details class="offer"><summary>Фитинги на схеме</summary>'+notes.map(f=>para(f.name+' · '+f.id)).join('')+para('На спусках к лежащим трубам нужны плавные переходы. Комплектовать по монтажным длинам выбранных раструбов, сифонов и отвода рамы. Для стиральной машины предусмотреть сифон и подключение шланга по паспорту.')+'</details>')+
+ '<details class="offer"><summary>Фитинги на схеме</summary>'+notes.map(f=>'<button type="button" class="action" data-sewer-fitting="'+model.fittings.indexOf(f)+'">'+esc(typ(f.name+' · '+f.id))+'</button>').join('')+para('На спусках к лежащим трубам нужны плавные переходы. Комплектовать по монтажным длинам выбранных раструбов, сифонов и отвода рамы. Для стиральной машины предусмотреть сифон и подключение шланга по паспорту.')+'</details>')+
  card('Ванная и прихожая 1','Стояк и доступ для прочистки',para('Предложение — стояк Ø110 в восточном конце новой северной перегородки, рядом с рамой унитаза. Ревизия — закрываемое отверстие для прочистки. Крышку и инструмент должно быть удобно вынуть из отдельного проёма выше пола. Перед сборкой примерьте раструб, хомут, стойку каркаса и выключатели со стороны прихожей. Если места мало, расширьте сервисную зону в сторону прихожей после примерки.')+
  para('Фановый стояк Ø110 у унитаза проходит через холодный чердак и выходит наружу над шиферной кровлей. Холодный участок утепляют. Для выхода нужен проходной элемент — деталь, которая герметизирует стык трубы и кровли. Подберите его по материалу листа, профилю, уклону ската и наружному диаметру утеплённого выхода.')+
  sewerRoofGuide(stack)+
  para('В 3D бирюзовым показаны труба на чердаке, проход через скат и оголовок. Для эскиза принята точка в 1,3 м по горизонтали к востоку от оси конька. Высоты, уклон кровли и положение стропил требуют обмера. Точку прохода уточните по стропилам, высоте ската, открывающемуся южному окну ванной, окнам спальни, приточным отверстиям и дымоходу. При смещении трубы на чердаке предусматривают уклон для возврата конденсата к стояку. Для подбора прохода пригодятся фото маркировки листа и, если лист волнистый, шаг и высота волны. Эти сведения можно снять с запасного листа.')+
- para('Под ванной и прихожей 1 люков в тёплом полу нет. В прихожей 2 зарезервируйте доступ из люка к прочистке на прямом участке магистрали. Проверьте рулеткой высоту подполья и достижимость крышки рукой и тросом. При недостатке места вывод прочистки поднимите в доступный шкаф. До настила выполните пролив всех приборов, осмотрите каждое соединение, проверьте уклоны и сфотографируйте трассы относительно лаг.'))+
+ para('Под ванной и прихожей 1 люков в тёплом полу нет. Под западным краем люка прихожей 2 расположены косой тройник кухонной мойки и отдельная прочистка магистрали, чуть севернее по ходу стока. Для спуска оставлена восточная часть проёма. Пунктир показывает эскизный проём 64 × 64 см. До настила сверьте его с лагами и габаритами раструбов. Проверьте рулеткой высоту подполья и достижимость крышки рукой и тросом. При недостатке места вывод прочистки поднимите в доступный шкаф. До настила выполните пролив всех приборов, осмотрите каждое соединение, проверьте уклоны и сфотографируйте трассы относительно лаг.'))+
+ card('Монтаж','Отводы, сифоны и обратный клапан',para('Отвод меняет направление трубы. Под кухонной мойкой один отвод Ø50 на 45° переводит горизонтальную ветвь на диагональ. Под люком она входит в отдельный косой тройник. У основания стояка предусмотрены два отвода Ø110 по 45°. Повороты спусков от приборов Ø50 отмечены отдельно. Их фактическая высота зависит от сифонов и свободного места между лагами.')+
+ para('От запаха защищает водяная пробка в сифоне. Предусмотрите сифон под ванной, умывальником и мойкой. У подвесного унитаза гидрозатвор встроен. Сливной шланг стиральной машины подсоединяют к штуцеру сифона либо к отдельному сифону для машины. Высоту петли шланга возьмите из инструкции к машине.')+
+ para('Обратный канализационный клапан перекрывает обратный поток при подпоре. Для вашего септика решение пока открыто. Лазерным нивелиром с рейкой снимите от одного нуля отметки гидрозатворов, начиная с ванны, входа в септик и верха его крышки. По паспорту и рельефу определите, до какой высоты стоки могут подняться при переполнении. Одна глубина входного патрубка этого не показывает.')+
+ para('Если подпор достигает сливов, определите с проектировщиком, какие ветви защищать и как ими пользоваться при закрытом затворе. Затвор на общем выпуске остановит также слив из самого дома. При наличии унитаза требуется устройство, допущенное для фекальных стоков. При необходимости пользоваться приборами во время подпора рассмотрите насосную установку. Предусмотрите место для открытия крышки и обслуживания устройства. До получения отметок клапан в закупку не включён.')+
+ '<a href="https://www.kessel.com/planning-manual/detail/determination-of-the-backwater-level" target="_blank" rel="noopener">KESSEL · как определить уровень подпора ↗</a>')+
  card('Участок','Северный септик',para('От люка в прихожей 2 магистраль идёт прямо на север через линию существующего фундамента, под будущей детской и через её будущий северный фундамент. Принятый отступ от будущего фасада до ближайшей стенки септика — '+septicPlan.setback+' м. Модель предполагает входной патрубок на этой стенке, на оси трубы.')+
  sewerSitePlan(model)+
  '<a href="https://www.ostendorf-kunststoffe.com/en/downloads/product-data/" target="_blank" rel="noopener">Монтажные размеры фитингов Ostendorf ↗</a>');
 }
+// Проецируем каждую горловину вдоль присоединённого участка, в том числе по вертикали.
+function sewerTeeSymbol(model,f,project){
+ const arms=[];
+ for(const pipe of model.pipes){
+  pipe.coords.forEach((p,i)=>{
+   if(!p.every((v,d)=>Math.abs(v-f.pos[d])<.0001))return;
+   for(const j of [i-1,i+1]){
+    const q=pipe.coords[j];if(!q)continue;
+    const delta=q.map((v,d)=>v-p[d]),length=Math.hypot(...delta);
+    if(length<.0001)continue;
+    const dir=delta.map(v=>v/length);
+    if(arms.some(a=>dir.every((v,d)=>Math.abs(a.dir[d]-v)<.01)))continue;
+    arms.push({dir,diameter:pipe.diameter,inlet:j<i});
+   }
+  });
+ }
+ const [u,v]=project(...f.pos);
+ const path=(arm,a,b)=>{
+  const point=l=>project(...f.pos.map((c,d)=>c+l*arm.dir[d])).join(' ');
+  return 'M'+point(a)+'L'+point(b);
+ };
+ return '<g data-tee-symbol="">'+arms.map(a=>P(path(a,0,.115),'#544838',a.diameter+.024)).join('')+
+ arms.map(a=>P(path(a,0,.115),'#d5c29e',a.diameter)).join('')+
+ arms.filter(a=>a.inlet).map(a=>P(path(a,.102,.125),'#f2c77e',a.diameter+.025)).join('')+
+ circ(u,v,.018,'#fff1cd','none',0)+'</g>';
+}
 function sewerSymbols(project,focus=''){
  const model=sewerLayout(),onPlan=mode==='draw';
- const [hx,hy]=model.access;
- const hatch=onPlan?'<g><title>Предложенное место люка в прихожей 2. Размер по шагу лаг и доступу к прочистке.</title><rect x="'+(hx-.32)+'" y="'+(hy-.32)+'" width=".64" height=".64" fill="none" stroke="#ffcf8e" stroke-dasharray=".08 .04" stroke-width=".018"/></g>':'';
+ const {x,y,width,depth}=model.hatch;
+ const corners=[[x,y],[x+width,y],[x+width,y+depth],[x,y+depth]];
+ const hatch='<g data-sewer-hatch="" pointer-events="none"><title>Люк прихожей 2 в плоскости пола. Врезка и прочистка у западного края, спуск с восточной стороны.</title>'+P('M'+corners.map(([u,v])=>project(u,v,0).join(' ')).join('L')+'Z','#ffcf8e',.018,'.08 .04')+'</g>';
  const [ex,ey]=project(...model.axis.at(-1));
  const future=onPlan&&!futureStage?'<g pointer-events="none">'+P('M0 '+septicPlan.existingFacadeY+'V0H7.35V'+septicPlan.existingFacadeY,'#86a49a',.024,'.12 .09')+T(3.68,1.6,'Будущие детские',.19,'#a3bcb2')+'</g>':'';
- return future+T(ex,ey-.26,'Септик',.19,'#f6cc88')+hatch+model.fittings.map(f=>{
+ return future+T(ex,ey-.26,'Септик',.19,'#f6cc88')+hatch+model.fittings.map((f,i)=>{
   const [x,y]=project(...f.pos);
-  const target=onPlan?link(f.name,points.sewer.findIndex(p=>p.name===f.id)):' data-pipe-id="'+esc(f.id)+'"';
-  return '<g'+target+' opacity="'+(focus&&f.id!==focus?.22:1)+'"><title>'+esc(typ(f.name))+'</title>'+R(x-.04,y-.04,.08,.08,'#f2c77e','#403428',.012)+'</g>';
+  const symbol=sewerFittingCatalog[f.type].branch?sewerTeeSymbol(model,f,project):R(x-.04,y-.04,.08,.08,'#f2c77e','#403428',.012);
+  return '<g class="hit" role="button" tabindex="0" data-sewer-fitting="'+i+'" aria-label="'+esc(f.name+' · '+f.id)+'" opacity="'+(focus&&f.id!==focus?.35:1)+'"><title>'+esc(typ(f.name))+'</title>'+circ(x,y,.105,'transparent','none',0)+symbol+'</g>';
  }).join('');
 }
 
