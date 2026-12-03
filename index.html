@@ -22,15 +22,15 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Интерьеры/views.js?v=tub-service"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
-<script src="Инженерная графика/внутри щита.js"></script>
+<script src="Инженерная графика/внутри щита.js?v=hall-feeds"></script>
 <script src="Инженерная графика/оборудование воды.js?v=tub-access"></script>
 <script src="Инженерная графика/соединения канализации.js?v=joint-support1"></script>
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
 <script src="Инженерная графика/трубопроводы.js?v=tee-fit2"></script>
-<script src="Инженерная графика/коробки.js"></script>
-<script src="Инженерная графика/рукава.js"></script>
+<script src="Инженерная графика/коробки.js?v=inside-box"></script>
+<script src="Инженерная графика/рукава.js?v=hall-feeds"></script>
 <script src="Инженерная графика/этапы подключения.js?v=wet3"></script>
-<script src="Инженерная графика/модель проводки.js"></script>
+<script src="Инженерная графика/модель проводки.js?v=hall-feeds"></script>
 <style>.wire-chips{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:5px}.wire-chips button{padding:3px 8px;background:#262b30;border:1px solid #454c54;border-radius:5px;font-size:12px;color:#e7eaee}.wire-chips button:before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--wire);border-radius:50%}.wire-chips button[aria-pressed=true]{border-color:var(--wire);background:#373e42}#wire-filter{flex-wrap:wrap}#plan [data-wire-group]{cursor:pointer}</style>
 <script src="Инженерная графика/управление.js"></script>
 <script>
@@ -139,10 +139,12 @@ const hallChange='Сейчас на северной стене Прихожей
 const point=(name,r,x,y,desc,type='Узел')=>({name,r,x,y,desc,type});
 const inletBase=[3.92,12.1],storageKey='dom-v3-water-inlet';
 let inlet=[...inletBase];try{const p=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[0]<=7.35&&p[1]>=0&&p[1]<=12.1)inlet=p}catch{}
-const panelCabinet={x:ROOMS.find(r=>r.n===hall2).x+cabinetSpec.depth/2000,y:6.985,z:1.5,width:cabinetSpec.width/1000,height:cabinetSpec.height/1000,depth:cabinetSpec.depth/1000};
+const panelRoom=ROOMS.find(r=>r.n===hall2),panelWallY=panelRoom.y+panelRoom.h;
+const panelArch=ARCHES.find(([,y])=>Math.abs(y-panelWallY)<.001);
+const panelCabinet={x:(panelRoom.x+panelArch[0])/2,y:panelWallY-cabinetSpec.depth/2000,z:1.5,width:cabinetSpec.width/1000,height:cabinetSpec.height/1000,depth:cabinetSpec.depth/1000};
 const switchPoints=SW.map((s,i)=>point('Выключатель '+(i+1),s.r,s.x,s.y,s.l+'. Управляет точками '+s.to.join(', ')+'.','Выключатели'));
 const el=[
- point('Распределительный щит',hall2,panelCabinet.x,panelCabinet.y,'Западная стена, общая с кухней. Щит показан между кухонной аркой и южным углом, посередине простенка шириной около 83 см. Центр — примерно в 42 см от южной стены. Эскизная высота центра 1,50 м. Навесной EKF ЩРН-48 занимает 30 × 61 см на стене и выступает на 12 см. До покупки измерьте простенок с отделкой и проверьте открывание дверцы.','Щит'),
+ point('Распределительный щит',hall2,panelCabinet.x,panelCabinet.y,'Южная стена прихожей 2, западнее арки в прихожую 1. Щит по центру простенка шириной 108 см. Ось корпуса в 54 см от западного угла, от корпуса до края проёма около 39 см. Эскизная высота центра 1,50 м. Навесной EKF ЩРН-48 занимает 30 × 61 см на стене и выступает на 12 см. До покупки измерьте простенок с отделкой и проверьте открывание дверцы.','Щит'),
  ...SOCK.map((s,i)=>point('Розетка '+(i+1),s.r,s.x,s.y,socketFacts(s).zone+' · '+socketFacts(s).height+' · '+socketFacts(s).block+'. '+s.l+' Группа Л'+s.g+'.','Розетки')),
  ...LIGHT.map(s=>point(s.t==='fan'?'Вентилятор':s.l.split(/[:;,—]/)[0].trim(),s.r,s.x,s.y,'Точка '+s.id+' в группе Л'+s.g+'.','Освещение')),
  ...switchPoints.filter((p,i)=>!SW[i].added)
@@ -618,11 +620,11 @@ function buildHouseSurfaces(){
   }
  }
  owner=boilerName;box(boilerBody.x,y-boilerBody.depth,boilerBody.w,boilerBody.depth,boilerBody.bottom,boilerBody.bottom+boilerBody.height,palette.ceramic);
- const panel=panelCabinet,back=ROOMS.find(r=>r.n===hall2).x;
+ const panel=panelCabinet,front=panelWallY-panel.depth,left=panel.x-panel.width/2;
  owner=el[0].name;
- box(back,panel.y-panel.width/2,panel.depth,panel.width,panel.z-panel.height/2,panel.z+panel.height/2,palette.metal);
- box(back+panel.depth,panel.y-panel.width/2+.008,.009,panel.width-.016,panel.z-panel.height/2+.008,panel.z+panel.height/2-.008,palette.ceramic);
- box(back+panel.depth+.009,panel.y+panel.width*.31,.009,.014,panel.z-.035,panel.z+.035,palette.dark);
+ box(left,front,panel.width,panel.depth,panel.z-panel.height/2,panel.z+panel.height/2,palette.metal);
+ box(left+.008,front-.009,panel.width-.016,.009,panel.z-panel.height/2+.008,panel.z+panel.height/2-.008,palette.ceramic);
+ box(panel.x+panel.width*.31,front-.018,.014,.009,panel.z-.035,panel.z+.035,palette.dark);
  for(const p of points.heat.filter(p=>p.type==='Радиаторы'&&inStage(p))){
   owner=p.name;const vertical=p.west||p.vertical;
   box(p.x-(vertical?.055:.28),p.y-(vertical?.28:.055),vertical?.11:.56,vertical?.56:.11,.15,.64,'#acb7b8');
@@ -852,10 +854,10 @@ const junctions=[
 el.push(...switchPoints.filter((p,i)=>SW[i].added));
 // Крышки доступны из существующего дома на обоих этапах. Номера прежних точек сохраняются.
 const extensionBoxes=[
- [17,11,kitchen,3.31,'общая линия розеток обеих детских'],
- [19,2,kitchen,1.66,'освещение обеих детских']
+ [17,11,hall2,5.43,'общая линия розеток обеих детских'],
+ [19,2,hall2,panelEntry(2)[0],'освещение обеих детских']
 ].map(([number,group,room,x,purpose])=>{
- const p=point('РК-'+number,room,x,3.60,'Переход в пристройку, '+purpose+'. Коробка на потолке у северной стены, крышка доступна из существующего дома. Положение эскизное.','Распаечные коробки');
+ const p=point('РК-'+number,room,x,number===19?3.90:3.65,'Переход в пристройку, '+purpose+'. Коробка на потолке у северной стены прихожей 2, крышка доступна из существующего дома. Положение эскизное.','Распаечные коробки');
  p.extension=purpose;
  el.push(p);deviceGroups.set(p,[group]);junctions.push({p,group});return p;
 });
@@ -873,18 +875,25 @@ function facadeSocket(){
  const p=point('Фасадная розетка Л'+f.id+' · '+f.name,sock.r,sock.x,sock.y,sock.l,'Розетки');
  p.site=f;el.push(p);socketByPoint.set(p,sock);return p;
 }
-const facadeSockets=futureStage?[]:[facadeSocket()];
+const facadeSockets=[futureStage?siteTransition():facadeSocket()];
+function siteTransition(){
+ const p=point('Резерв Л17 к гаражу и беседке',hall2,5.02,3.52,'После пристройки сохраняется общий потолочный кабель до прежней северной стены. Дальнейший выход к постройкам требует привязки к новому фасаду.','Выводы');
+ p.site=siteSupply;el.push(p);return p;
+}
+const siteRuns=facadeSockets.map(to=>({from:el[0],to}));
+// Одна линия Л2 выходит из щита. Над ним рабочая ветвь спальни и резерв расходятся.
+const lightSplit=point('РК-20',hall2,panelEntry(2)[0],6.94,'Коробка Л2 на потолке у щита. Отсюда питается РК-04 спальни. Кабель к РК-19 проложен вдоль прихожей 2 и до пристройки отключён.','Распаечные коробки');
+el.push(lightSplit);deviceGroups.set(lightSplit,[2]);junctions.push({p:lightSplit,group:2});
 function siteFloorScope(){return cableScope==='all'||cableScope==='r4'}
 function siteRoutePoints(p){
  const [x,y]=panelEntry(siteSupply.id),z=wireCeiling-conduitSpec(siteSupply.id).outside/2000;
- return [[x,y,panelCabinet.z+panelCabinet.height/2],[x,y,z],[x,3.92,z],[p.x,3.92,z],[p.x,3.52,z],[p.x,3.52,.65],[p.x,p.y,.65]];
+ return [[x,y,panelCabinet.z+panelCabinet.height/2],[x,y,z],[x,7.04,z],[p.x,7.04,z],[p.x,3.52,z],[p.x,3.52,.65],[p.x,p.y,.65]];
 }
 function siteRoutes(project,ceilingOnly=false){
  const xy=project||((x,y)=>[x,y]);
  return facadeSockets.map(p=>{
-  const pts=siteRoutePoints(p);
-  const path='M'+(ceilingOnly?pts.slice(1,-2):pts).map(v=>xy(...v).join(' ')).join('L'),ink=circuitColors[p.site.id];
-  return '<g data-site-route="'+p.site.id+'"><title>'+panelText(p.name+' · проектный Ø '+fmt(conduitSpec(p.site.id).outside)+' мм')+'</title>'+P(path,ink,conduitSpec(p.site.id).outside/1000)+(!project&&!ceilingOnly?T(p.x,p.y-.14,'Л'+p.site.id,.13,ink):'')+'</g>';
+  const spec=conduitSpec(p.site.id),ink=circuitColors[p.site.id];
+  return '<g data-site-route="'+p.site.id+'"><title>'+panelText(p.name+' · наружный Ø '+fmt(spec.outside)+' мм')+'</title>'+conduitDrawing(siteRuns.find(r=>r.to===p),spec,xy,ceilingOnly,ink)+(!project&&!ceilingOnly?T(p.x,p.y-.14,'Л'+p.site.id,.13,ink):'')+'</g>';
  }).join('');
 }
 const wireCeiling=2.60;
@@ -905,8 +914,18 @@ const ceilingPassages=[
 ];
 function ceilingOptions(from,to,spec,group){
  const start=from===el[0]?panelEntry(group):[from.x,from.y];
+ // Зафиксированная потолочная полоса в прихожей 2. Л17 проходит западнее этих ветвей.
+ if((from===el[0]&&to.extension)||(from===lightSplit&&to.extension)){
+  const path=from===lightSplit?[start,[to.x,to.y]]:[start,[start[0],7.09],[to.x,7.09],[to.x,to.y]];
+  return [routeOption(path,0,0)];
+ }
  // Из переходной коробки рукав пересекает стену поперёк и продолжается внутри пристройки.
- if(from.extension&&[alice,lesha].includes(to.r))return [routeOption([start,[from.x,to.y],[to.x,to.y]],0,0)];
+ if(from.extension&&[alice,lesha].includes(to.r)){
+  // Л11 отходит вбок от коробки, чтобы обе проходки оказались западнее будущего дверного проёма.
+  const crossing=group===11?5.02:from.x;
+  const path=[start,...(crossing===from.x?[]:[[crossing,from.y]]),[crossing,to.y],[to.x,to.y]];
+  return [routeOption(path,0,0)];
+ }
  const otherBoxes=junctions.map(j=>j.p).filter(p=>p!==from&&p!==to&&inStage(p));
  const clearance=.05+spec.outside/2000+.025;
  function boxHits(path){
@@ -989,11 +1008,11 @@ function hallPassageLane(group,from,to){
 }
 const routedCircuits=Object.entries(groups);
 function activeCircuits(){return routedCircuits.filter(([k])=>futureStage||k!=='11')}
-// Отдельные вводы в верхней грани корпуса на западной стене прихожей 2.
+// Отдельные вводы в верхней грани корпуса на южной стене прихожей 2.
 function panelEntry(group){
  // Места будущих групп сохраняются свободными на первом этапе.
  const [across,depth]=cabinetEntryOffset(group);
- return [panelCabinet.x+depth*panelCabinet.depth,panelCabinet.y+across*panelCabinet.width];
+ return [panelCabinet.x-across*panelCabinet.width,panelCabinet.y-depth*panelCabinet.depth];
 }
 function cableGroupName(k){
  if(!futureStage&&+k===11)return groups[k]+' · резерв без питания';
@@ -1028,9 +1047,12 @@ function buildWiringScheme(group){
  if(transition){
   const permanent=boxes.filter(b=>!b.extension&&![alice,lesha].includes(b.r));
   const children=boxes.filter(b=>[alice,lesha].includes(b.r));
-  const sequence=[panel,...permanent,transition,...(group===11?[]:children)];
-  for(let i=1;i<sequence.length;i++)route(sequence[i-1],sequence[i]);
-  if(group===11)for(const child of children)route(transition,child);
+  if(group===2){
+   route(panel,lightSplit);
+   for(const box of permanent)if(box!==lightSplit)route(lightSplit,box);
+   route(lightSplit,transition);
+  }else route(panel,transition);
+  for(const child of children)route(transition,child);
  }else if(group===1){
   const first=boxes.find(p=>p.r===panel.r);route(panel,first);
   for(const p of boxes)if(p!==first)route(first,p);
@@ -1044,6 +1066,7 @@ function buildWiringScheme(group){
  return {boxes,devices,runs};
 }
 function cableHeight(p){
+ if(p.site)return .65;
  if(ceilingTerminals.has(p)||p.type==='Распаечные коробки')return wireCeiling;
  const index=el.indexOf(p)-1;
  if(index<0)return panelCabinet.z;
@@ -1063,9 +1086,9 @@ const isWireView=()=>isCableView()||isGroundView();
 const peLegend='Зелёно-жёлтая линия — защитная жила PE в кабеле выбранной группы. Квадрат РК — распаечная коробка.';
 function groundRoutes(project,showBoxes){
  const {runs,boxes,devices}=wiringScheme(circuit),xyz=project||((x,y)=>[x,y]);
- const stripe=d=>P(d,'#4fce8a',.055)+P(d,'#ffe777',.022,'.08 .085');
+ const width=conduitSpec().outside/1000;
+ const stripe=d=>P(d,'#4fce8a',width)+P(d,'#ffe777',width*.4,'.08 .085');
  const projected=p=>xyz(...p).join(' ');
- const spec=conduitSpec();
  let paths=runs.filter(run=>futureStage||!run.to.extension).map(run=>{
   const g=sleeveLayout().get(run);
   return g.edges.filter(e=>project||e.axis!==2).map(e=>stripe('M'+e.samples.map(projected).join('L'))).join('')+
@@ -1078,11 +1101,12 @@ function groundRoutes(project,showBoxes){
 }
 const earthLegend='Мятный пунктир — предполагаемый путь к заземлителю через восточный фасад.';
 let earthHouseView=false;
-const earthExit={x:footprint.x+footprint.w,y:panelCabinet.y,level:.12};
+const earthExit={x:footprint.x+footprint.w,y:6.985,level:.12,underfloor:-.15};
 function outdoorEarthRoute(project){
  const volume=!!project&&isGroundView();project=project||((x,y)=>[x,y]);
  const {x,y,z}=panelCabinet,{x:east,y:exitY,level}=earthExit;
- const vertices=[[x,y,z],[x,y,level],[east,exitY,level],[east+.54,exitY,level]];
+ const inside=panelRoom.x+panelRoom.w-.08,under=earthExit.underfloor;
+ const vertices=[[x,y,z],[x,y,under],[x,exitY,under],[inside,exitY,under],[inside,exitY,level],[east,exitY,level],[east+.54,exitY,level]];
  const path='M'+vertices.map(p=>project(...p).join(' ')).join('L');
  const [ex,ey]=project(east,exitY,level),[gx,gy]=project(...vertices.at(-1));
  const partPoint=z=>project(east+.54,exitY,z);
@@ -1092,7 +1116,7 @@ function outdoorEarthRoute(project){
 }
 function earthSchedule(){
  const places=[
-  ['Щит и шина PE','Прихожая 2, западная стена. Отсюда идут защитные жилы групп и показана связь с наружным узлом.'],
+  ['Щит и шина PE','Прихожая 2, южная стена. Отсюда идут защитные жилы групп и показана связь с наружным узлом.'],
   ['Проход к участку','Из прихожей 2 через восточную стену южнее окна. Перед сверлением снять отметки пола, фундамента и проверить скрытые сети.'],
   ['Наружное соединение','Со стороны участка у выхода проводника. Доступ к зажиму, материал перехода и защиту от коррозии определяет проект.'],
   ['Вертикальный электрод','Предложенное место на востоке дома. Отступ от фундамента, грунт и подземные коммуникации проверить до земляных работ.']
@@ -1104,7 +1128,7 @@ function earthSchedule(){
  '<a href="'+earthKit.ozon+'" target="_blank" rel="noopener">Комплект на Ozon</a> · <a href="'+earthKit.maker+'" target="_blank" rel="noopener">Состав у EZETEK</a>');
 }
 function earthVolume(){
- const q=new URLSearchParams({span:(earthExit.x-panelCabinet.x).toFixed(3),height:panelCabinet.z,level:earthExit.level});
+ const q=new URLSearchParams({span:(earthExit.x-panelCabinet.x).toFixed(3),height:panelCabinet.z,level:earthExit.level,offset:(panelCabinet.y-earthExit.y).toFixed(3),burial:-earthExit.underfloor});
  return '<iframe class="pipe-reference" id="earth-volume" title="Заземление в разрезе у восточного фасада" allowfullscreen src="Инженерная графика/заземление.html?'+q+'"></iframe>';
 }
 function earthViewBar(){
@@ -1116,7 +1140,7 @@ function groundCard(){
  '<path d="M35 32v20" stroke="#b1b8ac" stroke-width="2" stroke-dasharray="3 3"/><rect x="5" y="52" width="240" height="31" rx="5" fill="#203e32" stroke="#79d59d"/><text x="125" y="72" text-anchor="middle">Шина PE · щит в прихожей 2</text>'+
  '<path d="M35 83v31h22" fill="none" stroke="#58ce91" stroke-width="4"/><path d="M35 83v31h22" fill="none" stroke="#ffe777" stroke-width="2" stroke-dasharray="5 4"/><text x="65" y="119">PE в кабеле группы Л'+circuit+'</text></g></svg>';
  const note='PE — защитный проводник. В щите защитные жилы групп собраны на шине PE. На плане показан путь жилы в составе группового кабеля. У выключателя показан приход защитной жилы к точке установки. Присоединение к открытым металлическим частям определяет электрик по конструкции прибора и его паспорту.';
- return card('Принципиальная схема','Заземление щита',scheme+para(note)+para('От щита на западной стене прихожей 2 трасса проходит поперёк прихожей к восточному фасаду. Выход предложен южнее окна и места будущего радиатора. Наружный знак показывает сторону участка. Место и конструкцию заземлителя, высоту прохода и способ присоединения уточните по обмеру и техническим условиям на ввод.')+(isGroundView()?'':'<button class="action" data-electric="ground">Показать линии PE</button>'));
+ return card('Принципиальная схема','Заземление щита',scheme+para(note)+para('От щита на южной стене прихожей 2 проводник спускается под пол прихожей 2 и поднимается у восточного фасада. На эскизе проход свободен по всей ширине арки. Выход предложен южнее окна и места будущего радиатора. Наружный знак показывает сторону участка. Место и конструкцию заземлителя, высоту прохода и способ присоединения уточните по обмеру и техническим условиям на ввод.')+(isGroundView()?'':'<button class="action" data-electric="ground">Показать линии PE</button>'));
 }
 // Размеры серии Cosmec 6071T из таблицы производителя, в миллиметрах.
 const conduitModels={
@@ -1132,7 +1156,11 @@ function conduitSpec(group=circuit){
  const saved=conduitSettings[group]||{},code=Object.hasOwn(conduitModels,saved.code)?saved.code:'022';
  return {...conduitModels[code],code,cableD:Number(saved.cableD)||0,cableR:Number(saved.cableR)||0,pitchH:Number(saved.pitchH)||0,pitchV:Number(saved.pitchV)||0,offset:Number(saved.offset)||0};
 }
-const cableLegend='Цвет рукава обозначает группу щита. Толщина соответствует наружному диаметру. Белый штрих — заданное крепление, красный крест — тесный поворот, голубое кольцо — спуск.';
+function cableLegend(){
+ const sizes=new Set(displayedGroups.map(g=>g.spec.outside));
+ if(siteFloorScope())sizes.add(conduitSpec(siteSupply.id).outside);
+ return 'Толщина трасс в масштабе дома · наружный Ø '+[...sizes].sort((a,b)=>a-b).map(v=>fmt(v)).join(' / ')+' мм. Цвет обозначает группу, белая риска — крепление, красный крест — тесный поворот, голубое кольцо — спуск.';
+}
 const circuitColors={1:'#ffce68',2:'#76cbff',3:'#ff95b0',5:'#b9a0ff',6:'#fba46b',7:'#61dabf',8:'#f1abed',9:'#8cb6ff',10:'#b5df71',11:'#f4da9b',13:'#e29b79',14:'#ada9e4',15:'#73e8e0',16:'#ffa2cf',17:'#a4c8ff'};
 function circuitChips(){
  const all=cableScope==='all';
@@ -1154,7 +1182,8 @@ function conduitGeometry(run,spec){
  const points=[];
  const centerHeight=wireCeiling-spec.outside/2000;
  const endHeight=p=>Math.min(cableHeight(p),centerHeight);
- for(const p of [[...run.path[0],run.from===el[0]?panelCabinet.z+panelCabinet.height/2:endHeight(run.from)],...run.path.map(([x,y])=>[x,y,centerHeight]),[run.to.x,run.to.y,endHeight(run.to)]]){
+ const axisPoints=run.to.site?siteRoutePoints(run.to):[[...run.path[0],run.from===el[0]?panelCabinet.z+panelCabinet.height/2:endHeight(run.from)],...run.path.map(([x,y])=>[x,y,centerHeight]),[run.to.x,run.to.y,endHeight(run.to)]];
+ for(const p of axisPoints){
   if(points.length&&routeDistance(points.at(-1),p)<.000001)continue;
   while(points.length>=2&&axisOf(points.at(-2),points.at(-1))===axisOf(points.at(-1),p))points.pop();
   if(!points.length||routeDistance(points.at(-1),p)>.000001)points.push(p);
@@ -1232,7 +1261,7 @@ function conduitDrawing(run,spec,project,ceilingOnly=false,color='#ffcf65'){
   svg+='<g data-tight-bend="true">'+P('M'+(x-.07)+' '+(y-.07)+'l.14 .14m-.14 0l.14 -.14','#ff857e',.03)+'</g>';
  }
  const hit=ceilingOnly?g.edges.filter(e=>e.axis!==2).map(e=>'M'+e.samples.map(xyz).join('L')).join(' '):'';
- return '<g data-conduit="'+spec.code+'" data-wire-end="'+el.indexOf(run.to)+'"><title>'+esc(typ(run.from.name+' → '+run.to.name))+'</title>'+svg+(hit?'<path fill="none" stroke="transparent" stroke-width=".075" pointer-events="stroke" d="'+hit+'"/>':'')+'</g>';
+ return '<g data-outside-mm="'+spec.outside+'" data-conduit="'+spec.code+'" data-wire-end="'+el.indexOf(run.to)+'"><title>'+esc(typ(run.from.name+' → '+run.to.name))+'</title>'+svg+(hit?'<path fill="none" stroke="transparent" stroke-width=".075" pointer-events="stroke" d="'+hit+'"/>':'')+'</g>';
 }
 function wireRoutes(project,showBoxes=true){
  if(isGroundView())return groundRoutes(project,showBoxes);
@@ -1247,10 +1276,10 @@ function panelConduitSection(){
  const w=panelCabinet.width*1000,d=panelCabinet.depth*1000;
  const port=(id)=>{
   const [x,y]=panelEntry(id);
-  return [w/2+(y-panelCabinet.y)*1000,d/2+(x-panelCabinet.x)*1000];
+  return [w/2-(x-panelCabinet.x)*1000,d/2-(y-panelCabinet.y)*1000];
  };
  const [sx,sy]=port(siteSupply.id);
- const sitePort=circ(sx,sy,10,'#32474b','#a4c8ff',1.6)+T(sx,sy+2.8,'Л17',7.5,'#edf1f4');
+ const sitePort=circ(sx,sy,conduitSpec(siteSupply.id).outside/2,'#32474b','#a4c8ff',1.6)+T(sx,sy+2.8,'Л17',7.5,'#edf1f4');
  const shapes=sleeves.map(s=>{
   const [x,y]=port(+s.id);
   return '<g><title>Л'+s.id+' · Ø '+fmt(s.outside,1)+' мм</title>'+circ(x,y,s.outside/2,'#47545b',circuitColors[s.id],1.6)+circ(x,y,s.inside/2,'#242b30','none',0)+T(x,y+2.8,'Л'+s.id,7.5,'#edf1f4')+'</g>';
@@ -1426,7 +1455,7 @@ function diagram(){
  if(p===bathroomLoop||p===hallLoop)return drawBathroomLoop(i,focused);
  if(p.type==='Радиаторы')return '<g'+link(p.name,i)+'>'+circ(p.x,p.y,.17,'transparent','none',0)+panelRadiatorSymbol(p,focused)+'</g>'+(p===bathroomRadiator?'<g pointer-events="none">'+towelSymbol()+'</g>':'');
  const ids=deviceGroups.get(p),ink=isCableView()&&ids?circuitColors[ids.includes(circuit)?circuit:ids[0]]:accent;
- const mark=p.type==='Щит'?R(p.x-.13,p.y-.13,.26,.26,ink,'#1c1f23',.04):p.type==='Выключатели'?R(p.x-.085,p.y-.085,.17,.17,ink,'#1c1f23',.023):circ(p.x,p.y,section==='electric'?.09:.135,p.type==='Освещение'?'#1c1f23':ink,p.type==='Освещение'?ink:'#1c1f23',.035);
+ const mark=p.type==='Щит'?R(p.x-panelCabinet.width/2,p.y-panelCabinet.depth/2,panelCabinet.width,panelCabinet.depth,ink,'#1c1f23',.022):p.type==='Выключатели'?R(p.x-.085,p.y-.085,.17,.17,ink,'#1c1f23',.023):circ(p.x,p.y,section==='electric'?.09:.135,p.type==='Освещение'?'#1c1f23':ink,p.type==='Освещение'?ink:'#1c1f23',.035);
  return '<g'+link(p.name+' · '+p.r,i)+'><title>'+esc(p.name+' · '+p.r)+'</title>'+circ(p.x,p.y,.19,'transparent','none',0)+(focused?circ(p.x,p.y,.22,'#152027',accent,.035):'')+mark+'</g>'}).join('');
  const walls=placing?'':wallTargets();
  // Инженерные точки получают клик поверх стен, стены — поверх выбора комнаты.
@@ -1447,6 +1476,7 @@ const navbtn=k=>'<button data-system="'+k+'" class="'+(section===k?'active':'')+
 function roomRows(){return '<div class="roomlist">'+mapRooms((r,i)=>'<button data-select="'+i+'"><small>'+String(i+1).padStart(2,'0')+'</small>'+esc(typ(r.n))+'<em>'+fmt(r.w*r.h)+' м²</em></button>').join('')+'</div>'}
 function noteKey(){
  // Ключи заметок после удалённой РК-18 остаются прежними.
+ if(section==='electric'&&el[selected]===lightSplit)return 'dom-v3-note-electric-rk20';
  const index=section==='electric'&&selected>=el.indexOf(extensionBoxes[1])?selected+1:selected;
  return 'dom-v3-note-'+section+'-'+index;
 }
@@ -1467,7 +1497,7 @@ function detail(){
  if(p.n===kitchen)h+=para('Угловой диван стоит у северо-западного угла. Напротив — круглый стол на четыре места. Телевизор висит над столом на общей стене с Прихожей 2.')+line('Диаметр стола','120 см')+para(kitchenHeatNote);
  let ls=Object.keys(points).map(k=>[k,points[k].filter(a=>a.r===p.n).length]).filter(k=>k[1]);h+='<div class="pointlist">'+ls.map(([k,n])=>'<button data-room-system="'+k+'">'+icon(k)+systems[k][0]+' · '+n+'</button>').join('')+'</div>'}
  else {const socket=section==='electric'?socketByPoint.get(p):null;h+=line('Расположение',p.r)+(socketFacts(socket)?socketCard(socket)+line('Группа','Л'+socket.g):para(p.desc));
- if(p.site)h+=para('От щита по потолку прихожей 2 со спуском внутри у северной стены. Защиту и кабель подобрать до подключения розетки.');
+ if(p.site&&!futureStage)h+=para('От щита по потолку прихожей 2 со спуском внутри у северной стены. Защиту и кабель подобрать до подключения розетки.');
  if(isWireView()&&p!==el[0]&&!p.site)h+=wirePointDetails(p);
  if(p.name===boilerName)h+=boilerGuide();
  if(p.type==='Радиаторы'&&p!==bathroomRadiator)h+=para('Радиатор куплен. Подача сверху, обратка снизу. Сторону патрубков и габариты сверить с паспортом купленной модели.');
@@ -1525,7 +1555,7 @@ function panelSheet(){
   }).join('');
   return '<article class="panel-sheet"><h2>Компоновка корпуса</h2>'+para('Эскиз на 48 модулей. QF1 и QF2 защищают свет кухни с прихожей 2 и свет спальной группы. Для ванной с прихожей 1 и для уличного фонаря предусмотрены отдельные дифавтоматы QFD15 и QFD16. Дифавтоматы IEK KARAT и CHINT NB1L занимают по два модуля (36 мм). Под общий дифавтомат розеток двух детских отведены два модуля. Ряд вмещает 12 модулей при боковой и задней укладке проводов. B10 для Л15 и Л16 предложен предварительно. Номиналы всех линий подтвердить расчётом. Смешанные серии требуют проверки совместимости распределения питания.')+shelves+'</article>';
  }
- return '<article class="panel-sheet"><h2>Распределительный щит</h2><p>Прихожая 2 · западная стена</p>'+
+ return '<article class="panel-sheet"><h2>Распределительный щит</h2><p>Прихожая 2 · южная стена</p>'+
  '<div class="feed-box"><strong>Ввод дома</strong><span>'+panelText('Питающий кабель приходит в щит прихожей 2. Число фаз, выделенная мощность и защита питающего кабеля — по техническим условиям.')+'</span></div>'+
  '<div class="inline-bus"></div><div class="feed-box"><strong>Общее отключение щита</strong><span>'+panelText('Вводной коммутационный аппарат. Его исполнение зависит от защиты, уже установленной перед щитом.')+'</span></div>'+
  '<div class="inline-bus"></div><div class="feed-box"><strong>Счётчик электроэнергии</strong><span>'+panelText('Внутри щита, на верхней рейке. Учитывает расход всех отходящих групп в кВт·ч. Порядок аппаратов ввода и учёта на эскизе предварительный.')+'</span></div>'+
@@ -1533,7 +1563,7 @@ function panelSheet(){
  '<div class="panel-options"><div><b>УЗИП · по проекту</b><span>'+panelText('Параллельная защитная ветвь. Класс, точку установки и резервную защиту уточнить по вводу.')+'</span></div><div><b>Контроль напряжения · опция</b><span>'+panelText('Место под реле и, при необходимости, контактор. Решение зависит от требований к нагрузкам.')+'</span></div></div>'+
  '<p>Аппараты подобраны по эскизу. B10 для Л15 и Л16 принят предварительно. Проверить защиту и отключающую способность по расчёту и ТУ.</p><div class="outgoing">'+active.map(([id])=>panelFeeder(Number(id))).join('')+'</div>'+
  '<div class="pe-strip"><b>PE</b><span>'+panelText('Шина защитных проводников всех групп. Наружная трасса выходит на восточную сторону.')+'</span></div>'+
- siteReserveCard()+(!futureStage?para('Л11 идёт до РК-17 у северной стены и остаётся без питания. После пристройки от РК-17 пойдут две ветви к розеткам детских. От РК-04 отдельно проложен отключённый резерв освещения до РК-19.'):'')+
+ siteReserveCard()+(!futureStage?para('Л11 идёт до РК-17 у северной стены и остаётся без питания. После пристройки от РК-17 пойдут две ветви к розеткам детских. В РК-20 у щита линия Л2 расходится к рабочей коробке спальни РК-04 и к резервной РК-19. Кабель к РК-19 до пристройки отключён.'):'')+
  para('Нажмите на групповой аппарат, чтобы увидеть его кабельную трассу на плане.')+'</article>';
 }
 function panelTerminationGuide(){
@@ -1972,7 +2002,7 @@ function showCeiling(r){
  if(r.n===bath&&section==='air')$('details').insertAdjacentHTML('beforeend',bathAirGuide());
  const box=isWireView()?el[selected]:null;
  if(box?.type==='Распаечные коробки'&&box.r===r.n)$('details').insertAdjacentHTML('beforeend',card('Распаечная коробка',box.name,wirePointDetails(box)));
- $('legend').textContent=typ(isGroundView()?peLegend:isWireView()?cableLegend:'Световые точки потолка. Ориентация совпадает с планом этажа.');
+ $('legend').textContent=typ(isGroundView()?peLegend:isWireView()?cableLegend():'Световые точки потолка. Ориентация совпадает с планом этажа.');
 }
 function wallView(){
  const outside=wallRoom===ROOMS.length,r=ROOMS[wallRoom]||footprint;
@@ -2233,7 +2263,7 @@ function render(){
  $('watertabs').innerHTML=Object.entries(waterTabs).map(([k,v])=>'<button data-water-layer="'+k+'" aria-pressed="'+(waterTab===k)+'">'+esc(typ(v))+'</button>').join('');
  $('electabs').hidden=section!=='electric';
  $('electabs').innerHTML=Object.entries(electricTabs).map(([k,v])=>'<button data-electric="'+k+'" aria-pressed="'+(k===electricTab)+'">'+esc(typ(v))+'</button>').join('');
- let [name,accent,sub]=systems[section];if(section==='water')sub={inlet:'Южный ввод, коллекторы ХВС и ГВС и точки разбора воды.',floor:'Коллектор в прихожей и две петли напольного отопления.',both:'Ввод воды и тёплый пол ванной и прихожей на одном плане.'}[waterTab];if(section==='electric')sub={outlets:'Розетки, выключатели и выводы для оборудования.',lights:'Световые точки и вытяжной вентилятор по группам освещения.',cables:'Трассы от щита до коробок и приборов. Для подробного просмотра выберите помещение или кабельную группу.',ground:'Защитный проводник PE от щита на западной стене прихожей 2. Выберите кабельную группу.',panel:'Ввод, автоматы освещения, групповые дифавтоматы и резерв для детских.'}[electricTab];document.documentElement.style.setProperty('--system',accent);$('crumb').textContent=name;$('heading').textContent=typ(name);$('subtitle').textContent=typ(sub);
+ let [name,accent,sub]=systems[section];if(section==='water')sub={inlet:'Южный ввод, коллекторы ХВС и ГВС и точки разбора воды.',floor:'Коллектор в прихожей и две петли напольного отопления.',both:'Ввод воды и тёплый пол ванной и прихожей на одном плане.'}[waterTab];if(section==='electric')sub={outlets:'Розетки, выключатели и выводы для оборудования.',lights:'Световые точки и вытяжной вентилятор по группам освещения.',cables:'Трассы от щита до коробок и приборов. Для подробного просмотра выберите помещение или кабельную группу.',ground:'Защитный проводник PE от щита на южной стене прихожей 2. Выберите кабельную группу.',panel:'Ввод, автоматы освещения, групповые дифавтоматы и резерв для детских.'}[electricTab];document.documentElement.style.setProperty('--system',accent);$('crumb').textContent=name;$('heading').textContent=typ(name);$('subtitle').textContent=typ(sub);
  $('mark').innerHTML=icon('home');$('projectnav').innerHTML=navbtn('plan');$('sysnav').innerHTML=Object.keys(points).map(navbtn).join('');
  const items=section==='plan'?[['#c0cad3','Стены'],['#697382','Мебель'],['#ff9476','Радиаторы'],['#a4d97d','Выбор помещения'],...(previewBath()?[['#ffcb47','Полотенцесушитель']]:[])]:section==='heat'?[[accent,'Подача к радиаторам'],['#86aeed','Обратка от радиаторов'],[floorHeating.color,'Контур пола'],['#d8a2a2','Обратка'],['#ffcb47','Полотенцесушитель']]:section==='water'?[[accent,'Холодная вода'],['#ff8198','Горячая вода']]:section==='electric'?[[accent,'● Розетка'],[accent,'○ Свет'],[accent,'▪ Выключатель / щит']]:[[accent,section==='sewer'||section==='gas'?'Узлы и условные связи':'Точки системы']];
  $('legend').innerHTML=items.map(([c,n])=>'<span class="key"><i style="--c:'+c+'"></i>'+esc(typ(n))+'</span>').join('');
@@ -2289,11 +2319,11 @@ function render(){
  if(isCableView()&&cableScope==='group'&&['draw','iso','wall'].includes(mode)){
   const groupCard=$('details').querySelector('#circuit')?.closest('.card');
   if(groupCard)groupCard.insertAdjacentHTML('afterend',conduitCard());else $('details').insertAdjacentHTML('afterbegin',conduitCard());
-  $('legend').textContent=typ(cableLegend);
+  $('legend').textContent=typ(cableLegend());
  }
  if(section==='electric'&&['panel','ground'].includes(electricTab)&&['draw','iso'].includes(mode)&&!(panelDraw&&panelTab!=='location'))$('legend').textContent=typ((isGroundView()?peLegend+' ':'')+earthLegend);
  const reserveNote={
- electric:'Общая линия розеток детских Л11 доходит от щита до РК-17. Для света от коробки спальни предусмотрен отдельный участок до РК-19. Крышки обеих коробок доступны со стороны существующего дома.',
+ electric:'Общая линия розеток детских Л11 доходит от щита до РК-17. Для света от РК-20 предусмотрена рабочая ветвь спальни и отключённая резервная ветвь до РК-19. Все три маршрута к северной стене идут по потолку прихожей 2. Крышки обеих коробок доступны со стороны существующего дома.',
  heat:'До отделки прихожей отметьте будущий проём и место радиатора на восточной стене. При подборе котла учтите теплопотери дома на обоих этапах.',
  sewer:'Северную трассу выпуска сверить с будущим фундаментом до земляных работ. Конец линии отмечает вход в септик на расстоянии 5 м от будущего северного фасада.',
  air:'Приток для обеих детских появится после пристройки. Учтите их при расчёте будущей вентиляции.'
@@ -2447,7 +2477,7 @@ openAddress();
 .rulerbar{justify-content:flex-start;flex-wrap:wrap;border-bottom:1px solid #383e44}.rulerbar button{font-size:13px;margin:0}.rulerbar button[aria-pressed=true]{background:#394634;color:#d6ffab;border-color:#718663}.rulerbar span{font-variant-numeric:tabular-nums}.ruler-marks text{paint-order:stroke;stroke:#242b30;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round}.measuring :is(#plan,#orbit-scene),.measuring :is(#plan,#orbit-scene) *{cursor:crosshair!important}.measuring .wall-target:hover{stroke:transparent}
 .interiorbar{justify-content:flex-start;flex-wrap:wrap}.interiorbar button{font-size:13px;margin-left:auto}.interiorbar button[aria-pressed=true]{color:#ceeab9;background:#364033}.studio-walls{display:flex;flex-wrap:wrap;gap:4px}.studio-walls [aria-pressed=true]{background:#47583c;color:#dcf4cb}#interior-scene{height:auto;max-height:76vh;aspect-ratio:1100/790;background:#303436}#interior-scene *{-webkit-tap-highlight-color:transparent}.interior-room,.interior-wall{fill:transparent;stroke:none;cursor:pointer;outline:none}.interior-wall:hover,.interior-wall:focus-visible{fill:#c2e4a5;fill-opacity:.24}.interior-room:hover,.interior-room:focus-visible{fill:white;fill-opacity:.09}#interior-scene g[data-select]:focus{outline:none}#interior-scene g[data-select]:focus-visible circle:last-child{stroke:white;stroke-width:2}
 .install-nav{border-bottom:1px solid #384147}.install-links a,.install-nav a{display:inline-flex;align-items:center;color:#bfe5de;border:1px solid #44565b;border-radius:6px;padding:5px 9px;text-decoration:none;font-size:13px}.install-links a:hover,.install-nav a:hover{background:#354347}.install-nav select{max-width:min(62vw,320px)}.install-nav button:disabled{opacity:.4}.card .install-links{padding:4px 0;border:0;gap:6px}
-#connection-popup,#sewer-fitting-popup{position:fixed;inset:0;margin:auto;width:min(480px,94vw);max-height:86dvh;padding:0;overflow:auto;border:1px solid #52616b;border-radius:14px;background:#202529;color:#ebeff2}#connection-popup::backdrop,#sewer-fitting-popup::backdrop{background:#080c10b8}.connection-body{padding:18px}.connection-body header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.connection-body h2{margin:4px 0 12px;font-size:21px}.connection-body small{color:#adbdc5}.connection-body header button{white-space:nowrap;color:#d8e3e8;background:#30383f;border:1px solid #52616b;border-radius:6px;padding:6px 10px}.connection-body .card{margin:12px 0}.connection-body p,.connection-body summary{font-size:14px;line-height:1.48}.connection-body summary{cursor:pointer}.connection-body svg{max-width:100%}
+#connection-popup,#sewer-fitting-popup{position:fixed;inset:0;margin:auto;width:min(480px,94vw);max-height:86dvh;padding:0;overflow:auto;border:1px solid #52616b;border-radius:14px;background:#202529;color:#ebeff2}#connection-popup::backdrop,#sewer-fitting-popup::backdrop{background:#080c10b8}.connection-body{padding:18px}.connection-body header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.connection-body h2{margin:4px 0 12px;font-size:21px}.connection-body small{color:#adbdc5}.connection-body header button{white-space:nowrap;color:#d8e3e8;background:#30383f;border:1px solid #52616b;border-radius:6px;padding:6px 10px}.connection-body .card{margin:12px 0}.junction-inside select{background:#30383e;color:#edf0f1;max-width:100%;border:1px solid #56646b;border-radius:5px;padding:4px}.junction-inside label{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}.junction-inside svg{display:block;margin-bottom:8px}.connection-body p,.connection-body summary{font-size:14px;line-height:1.48}.connection-body summary{cursor:pointer}.connection-body svg{max-width:100%}
 .wago-bank{border:1px solid #47545b;border-radius:7px;padding:8px;margin:7px 0;background:#242b2f}.wago-bank>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.wago-bank a{color:#ffc28d}.wago-bank svg{display:block;margin-top:4px}
 #bath-compare{position:fixed;inset:0;margin:auto;background:#22272b;color:#edf1f3;width:min(1020px,94vw);max-height:90dvh;overflow:auto;border:1px solid #52616b;border-radius:14px;padding:18px}#bath-compare::backdrop{background:#080c10bd}#bath-compare form{display:flex;align-items:center;justify-content:space-between;gap:12px}#bath-compare h2{font-size:22px;margin:0}#bath-compare button{background:#323a40;color:#e4eff2;border:1px solid #52616b;padding:6px 10px;border-radius:6px}.bath-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bath-pair figure{margin:12px 0}.bath-pair img{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;background:#191d20;border-radius:6px}.bath-pair figcaption{margin-bottom:5px}#bath-compare p{line-height:1.45;font-size:14px}@media(max-width:650px){.bath-pair{grid-template-columns:1fr}}
 </style></html>

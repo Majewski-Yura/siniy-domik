@@ -40,6 +40,8 @@ html.nav3d-lock,html.nav3d-lock body{overflow:hidden}
  .s3d-steps .btn{min-width:0;padding:5px 0}
  .s3d-bar{gap:3px;top:6px;right:6px;left:6px}
 }
+#distribution-detail{box-sizing:border-box;width:min(470px,94%);max-height:91dvh;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:16px;overflow:auto}
+#distribution-detail::backdrop{background:#121619bb}#distribution-detail header{display:flex;align-items:center;justify-content:space-between;gap:8px}#distribution-detail h2{font-size:18px;margin:0}#distribution-detail svg{display:block;width:100%;background:#181d21;border-radius:5px;margin-top:10px}#distribution-detail p{margin:9px 0 0}
 </style>
   <figure class="plan" id="s3dfig">
     <div id="s3d" role="group" aria-label="3D-модель электрощита: корпус, DIN-рейки, автоматы и дифавтоматы, шины N и PE, вводы металлорукавов">
@@ -49,6 +51,7 @@ html.nav3d-lock,html.nav3d-lock body{overflow:hidden}
         <button class="btn" type="button" id="s3d-down" title="Переместить вид ниже (Page Down)">↓ Ниже</button>
       </div>
       <div class="s3d-bar">
+        <button class="btn" type="button" id="s3d-distribution">Схема L и N</button>
         <button class="btn" type="button" id="s3d-bundle">Рассмотреть жгут</button>
         <button class="btn" type="button" id="s3d-entry">Ввод Q0</button>
         <button class="btn" type="button" id="s3d-meter">Счётчик</button>
@@ -62,8 +65,32 @@ html.nav3d-lock,html.nav3d-lock body{overflow:hidden}
     </div>
     <figcaption id="s3dinfo" aria-live="polite"></figcaption>
 </figure>
+<dialog id="distribution-detail" aria-labelledby="distribution-title">
+  <header><h2 id="distribution-title">Питание дифавтоматов</h2><form method="dialog"><button class="btn" autofocus>Закрыть</button></form></header>
+  <svg viewBox="0 0 380 147" role="img" aria-label="Два отдельных пути питания. У каждого дифавтомата свой вход фазы L и свой вход нейтрали N.">
+    <g font-family="system-ui,sans-serif" font-size="13" fill="#e4e9ed">
+      <text x="12" y="27" fill="#f6ba87">Фаза L</text><text x="12" y="57" fill="#91c4ff">Нейтраль N</text>
+      <path d="M96 22H272 M140 22V84 M272 22V84" stroke="#e7a878" stroke-width="4" fill="none"/>
+      <path d="M96 52H134 M146 52H266 M278 52H324 M192 52V84 M324 52V84" stroke="#7fb7fb" stroke-width="4" fill="none"/>
+      <g fill="#7fb7fb"><circle cx="192" cy="52" r="4"/><circle cx="324" cy="52" r="4"/></g>
+      <g fill="#e7a878"><circle cx="140" cy="22" r="4"/><circle cx="272" cy="22" r="4"/></g>
+      <g stroke="#7a8a94" fill="#30393e"><rect x="112" y="83" width="108" height="52" rx="5"/><rect x="244" y="83" width="108" height="52" rx="5"/></g>
+      <g text-anchor="middle"><text x="140" y="102" fill="#f6ba87">L</text><text x="192" y="102" fill="#91c4ff">N</text>
+      <text x="272" y="102" fill="#f6ba87">L</text><text x="324" y="102" fill="#91c4ff">N</text>
+      <text x="166" y="125">Дифавтомат 1</text><text x="298" y="125">Дифавтомат 2</text></g>
+    </g>
+  </svg>
+  <p>В 3D коричневая полоса спереди распределяет фазу L, синяя позади — рабочую нейтраль N. Каждый отвод входит в свою клемму. Между полосами электрического контакта нет.</p>
+  <p>Обе жилы одной отходящей линии проходят через свой дифавтомат. Его выходную нейтраль ведут только к потребителям этой линии.</p>
+  <p>Схема показывает связи. Положение клемм берут с корпуса аппарата. В ряду есть аппараты разных серий. Электрик по паспортам проверяет совместимость соединительной гребёнки или подбирает распределительный блок с отдельными проводами.</p>
+</dialog>
+<script>
+const distributionDetail=document.getElementById('distribution-detail');
+document.getElementById('s3d-distribution').onclick=()=>distributionDetail.showModal();
+distributionDetail.addEventListener('click',e=>{if(e.target===distributionDetail)distributionDetail.close()});
+</script>
 <script src="three.r128.min.js"></script>
 <script src="внутри щита.js"></script>
 <script src="навигация 3D.js"></script>
-<script src="модель щита.js"></script>
+<script src="модель щита.js?v=separate-ln"></script>
 </html>

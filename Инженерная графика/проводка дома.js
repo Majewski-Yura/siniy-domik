@@ -95,7 +95,7 @@ function buildCableScene(data){
   const layer=panel||box?'box':'device',info={index:d.index,ids:d.groups},pos=vec(d.p);
   if(box)pos.y-=.025;
   const plate=(w,h,depth,color)=>mesh(new T.BoxGeometry(w,h,depth),color,pos,layer,info);
-  if(panel)plate(data.panel.depth,data.panel.height,data.panel.width,'#e0e7eb');
+  if(panel)plate(data.panel.width,data.panel.height,data.panel.depth,'#e0e7eb');
   else if(box){plate(.106,.045,.106,'#76d5bf');const lid=plate(.11,.009,.11,'#bbe4db');lid.position.y-=.025}
   else if(lamp){
    const ceiling=['ceiling','pendant'].includes(d.fixture);

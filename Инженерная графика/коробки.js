@@ -57,10 +57,7 @@ function openConnectionPopup(index){
   });
   dialog.addEventListener('close',()=>{if(dialog.returnTarget?.isConnected)dialog.returnTarget.focus({preventScroll:true})});
  }
- const reserve=p.extension&&!futureStage;
- let drawing=box?junctionDiagram(p):deviceConnections(p);
- if(reserve)drawing+=card('Окончание резерва','До пристройки',para('Отдельный изолированный конец для каждой жилы. Состав кабеля освещения уточняется по схеме управления.')+
-  '<svg width="100%" viewBox="0 0 265 78" role="img" aria-label="Три раздельных изолированных конца">'+['L','N','PE'].map((n,i)=>T(25,18+i*23,n,11,'#dce9ea')+P('M40 '+(14+i*23)+'h145',['#c79463','#6db2e7','#89cb99'][i],3)+R(180,8+i*23,29,12,'#5a626b','#c9ced1',1,3)).join('')+'</svg>');
+ const drawing=box?junctionDiagram(p):deviceConnections(p);
  dialog.innerHTML='<div class="connection-body"><header><div><small>'+esc(typ(p.r))+'</small><h2 id="connection-title">'+esc(typ(p.name))+'</h2></div><button type="button" data-close-connection autofocus aria-label="Закрыть схему">Закрыть ×</button></header>'+
   line('От чистого пола · эскиз',fmt(cableHeight(p)*100,1)+' см')+line('До чего измерять',ref)+drawing+
   (box?'<details><summary>Выбор соединителя</summary>'+connectionMethodGuide()+'</details>':'')+
@@ -100,7 +97,7 @@ function junctionDiagram(box){
  const incoming=runs.find(r=>r.to===box);
  if(!futureStage&&box.extension){
   return card('Резерв до пристройки',box.name+' · '+box.extension,
-   line('Кабель приходит от',incoming.from.name)+line('Питание резерва','Жилы ветви изолированы по отдельности')+
+   junctionInterior(box,[{name:'Ввод · '+incoming.from.name,isolated:true}],[])+line('Кабель приходит от',incoming.from.name)+line('Питание резерва','Жилы ветви изолированы по отдельности')+
    para('Сейчас здесь заканчивается один подписанный кабель. После пристройки электрик проверит кабель и продолжит линию через северную стену.')+
    para('До отделки рулеткой привяжите центр к углу комнаты, подпишите оба конца бирками и сфотографируйте трассу. Крышка должна открываться из существующего дома.'));
  }
@@ -113,9 +110,8 @@ function junctionDiagram(box){
   return {name:(input?'Ввод · ':'Ветвь · ')+p.name,signals,input};
  });
  const active=[...new Set(branches.flatMap(b=>b.signals))];
- const colors=id=>id==='N'?'#74baff':id==='PE'?'#8adb99':id==='L'?'#d29568':id.startsWith('T')?'#ada3dc':'#f1c672';
  let number=0;
- const connectors=active.map(signal=>{
+ const connectors=active.flatMap(signal=>{
   const leads=branches.filter(b=>b.signals.includes(signal)).map(b=>b.name);
   const banks=[];
   while(leads.length>5){
@@ -124,16 +120,78 @@ function junctionDiagram(box){
    leads.unshift('Перемычка от W'+number);
   }
   banks.push({id:++number,leads});
-  return banks.map(bank=>wagoDrawing(signal,colors(signal),bank)).join('');
- }).join('');
- return card('Соединения жил',box.name+' · Л'+group,connectors+
+  return banks.map(bank=>({...bank,signal}));
+ });
+ for(const r of runs)if(!futureStage&&r.from===box&&r.to.extension)branches.push({name:'Резерв · '+r.to.name,isolated:true});
+ const table=connectors.map(bank=>wagoDrawing(bank.signal,wireSignalColor(bank.signal),bank)).join('');
+ return card('Соединения жил',box.name+' · Л'+group,junctionInterior(box,branches,connectors)+
+ '<details><summary>Гнёзда и артикулы соединителей</summary>'+table+'</details>'+
  para('Одна строка соответствует одной жиле и одному гнезду. Оранжевым показаны рычаги. L — фаза, N — нейтраль, PE — защитная жила. Перемычки связывают только соединители одной цепи.')+
  (active.some(n=>n.includes('′')||n.startsWith('T'))?para('L′ обозначает выход выключателя к указанным светильникам. T1 и T2 — две связи проходных выключателей. Питание и управление вентилятором уточняются по его паспорту.'):'')+
  (!futureStage&&runs.some(r=>r.from===box&&r.to.extension)?para('От этой коробки проложен отдельный резервный кабель освещения к РК-19. До пристройки его жилы изолированы отдельно от рабочих соединений спальни.'):'')+
  para('Это функциональный эскиз. Способ соединения, число жил в кабеле и допустимую комплектацию зажимов уточняют до монтажа.'));
 }
+function wireSignalColor(id){
+ return id==='N'?'#74baff':id==='PE'?'#8adb99':id==='L'?'#d29568':id.startsWith('T')?'#ada3dc':'#f1c672';
+}
+function connectorSlots(n){return n<=2?2:n<=3?3:5}
+function junctionInterior(box,branches,banks){
+ const margin=23,portX=242,isolated=branches.filter(b=>b.isolated);
+ let nextY=31;
+ const positions=banks.map(bank=>{
+  const slots=connectorSlots(bank.leads.length),y=nextY;
+  nextY+=slots*10+29;return {bank,slots,y};
+ });
+ const capStart=nextY+4,height=Math.max(nextY+isolated.length*50+18,branches.length*45+42,120);
+ let ports='',bodies='',wires='';
+ const label=(x,y,str,size,color)=>T(x,y,str,size,color);
+ const portY=(pos,i)=>pos.y+12+10*i;
+ function wire(path,signal,id){
+  const color=wireSignalColor(signal);
+  return '<g data-box-cable="'+id+'">'+P(path,'#202a2d',4.1)+P(path,color,2.4)+(signal==='PE'?P(path,'#ffe37e',1.1,'4 3'):'')+'</g>';
+ }
+ branches.forEach((b,i)=>{
+  const y=margin+(height-2*margin)*(i+.5)/branches.length;
+  const targets=[];
+  for(const pos of positions)pos.bank.leads.forEach((name,k)=>{if(name===b.name)targets.push({y:portY(pos,k),signal:pos.bank.signal})});
+  if(b.isolated)['L','N','PE'].forEach((signal,k)=>{
+   const cy=capStart+isolated.indexOf(b)*50+k*12;
+   targets.push({y:cy,signal});bodies+=R(portX,cy-3,10,6,'#647178','#b9c5ca',.8,2)+label(portX+31,cy+3,signal,8.5,'#e6ecee');
+  });
+  ports+='<g data-box-cable="'+i+'">'+R(13,y-5,40,10,'#64737b','#a6b4ba',1,2)+R(25,y-8,8,16,'#334349','#92a3aa',1,2)+label(58,y-9,'К'+(i+1),10,'#f1f2f0')+'</g>';
+  targets.forEach((target,k)=>{
+   const sy=y+2*(k-(targets.length-1)/2);
+   const path='M50 '+sy+' C96 '+sy+' 135 '+target.y+' '+portX+' '+target.y;
+   wires+=wire(path,target.signal,i);
+  });
+ });
+ for(const pos of positions){
+  const {bank,y,slots}=pos;
+  bodies+=label(267,y-3,'W'+bank.id+' · '+bank.signal,9.5,'#f0e6d6')+R(portX,y+4,48,slots*10+5,'#47545a','#a5b3b7',1.2,3);
+  for(let k=0;k<slots;k++){
+   const py=portY(pos,k),lead=bank.leads[k];
+   bodies+=circ(portX,py,2.5,'#222b30',lead?wireSignalColor(bank.signal):'#6c7980',1)+R(portX+8,py-3,10,6,'#e58c42','#ffbc7b',.6,1.2)+label(portX+32,py+2.7,String(k+1),8,'#e8eeee');
+   if(lead?.startsWith('Перемычка к W')){
+    const next=positions.find(p=>p.bank.id===Number(lead.split('W').pop()));
+    const j=next.bank.leads.indexOf('Перемычка от W'+bank.id),ey=portY(next,j);
+    wires+=wire('M'+portX+' '+py+'h-13q-4 0 -4 4V'+(ey-4)+'q0 4 4 4h13',bank.signal,'jumper');
+   }
+  }
+ }
+ const filter=branches.length>1?'<label>Проследить кабель <select data-box-filter aria-label="Проследить кабель"><option value="all">Все кабели</option>'+branches.map((b,i)=>'<option value="'+i+'">'+esc(typ('К'+(i+1)+' · '+b.name))+'</option>').join('')+'</select></label>':'';
+ const key=branches.map((b,i)=>'<div><b>К'+(i+1)+'</b> · '+esc(typ(b.name))+(b.isolated?' · концы изолированы':'')+'</div>').join('');
+ return '<section class="junction-inside"><h3>Вид со снятой крышкой</h3>'+filter+'<svg width="100%" viewBox="0 0 324 '+height+'" role="img" aria-label="'+esc('Внутри '+box.name+' · кабели и места подключения жил')+'">'+
+ R(0,0,324,height,'#192124','none',0,7)+R(26,8,289,height-16,'#293338','#9baab0',2,9)+
+ [[36,18],[304,18],[36,height-18],[304,height-18]].map(([x,y])=>circ(x,y,2.4,'#435056','#829095',.8)).join('')+wires+ports+bodies+'</svg>'+key+
+ para('Положение вводов и клемм внутри корпуса эскизное. Размер коробки и запас места для изгиба жил уточните при примерке.')+'</section>';
+}
+document.addEventListener('change',e=>{
+ if(!e.target.matches('[data-box-filter]'))return;
+ const value=e.target.value;
+ for(const part of e.target.closest('.junction-inside').querySelectorAll('[data-box-cable]'))part.style.opacity=value==='all'||part.dataset.boxCable===value?'1':'.15';
+});
 function wagoDrawing(signal,color,bank){
- const n=bank.leads.length,slots=n<=2?2:n<=3?3:5,sku='221-41'+slots;
+ const n=bank.leads.length,slots=connectorSlots(n),sku='221-41'+slots;
  const h=slots*19+12;
  const rows=Array.from({length:slots},(_,i)=>{
   const y=16+i*19,name=bank.leads[i];

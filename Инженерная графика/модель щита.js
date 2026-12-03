@@ -209,20 +209,24 @@ function build(){
       cb.userData={t:'Распределение фазы, рейка '+(ri+1),l:'Условная связь питания групп '+fed.map(g=>'Л'+g).join(', ')+'. Для аппаратов разных серий электрик подбирает распределительный блок и отдельные соединения.'}; combs.push({x:first-6,y:y+47,bar:cb});
       if(ri>0){
         const branch=fed.filter(id=>GROUPS.find(g=>g.id===id).rcbo);
-        const neutral=box(last-first+20,4,5,M(0x30669c),(first+last)/2,y+54,-8);
+        const neutral=box(last-first+20,4,5,M(0x30669c),(first+last)/2,y+58,-14);
         neutral.role='supplyN';neutral.rel=branch;
         neutral.userData={t:'Распределение N',l:'Нейтраль до дифавтоматов этого ряда. Выход N каждого аппарата остаётся отдельным.'};
         const tap=hN(3+ri),side=-133+ri*4;
-        const nfeed=tubeAlong([[tap,yN+4,-30],[tap,yN+23,-30],[side,yN+23,-30],[side,y+54,-30],[first-6,y+54,-30],[first-6,y+54,-8]],1.7,M(0x316bb1));
+        const nfeed=tubeAlong([[tap,yN+4,-30],[tap,yN+23,-30],[side,yN+23,-30],[side,y+58,-30],[first-6,y+58,-30],[first-6,y+58,-14]],1.7,M(0x316bb1));
         nfeed.role='supplyN';nfeed.rel=branch;nfeed.userData=neutral.userData;
         for(const id of fed){
           const g=GROUPS.find(item=>item.id===id),px=modPos[id].x;
           const lx=px-(g.product?.width??0)/4,nx=px+(g.product?.width??0)/4;
-          const feed=tubeAlong([[lx,y+47,0],[lx,y+42,0]],1.45,M(0x865233));
-          feed.role='comb';feed.rel=[id];feed.userData={t:'Л'+id+' · питание L',l:'Вход фазного проводника. Распределение и клеммы показаны условно.'};
-          if(!g.rcbo)continue;
-          const nf=tubeAlong([[nx,y+54,-8],[nx,y+49,-8],[nx,y+49,0],[nx,y+42,0]],1.45,M(0x316bb1));
-          nf.role='supplyN';nf.rel=[id];nf.userData=neutral.userData;
+          const top=y+(g.product?.height??86)/2;
+          const addContact=(x,z,barY,role,pole,mat)=>{
+            const info={t:'Л'+id+' · вход '+pole,l:pole==='L'?'Коричневый отвод соединяет распределитель фазы с входом L аппарата.':'Синий отвод соединяет распределитель нейтрали с входом N дифавтомата.'};
+            const pin=tubeAlong([[x,barY,z],[x,top+.4,z]],1.45,mat);
+            const port=box(6,1,5,dark,x,top+.35,z);
+            for(const mesh of [pin,port]){mesh.role=role;mesh.rel=[id];mesh.userData=info;}
+          };
+          addContact(lx,0,y+47,'comb','L',M(0x865233));
+          if(g.rcbo)addContact(nx,-14,y+58,'supplyN','N',M(0x316bb1));
         }
       }
       if(ri===0){
@@ -427,6 +431,12 @@ function build(){
     } else if(o.role==='busN'||o.role==='busPE'){
       const k=o.role==='busN'?'N':'PE'; allMesh.forEach(x=>{ if(x.role==='core'&&x.kind===k&&x.visible){const g=GROUPS.find(g=>has(x,g.id));if(g&&!g.stub&&(k==='PE'||!g.rcbo))S.add(x);} if(x.role===o.role) S.add(x); });
       allMesh.forEach(x=>{ if(k==='PE'&&x.role==='gnd') S.add(x); });
+    } else if(['comb','supplyN'].includes(o.role)&&o.rel?.length){
+      const neutral=o.role==='supplyN';
+      allMesh.forEach(x=>{
+        const sameGroup=x.rel?.some(id=>o.rel.includes(id));
+        if((sameGroup&&(x.role===o.role||x.role==='module'))||(neutral&&x.role==='busN'))S.add(x);
+      });
     } else if(o.rel&&o.rel.length){
       allMesh.forEach(x=>{ if(x.rel&&x.rel.some(g=>o.rel.includes(g))) S.add(x); });
       if(o.role!=='comb') allMesh.forEach(x=>{ if(x.role==='core'&&o.rel.includes(x.rel[0])&&x.kind!=='L'){ const G=H.GROUPS.find(q=>q.id===x.rel[0]);
@@ -481,6 +491,10 @@ function build(){
     if(close)nv.go({rx:-.07,ry:-.08,dist:Math.min(nv.goal.dist,D0*.32),t:center});
 
     info.innerHTML=`<span><b>${esc(o.userData.t)}</b> — ${esc(o.userData.l)}${S?' <span class="hint">Остальное приглушено — нажмите на пустое место, чтобы вернуть.</span>':''}</span>`;
+    if(['comb','supplyN'].includes(o.role)){
+      const detail=document.createElement('button');detail.type='button';detail.className='btn';detail.textContent='Схема L и N';
+      detail.onclick=()=>document.getElementById('distribution-detail').showModal();info.prepend(detail);
+    }
     if(o.userData.product){
       const product=o.userData.product,link=document.createElement('a');link.href=product.url;link.target='_blank';link.rel='noopener';
       link.textContent=product.store+' · '+product.sku;info.appendChild(link);
@@ -532,7 +546,7 @@ function build(){
   }
   window.clearCabinetSelection=()=>{if(focused){setStage(stage);nv.go(nv.home)}};
   window.addEventListener('message',e=>{if(e.source===parent&&e.data?.cabinet==='clear')window.clearCabinetSelection()});
-  document.addEventListener('click',e=>{if(!host.contains(e.target)&&!e.target.closest('button,a,select,option'))window.clearCabinetSelection()});
+  document.addEventListener('click',e=>{if(!host.contains(e.target)&&!e.target.closest('button,a,select,option,dialog'))window.clearCabinetSelection()});
   const btn=id=>document.getElementById(id);
   function inspectBundle(){
     setStage(7);
@@ -543,7 +557,7 @@ function build(){
   btn('s3d-bundle').onclick=()=>{if(focused?.bundle){setStage(7);nv.go(nv.home)}else inspectBundle()};
   btn('s3d-door').onclick=()=>{window.clearCabinetSelection(); if(stage===7)setStage(8); doorOpen=!doorOpen; doorTarget=doorOpen?1.95:0; btn('s3d-door').textContent=doorOpen?'Закрыть дверцу':'Открыть дверцу'; };
   const STAGES=[
-    ['Корпус','Щит на западной стене прихожей 2.'],
+    ['Корпус','Щит на южной стене прихожей 2, западнее арки.'],
     ['Вводы','Металлорукава и вводной кабель показаны у верхней стенки корпуса.'],
     ['Рейки и шины','Внутри видны DIN-рейки, кабель-каналы и две отдельные шины — рабочая N и защитная PE.'],
     ['Вводные аппараты','На верхней рейке расположены Q0, реле напряжения KV1, УЗИП FV1 и счётчик. Состав вводного узла уточняется по техническим условиям.'],

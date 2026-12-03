@@ -52,9 +52,9 @@ function sleeveLayout(){
  const ids=routedCircuits.map(([id])=>+id),key=JSON.stringify([ids,conduitSettings]);
  if(sleeveCache?.key===key)return sleeveCache.runs;
  const runs=new Map(),bands=new Map(),horizontal=[[],[]];
- for(const id of ids){
+ for(const id of [...ids,siteSupply.id]){
   const spec=conduitSpec(id);
-  for(const run of wiringScheme(id).runs){
+  for(const run of id===siteSupply.id?siteRuns:wiringScheme(id).runs){
    const g=conduitGeometry(run,spec);runs.set(run,g);
    for(const edge of g.edges){
     const {start,end,axis,span}=edge;

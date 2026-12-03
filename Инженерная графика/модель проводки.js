@@ -9,9 +9,9 @@ function cableViewState(){
 }
 function cableModelData(){
  const layout=sleeveLayout(),runs=[],devices=new Map();
- for(const [key] of routedCircuits){
-  const id=Number(key),spec=conduitSpec(id);
-  for(const run of wiringScheme(id).runs){
+ for(const id of [...routedCircuits.map(([key])=>Number(key)),siteSupply.id]){
+  const spec=conduitSpec(id);
+  for(const run of id===siteSupply.id?siteRuns:wiringScheme(id).runs){
    const {edges,arcs,supports,conflicts,points}=layout.get(run);
    const segments=[];
    for(const [i,edge] of edges.entries()){
@@ -31,11 +31,6 @@ function cableModelData(){
    }
   }
  }
- for(const p of facadeSockets){
-  const id=siteSupply.id,index=el.indexOf(p),diameter=conduitSpec(id).outside/1000;
-  runs.push({id,to:index,diameter,segments:[{line:siteRoutePoints(p)}],supports:[],warnings:[]});
-  devices.set(index,{index,name:p.name,type:p.type,side:'top',p:[p.x,p.y,cableHeight(p)],room:p.r,groups:[id]});
- }
  return {runs,devices:[...devices.values()],colors:circuitColors,rooms:roomsInStage,north:northEdge,
   panel:panelCabinet,ceiling:wireCeiling,faces:buildHouseSurfaces().map(f=>({v:f.v,wall:!!f.wall,color:f.paint})),state:cableViewState()};
 }
@@ -45,7 +40,7 @@ function showCableVolume(){
  if(frame&&frame.dataset.model===signature){
   frame.contentWindow.postMessage({cables:'state',value:cableViewState()},'*');return;
  }
- $('extra').innerHTML='<iframe id="cable-volume" class="pipe-reference" allowfullscreen title="Объёмная проводка текущего дома" src="Инженерная графика/проводка дома.html"></iframe>';
+ $('extra').innerHTML='<iframe id="cable-volume" class="pipe-reference" allowfullscreen title="Объёмная проводка текущего дома" src="Инженерная графика/проводка дома.html?v=hall-feeds"></iframe>';
  $('cable-volume').dataset.model=signature;
 }
 window.addEventListener('message',e=>{
