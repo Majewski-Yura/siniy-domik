@@ -20,12 +20,13 @@ function deviceConnections(p){
   const runs=p.site?[]:wiringScheme(group).runs;
   const source=p.site?el[0]:runs.find(r=>r.to===p)?.from;
   const signals=p.site?['L','N','PE']:[...circuitTerminals(group,runs)].filter(([,nodes])=>nodes.has(p)).map(([name])=>name);
+  const pair=garlandPairs.get(p);
   const terminal=n=>{
    if(n==='N')return 'Нейтраль';
    if(n==='PE')return socket?'Защитный контакт':'Защитная жила¹';
    if(n==='L')return lamp?.t==='fan'?'Постоянное питание²':sw?'Питание выключателя':'Питание';
    if(n.startsWith('T'))return 'Связь проходной пары';
-   return sw?'Выход на освещение':lamp?.t==='fan'?'Управление²':'Питание от выключателя';
+   return pair?(sw?'Выход на розетку':'Фаза от выключателя'):sw?'Выход на освещение':lamp?.t==='fan'?'Управление²':'Питание от выключателя';
   };
   let body=line('Кабель приходит от',source?.name||'Уточнить по трассе');
   if(source?.type==='Распаечные коробки')body+='<button type="button" class="action" data-connection-box="'+el.indexOf(source)+'">Соединители WAGO в '+esc(source.name)+'</button>';
@@ -35,7 +36,13 @@ function deviceConnections(p){
   }).join('');
   body+='<svg role="img" aria-label="Назначение жил в выбранной точке" viewBox="0 0 295 '+(signals.length*26+14)+'" width="100%">'+rows+'</svg>';
   if(socket&&socketWays[socket.t])body+=line('Блок на стене',socketFacts(socket).block+' · '+socketFacts(socket).zone);
-  if(sw)body+=line('Управляет',sw.to.map(id=>id+' · '+el[1+SOCK.length+LIGHT.findIndex(l=>l.id===id)].name).join(', '));
+  if(pair){
+   const other=p===pair.outlet?pair.control:pair.outlet;
+   body+=line(p===pair.outlet?'Управление':'Управляет',other.name+' · '+fmt(cableHeight(other)*100)+' см')+
+    '<button type="button" class="action" data-connection-box="'+el.indexOf(other)+'">Показать '+(sw?'верхнюю розетку':'нижний выключатель')+'</button>'+
+    para('В глубокой монтажной коробке верхней розетки постоянная фаза L проходит на нижний выключатель. Обратно к фазному контакту розетки приходит переключаемая фаза L′. Нейтраль N и защитную жилу PE розетка получает от своей группы. Электрик подбирает выключатель по току розеточной линии и проверяет маркировку жил.');
+  }else if(sw)body+=line('Управляет',sw.to.map(id=>id+' · '+el[1+SOCK.length+LIGHT.findIndex(l=>l.id===id)].name).join(', '));
+  if(lamp?.detail)body+=para(lamp.detail);
   if(lamp)body+=line('Управление',SW.flatMap((s,i)=>s.to.includes(lamp.id)?[switchPoints[i].name+' · '+s.r]:[]).join(', ')||'По паспорту прибора');
   if(sw||lamp)body+=para('¹ PE подключают к предусмотренному защитному контакту прибора класса I. У изделия класса II жилу изолируют отдельно. Обозначения клемм и схема драйвера зависят от модели.');
   if(lamp?.t==='fan')body+=para('² Постоянная фаза и управляющий вход предусмотрены на эскизе для варианта с таймером. Сверьте исполнение вентилятора.');
@@ -72,6 +79,8 @@ function circuitTerminals(group,runs){
  const switches=SW.map((s,i)=>({s,p:switchPoints[i]})).filter(({p})=>inStage(p)&&deviceGroups.get(p)?.includes(group));
  const peers=new Map();
  for(const {s,p} of switches){
+  const pair=garlandPairs.get(p);
+  if(pair){terminal('L',p);terminal('L′ '+pair.s.garland,p);terminal('PE',p);continue}
   const targets=[...new Set(s.to.filter(id=>LIGHT.find(l=>l.id===id)?.g===group).map(lightSignal))];
   for(const [i,signal] of targets.entries()){
    if(s.pass&&i===0){if(!peers.has(signal))peers.set(signal,[]);peers.get(signal).push(p)}
@@ -87,6 +96,7 @@ function circuitTerminals(group,runs){
   if(to.type==='Распаечные коробки'||to.type==='Выключатели')continue;
   const n=el.indexOf(to)-1-SOCK.length,light=LIGHT[n];
   if(light&&n>=0){terminal('L′ '+lightSignal(light.id),to);if(light.t==='fan')terminal('L',to)}
+  else if(garlandPairs.has(to))terminal('L′ '+garlandPairs.get(to).s.garland,to);
   else terminal('L',to);
   terminal('N',to);terminal('PE',to);
  }

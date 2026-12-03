@@ -27,7 +27,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/соединения канализации.js?v=joint-support1"></script>
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
 <script src="Инженерная графика/трубопроводы.js?v=bath-floor-north-wc"></script>
-<script src="Инженерная графика/коробки.js?v=towel-outlet"></script>
+<script src="Инженерная графика/коробки.js?v=garlands"></script>
 <script src="Инженерная графика/рукава.js?v=ceiling-lanes"></script>
 <script src="Инженерная графика/этапы подключения.js?v=towel-outlet"></script>
 <script src="Инженерная графика/модель проводки.js?v=ceiling-lanes"></script>
@@ -51,6 +51,10 @@ function windowLevels(x,y){
 }
 const plannedWindows = [[0,4.2,0.25,0.75],[0,5.75,0.25,0.75],[0,8.49,0.25,0.75],[0,10.14,0.25,0.75],[1.18,11.85,0.75,0.25],[2.73,11.85,0.75,0.25],[7.1,5.26,0.25,0.88],[1.53,0,0.75,0.25],[5.08,0,0.75,0.25],[bathSouthWindow.x,bathSouthWindow.y,bathSouthWindow.width,.25]];
 const WINDOWS=futureStage?plannedWindows:[...plannedWindows.filter(([,y])=>y>=northEdge),[5.44,3.25,.92,.25]];
+const entranceOpening=OPENINGS.find(([x])=>x===7.1);
+const entranceFacadeX=entranceOpening[0]+entranceOpening[2];
+const entranceCenterY=entranceOpening[1]+entranceOpening[3]/2;
+const entranceSocketY=entranceOpening[1]-.30;
 const DOORS = [{"h":[4.45,9.22],"l":[3.67,9.22],"o":[4.45,8.44]},{"h":[5.63,9.48],"l":[5.63,8.83],"o":[6.28,9.48]},{"h":[7.35,8.12],"l":[8.34,8.12],"o":[7.35,9.11]},{"h":[2.1,3.25],"l":[2.1,2.47],"o":[3.02,3.25]},{"h":[5.44,3.25],"l":[5.44,2.47],"o":[6.36,3.25]}].filter(d=>futureStage||d.h[1]!==3.25);
 // Привязки чистовой поверхности короба и передней кромки чаши.
 const wcPlan={cx:6.69,wallY:9.73,bayWidth:.52,bayHeight:1.20,length:.49,width:.36};
@@ -74,14 +78,14 @@ const SOCK = [
  {"r":"Кухня-гостиная","x":3.03,"y":7.35,"s":"bottom","t":"triple","h":1.1,"g":3,"l":"Три гнезда над рабочей тумбой между плитой и мойкой. Центр блока совмещён с серединой тумбы. Положение рамки сверить с плитой, газовой трубой и краем мойки.","name":"Розетка для техники между плитой и мойкой"},
  {"r":"Кухня-гостиная","x":4.2,"y":7.35,"s":"bottom","t":"double","h":1.1,"g":3,"l":"У края столешницы справа от мойки: тостер, зарядка","name":"Розетка для тостера и зарядки"},
  {"r":"Кухня-гостиная","x":4.4,"y":5.43,"s":"right","t":"double","h":0.9,"g":7,"l":"У обеденного стола на стене с Прихожей 2","name":"Розетка у обеденного стола"},
- {"r":"Кухня-гостиная","x":0.3,"y":5.5,"s":"left","t":"single","h":2.1,"g":7,"l":"Гирлянда — одна на западную стену, между окнами","name":"Розетка для гирлянды на кухне"},
+ {"r":"Кухня-гостиная","x":0.3,"y":6.65,"s":"left","t":"single","h":2.1,"g":7,"garland":"Г1","name":"Розетка для гирлянды · кухня, запад"},
  {"r":"Кухня-гостиная","x":2.01,"y":3.55,"s":"top","t":"double","h":0.3,"g":7,"l":"Общий блок справа от дивана. Проверить полную ширину рамки по зазору до будущего дверного наличника.","name":"Розетка у дивана"},
  {"r":"Кухня-гостиная","x":4.4,"y":4.7,"s":"right","t":"double","h":1.5,"g":7,"l":"Для настенного телевизора над обеденным столом","name":"Розетка для телевизора на кухне"},
  {"r":"Спальня","x":1.05,"y":7.7,"s":"top","t":"double","h":1.5,"g":10,"l":"Телевизор на стене над тумбой (экран ≈ 1,2–1,9 м) — розетка за ним","name":"Розетка для телевизора в спальне"},
  {"r":"Спальня","x":2.15,"y":11.8,"s":"bottom","t":"double","h":0.6,"g":10,"l":"Справа от изголовья кровати на южной стене. Блок доступен сбоку для лампы и зарядки.","name":"Розетка для лампы и зарядки у изголовья"},
  {"r":"Спальня","x":0.3,"y":9.5,"s":"left","t":"double","h":0.3,"g":10,"l":"Общая: пылесос, обогреватель — между окном и кроватью","name":"Розетка для пылесоса у окна спальни"},
- {"r":"Спальня","x":0.3,"y":9.9,"s":"left","t":"single","h":2.1,"g":10,"l":"Гирлянда — на западную стену, между окнами","name":"Розетка для гирлянды между окнами спальни"},
- {"r":"Спальня","x":3.63,"y":11.8,"s":"bottom","t":"single","h":2.1,"g":10,"l":"Гирлянда — на южную стену, у правого окна","name":"Розетка для гирлянды у южного окна спальни"},
+ {"r":"Спальня","x":0.3,"y":9.39,"s":"left","t":"single","h":2.1,"g":10,"garland":"Г2","name":"Розетка для гирлянды · спальня, запад"},
+ {"r":"Спальня","x":3.63,"y":11.8,"s":"bottom","t":"single","h":2.1,"g":10,"garland":"Г3","name":"Розетка для гирлянды · спальня, юг"},
  {"r":"Спальня","x":4.4,"y":10.3,"s":"right","t":"double","h":0.3,"g":10,"l":"Общая: гладильная доска, пылесос","name":"Розетка для утюга и пылесоса в спальне"},
  {"r":"Спальня","x":4.4,"y":10.67,"s":"right","t":"single","h":1.2,"g":10,"l":"У мольберта. Блок на восточной стене сбоку от рамы, чтобы к вилке можно было подойти при установленном холсте.","name":"Розетка у мольберта"},
  {"r":"Детская Алисы","x":1.25,"y":0.3,"s":"top","t":"double","h":0.6,"g":11,"l":"У кровати: ночник, зарядка","name":"Розетка для ночника у кровати Алисы"},
@@ -97,7 +101,7 @@ const SOCK = [
  {"r":"Прихожая 2","x":4.75,"y":6.83,"s":"left","t":"single","h":0.3,"g":13,"l":"Розетка для пылесоса к югу от арки","name":"Розетка для пылесоса у арки"},
  {"r":"Прихожая 2","x":7.05,"y":4.5,"s":"right","t":"single","h":1.8,"g":13,"l":"Роутер в шкафу у северного конца восточной стены","name":"Розетка для роутера"},
  {"r":"Прихожая 1","x":7.05,"y":7.88,"s":"right","t":"single","h":0.3,"g":13,"l":"Сушилка для обуви, у входной двери","name":"Розетка для сушилки обуви"},
- {"r":"Улица","x":7.35,"y":9.65,"s":"left","t":"ip44","h":0.5,"g":13,"l":"Уличная розетка IP54 с крышкой","name":"Розетка для уличной техники"},
+ {"r":"Улица","x":entranceFacadeX,"y":entranceSocketY,"s":"right","t":"ip44","h":0.5,"g":13,"facadeRoom":"Прихожая 1","entry":[6.65,entranceSocketY],"l":"Хозяйственная розетка снаружи на восточном фасаде, в 30 см от края дверного проёма со стороны ручки. Постоянное питание Л13. Эскиз 50 см от чистого пола дома. До монтажа измерьте высоту над крыльцом и проверьте защиту от осадков со вставленной вилкой.","name":"Хозяйственная розетка у входной двери"},
  {"r":"Кухня-гостиная","x":4.15,"y":7.35,"s":"bottom","t":"ip44","h":0.5,"g":14,"l":"Питание обогрева ввода воды в соседней с мойкой тумбе. Доступ через дверцу. Длину кабеля и фактическое место ввода сверить на месте.","name":"Розетка для обогрева ввода воды"},
  {"r":"Прихожая 1","x":5.42,"y":9.43,"s":"bottom","t":"ip44","h":0.55,"g":14,"l":"Питание обогрева выпуска в доступном сервисном отсеке прихожей. Длину холодного конца до выпуска сверить по паспорту.","name":"Розетка для обогрева выпуска канализации"}
 ];
@@ -105,7 +109,22 @@ const deskSocket={name:'Розетка для школьного стола в �
  l:'Школьный стол напротив шкафа. Четыре гнезда над столешницей для лампы, компьютера, монитора и зарядки. Центр блока на 25 см выше столешницы.'};
 const towelSocket={name:'Розетка для полотенцесушителя',r:'Ванная',s:'right',x:7.05,y:10.03,h:1.15,t:'ip44',g:8,
  l:'Восточная стена ванной, со стороны унитаза. Центр по эскизу в 30 см от северной стены и в 115 см от чистого пола. До разметки измерьте путь штатного шнура до вилки. Электрик должен проверить по паспорту прибора тип подключения, зоны ванной и защиту линии.'};
-const stageSockets=[...SOCK,...(futureStage?[]:[deskSocket]),towelSocket];
+const hallGarlands=[
+ {garland:'Г4',r:'Прихожая 2',s:'right',x:7.05,y:6.29,g:13,name:'Розетка для гирлянды · прихожая 2, восток'},
+ ...(futureStage?[]:[{garland:'Г5',r:'Прихожая 2',s:'top',x:5.29,y:3.55,g:13,name:'Розетка для гирлянды · прихожая 2, север'}])
+].map(s=>({...s,t:'single',h:2.10}));
+const outdoorGarlands=[
+ {s:'right',x:7.35,y:4.0,room:'Прихожая 2',entry:[6.85,4.0],side:'восточный'},
+ {s:'left',x:0,y:3.85,room:'Кухня-гостиная',entry:[.50,3.85],side:'западный'}
+].map(({s,x,y,room,entry,side})=>({s,x,y,r:'Улица',g:13,t:'ip44',h:2.10,facadeRoom:room,entry,
+ name:'Розетка для уличной гирлянды · '+side+' фасад',l:'Снаружи под свесом, со стороны помещения «'+room+'». Постоянное питание группы Л13. Отметка 2,10 м от чистого пола дома эскизная. Измерьте высоту свеса и расстояние до земли. Выберите наружную розетку, у которой защита от осадков сохраняется со вставленной вилкой, и гирлянду для улицы.'}));
+const stageSockets=[...SOCK,...(futureStage?[]:[deskSocket]),towelSocket,...hallGarlands,...outdoorGarlands];
+const garlandSockets=stageSockets.filter(s=>s.garland);
+for(const s of garlandSockets){
+ s.l='Одинарная управляемая розетка '+s.garland+' у верхнего угла окна. На той же вертикали ниже подоконника расположен её выключатель. Эскиз центра в 15 см сбоку от проёма. Перед разметкой проверьте наличник, жалюзи, радиатор и доступ к клавише.'+
+ (s.garland==='Г1'?' На кухне дополнительно сверьте положение газовой трубы и края кухонного модуля.':'')+
+ (s.garland==='Г5'?' Когда окно станет дверью, эту пару снимают.':'');
+}
 document.addEventListener('keydown',e=>{if(e.target.matches('g[data-wall-socket]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 const mirrorCabinet={name:'aVilla Клио 80',width:.80,height:.81,depth:.134,wallX:4.70,centerY:10.705,bottom:1.20,url:'https://ozon.by/product/2106153239/'};
 const basin={x:5.00,y:mirrorCabinet.centerY,top:.88,radius:.19,height:.12};
@@ -144,9 +163,10 @@ function socketCard(s){
  return f?line('Зона',f.zone)+line('Центр блока',f.height)+line('В одном блоке',f.block)+para(s.l):'';
 }
 
-const LIGHT = [{"id":"L1","r":"Кухня-гостиная","t":"ceiling","x":2.35,"y":5.45,"g":1,"l":"Общий свет: люстра или 4–6 точечных"},{"id":"L2","r":"Кухня-гостиная","t":"pendant","x":3.84,"y":4.73,"g":1,"l":"Подвес над обеденным столом"},{"id":"L3","r":"Кухня-гостиная","t":"strip","x":2.71,"y":7.05,"x2":4.4,"g":1,"l":"Подсветка столешницы под верхними шкафами"},{"id":"L4","r":"Спальня","t":"ceiling","x":2.35,"y":9.75,"g":2,"l":"Люстра"},{"id":"L5","r":"Спальня","t":"wall","x":0.3,"y":11.3,"s":"left","g":2,"l":"Бра у изголовья, h 1,3"},{"id":"L6","r":"Ванная","t":"ceiling","x":5.9,"y":10.7,"g":15,"l":"Потолочный светильник IP44"},{"id":"L7","r":"Ванная","t":"wall","x":4.75,"y":10.7,"s":"left","g":15,"l":"Отдельная контурная подсветка за шкафом aVilla «Клио 80»"},{"id":"L8","r":"Ванная","t":"fan","x":6.25,"y":11.00,"g":15,"l":"Потолочная вытяжная точка над проходом перед ванной. Вентилятор для потолочного монтажа подобрать по паспорту, электрозоне и расходу."},{"id":"L9","r":"Прихожая 2","t":"ceiling","x":5.6,"y":4.6,"g":1,"l":"Потолочный светильник"},{"id":"L10","r":"Прихожая 2","t":"ceiling","x":5.6,"y":6.5,"g":1,"l":"Потолочный светильник"},{"id":"L11","r":"Прихожая 1","t":"ceiling","x":5.9,"y":8.6,"g":15,"l":"Потолочный светильник"},{"id":"L12","r":"Улица","t":"outdoor","x":7.35,"y":9.35,"s":"left","g":16,"l":"Фонарь у входа IP54, h 2,2"},{"id":"L13","r":"Детская Алисы","t":"ceiling","x":1.9,"y":1.75,"g":2,"l":"Люстра"},{"id":"L14","r":"Детская Лёши","t":"ceiling","x":5.45,"y":1.75,"g":2,"l":"Люстра"}];
+const LIGHT = [{"id":"L1","r":"Кухня-гостиная","t":"ceiling","x":2.35,"y":5.45,"g":1,"l":"Общий свет: люстра или 4–6 точечных"},{"id":"L2","r":"Кухня-гостиная","t":"pendant","x":3.84,"y":4.73,"g":1,"l":"Подвес над обеденным столом"},{"id":"L3","r":"Кухня-гостиная","t":"strip","x":2.71,"y":7.05,"x2":4.4,"g":1,"l":"Подсветка столешницы под верхними шкафами"},{"id":"L4","r":"Спальня","t":"ceiling","x":2.35,"y":9.75,"g":2,"l":"Люстра"},{"id":"L5","r":"Спальня","t":"wall","x":0.3,"y":11.3,"s":"left","g":2,"l":"Бра у изголовья, h 1,3"},{"id":"L6","r":"Ванная","t":"ceiling","x":5.9,"y":10.7,"g":15,"l":"Потолочный светильник IP44"},{"id":"L7","r":"Ванная","t":"wall","x":4.75,"y":10.7,"s":"left","g":15,"l":"Отдельная контурная подсветка за шкафом aVilla «Клио 80»"},{"id":"L8","r":"Ванная","t":"fan","x":6.25,"y":11.00,"g":15,"l":"Потолочная вытяжная точка над проходом перед ванной. Вентилятор для потолочного монтажа подобрать по паспорту, электрозоне и расходу."},{"id":"L9","r":"Прихожая 2","t":"ceiling","x":5.6,"y":4.6,"g":1,"l":"Потолочный светильник"},{"id":"L10","r":"Прихожая 2","t":"ceiling","x":5.6,"y":6.5,"g":1,"l":"Потолочный светильник"},{"id":"L11","r":"Прихожая 1","t":"ceiling","x":5.9,"y":8.6,"g":15,"l":"Потолочный светильник"},{"id":"L12","r":"Улица","t":"outdoor","x":entranceFacadeX,"y":entranceCenterY,"s":"right","g":16,"l":"Светильник над входной дверью","detail":"На восточном фасаде по центру проёма. Кабель Л16 выходит через простенок со стороны петель и подходит по фасаду выше двери. Условная отметка вывода около 2,29 м от чистого пола. До монтажа измерьте зазор до свеса, проверьте открывание двери и размеры уличного светильника."},{"id":"L13","r":"Детская Алисы","t":"ceiling","x":1.9,"y":1.75,"g":2,"l":"Люстра"},{"id":"L14","r":"Детская Лёши","t":"ceiling","x":5.45,"y":1.75,"g":2,"l":"Люстра"}];
+const entryLight=LIGHT.find(l=>l.id==='L12');
 const bathExhaust=LIGHT.find(l=>l.t==='fan'&&l.r==='Ванная');
-const SW = [{"r":"Кухня-гостиная","x":4.4,"y":5.59,"s":"right","k":2,"to":["L1","L2"],"l":"Общий свет / свет над столом — у арки из прихожей"},{"r":"Кухня-гостиная","x":4.4,"y":6.81,"s":"right","k":1,"h":1.1,"to":["L3"],"l":"Подсветка столешницы"},{"r":"Спальня","x":4.4,"y":8.36,"s":"right","k":1,"pass":true,"to":["L4"],"l":"Люстра, в паре с выключателем у кровати"},{"r":"Спальня","x":2.45,"y":11.8,"s":"bottom","k":2,"pass":true,"to":["L4","L5"],"l":"У кровати: люстра / бра"},{"r":"Детская Алисы","x":3.5,"y":2.95,"s":"right","k":1,"to":["L13"],"l":"Свет детской, у двери"},{"r":"Детская Лёши","x":6.55,"y":3.2,"s":"bottom","k":1,"to":["L14"],"l":"Свет детской, у двери"},{"r":"Прихожая 1","x":6.40,"y":9.43,"s":"bottom","k":2,"to":["L6","L7","L8"],"l":"Ванная: свет и зеркало / вентилятор — снаружи у двери"},{"r":"Прихожая 2","x":4.75,"y":5.57,"s":"left","k":1,"pass":true,"to":["L9","L10"],"l":"Свет прихожей 2, проходная пара с выключателем у входа"},{"r":"Прихожая 1","x":7.05,"y":9.27,"s":"right","k":1,"to":["L12"],"l":"Отдельный выключатель фонаря у входа"},{"r":"Прихожая 1","x":7.05,"y":9.17,"s":"right","k":1,"to":["L9","L10"],"l":"Проходной выключатель света прихожей 2","pass":true,"added":true},{"r":"Прихожая 1","x":7.01,"y":9.43,"s":"bottom","k":1,"to":["L11"],"l":"Проходной выключатель света прихожей 1","pass":true,"added":true},{"r":"Прихожая 2","x":4.75,"y":5.32,"s":"left","k":1,"to":["L11"],"l":"Проходной выключатель света прихожей 1","pass":true,"added":true}];
+const SW = [{"r":"Кухня-гостиная","x":4.4,"y":5.59,"s":"right","k":2,"to":["L1","L2"],"l":"Общий свет / свет над столом — у арки из прихожей"},{"r":"Кухня-гостиная","x":4.4,"y":6.81,"s":"right","k":1,"h":1.1,"to":["L3"],"l":"Подсветка столешницы"},{"r":"Спальня","x":4.4,"y":8.36,"s":"right","k":1,"pass":true,"to":["L4"],"l":"Люстра, в паре с выключателем у кровати"},{"r":"Спальня","x":2.45,"y":11.8,"s":"bottom","k":2,"pass":true,"to":["L4","L5"],"l":"У кровати: люстра / бра"},{"r":"Детская Алисы","x":3.5,"y":2.95,"s":"right","k":1,"to":["L13"],"l":"Свет детской, у двери"},{"r":"Детская Лёши","x":6.55,"y":3.2,"s":"bottom","k":1,"to":["L14"],"l":"Свет детской, у двери"},{"r":"Прихожая 1","x":6.40,"y":9.43,"s":"bottom","k":2,"to":["L6","L7","L8"],"l":"Ванная: свет и зеркало / вентилятор — снаружи у двери"},{"r":"Прихожая 2","x":4.75,"y":5.57,"s":"left","k":1,"pass":true,"to":["L9","L10"],"l":"Свет прихожей 2, проходная пара с выключателем у входа"},{"r":"Прихожая 1","x":7.05,"y":9.27,"s":"right","k":1,"to":["L12"],"name":"Выключатель света над входной дверью","l":"В Прихожей 1 со стороны петель, управляет наружным светильником над дверью"},{"r":"Прихожая 1","x":7.05,"y":9.17,"s":"right","k":1,"to":["L9","L10"],"l":"Проходной выключатель света прихожей 2","pass":true,"added":true},{"r":"Прихожая 1","x":7.01,"y":9.43,"s":"bottom","k":1,"to":["L11"],"l":"Проходной выключатель света прихожей 1","pass":true,"added":true},{"r":"Прихожая 2","x":4.75,"y":5.32,"s":"left","k":1,"to":["L11"],"l":"Проходной выключатель света прихожей 1","pass":true,"added":true}];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const typ=v=>String(v).replace(/(^|[\s(])(в|во|на|и|а|но|к|с|у|о|от|до|по|из|за|не|ни|для|без|при|что|как|под|над|через|со) /giu,'$1$2 ').replace(/ —/g,' —').replace(/ (\S+)$/,' $1');
@@ -179,11 +199,11 @@ let inlet=[...inletBase];try{const p=JSON.parse(localStorage.getItem(storageKey)
 const panelRoom=ROOMS.find(r=>r.n===hall2),panelWallY=panelRoom.y+panelRoom.h;
 const panelArch=ARCHES.find(([,y])=>Math.abs(y-panelWallY)<.001);
 const panelCabinet={x:(panelRoom.x+panelArch[0])/2,y:panelWallY-cabinetSpec.depth/2000,z:1.5,width:cabinetSpec.width/1000,height:cabinetSpec.height/1000,depth:cabinetSpec.depth/1000};
-const switchPoints=SW.map((s,i)=>point('Выключатель '+(i+1),s.r,s.x,s.y,s.l+'. Управляет точками '+s.to.join(', ')+'.','Выключатели'));
+const switchPoints=SW.map((s,i)=>point(s.name||'Выключатель '+(i+1),s.r,s.x,s.y,s.l+'. Управляет точками '+s.to.join(', ')+'.','Выключатели'));
 const el=[
  point('Распределительный щит',hall2,panelCabinet.x,panelCabinet.y,'Южная стена прихожей 2, западнее арки в прихожую 1. Щит по центру простенка шириной 108 см. Ось корпуса в 54 см от западного угла, от корпуса до края проёма около 39 см. Эскизная высота центра 1,50 м. Навесной EKF ЩРН-48 занимает 30 × 61 см на стене и выступает на 12 см. До покупки измерьте простенок с отделкой и проверьте открывание дверцы.','Щит'),
  ...SOCK.map(s=>point(s.name,s.r,s.x,s.y,socketFacts(s).zone+' · '+socketFacts(s).height+' · '+socketFacts(s).block+'. '+s.l+' Группа Л'+s.g+'.','Розетки')),
- ...LIGHT.map(s=>point(s.t==='fan'?'Вентилятор':s.l.split(/[:;,—]/)[0].trim(),s.r,s.x,s.y,'Точка '+s.id+' в группе Л'+s.g+'.','Освещение')),
+ ...LIGHT.map(s=>point(s.t==='fan'?'Вентилятор':s.l.split(/[:;,—]/)[0].trim(),s.r,s.x,s.y,(s.detail?s.detail+' ':'')+'Точка '+s.id+' в группе Л'+s.g+'.','Освещение')),
  ...switchPoints.filter((p,i)=>!SW[i].added)
 ];
 // Эскизная зона в свободном проходе ванной. Размеры заданы в метрах плана.
@@ -926,6 +946,21 @@ const lightSplit=point('РК-20',hall2,panelEntry(2)[0],6.94,'Коробка Л2
 el.push(lightSplit);deviceGroups.set(lightSplit,[2]);junctions.push({p:lightSplit,group:2});
 const towelOutlet=point(towelSocket.name,towelSocket.r,towelSocket.x,towelSocket.y,towelSocket.l,'Розетки');
 el.push(towelOutlet);deviceGroups.set(towelOutlet,[towelSocket.g]);socketByPoint.set(towelOutlet,towelSocket);
+// Новые точки добавляем после прежних, сохраняя ссылки и заметки к приборам.
+for(const s of [...outdoorGarlands,...hallGarlands]){
+ const p=point(s.name,s.r,s.x,s.y,s.l,'Розетки');
+ el.push(p);socketByPoint.set(p,s);deviceGroups.set(p,[s.g]);
+}
+const garlandPairs=new Map();
+for(const [outlet,s] of socketByPoint){
+ if(!s.garland)continue;
+ const name=s.name.replace('Розетка для','Выключатель');
+ const sw={name,r:s.r,s:s.s,x:s.x,y:s.y,h:.70,k:1,to:[s.garland],g:s.g,l:'Нижняя клавиша у окна управляет верхней розеткой '+s.garland+'.'};
+ const control=point(name,s.r,s.x,s.y,sw.l,'Выключатели');
+ SW.push(sw);switchPoints.push(control);el.push(control);deviceGroups.set(control,[s.g]);
+ const pair={outlet,control,s};
+ garlandPairs.set(control,pair);garlandPairs.set(outlet,pair);
+}
 function siteFloorScope(){return cableScope==='all'||cableScope==='r4'}
 function siteRoutePoints(p){
  const [x,y]=panelEntry(siteSupply.id),z=roomCeiling(panelRoom)-conduitSpec(siteSupply.id).outside/2000;
@@ -984,9 +1019,10 @@ function ceilingOptions(from,to,spec,group){
 
  const queue=[{room:from.r,via:[]}],seen=new Set([from.r]);
  for(const step of queue){
-  if(step.room===to.r){
+  const facade=socketByPoint.get(to);
+  if(step.room===(facade?.facadeRoom||to.r)){
    let candidates=[[start]];
-   for(const [x,y] of [...step.via,[to.x,to.y]]){
+   for(const [x,y] of [...step.via,...(facade?.entry?[facade.entry]:[]),[to.x,to.y]]){
     const [px,py]=candidates[0].at(-1);
     if(px===x&&py===y)continue;
     if(px===x||py===y)candidates=candidates.map(path=>[...path,[x,y]]);
@@ -1102,8 +1138,11 @@ function buildWiringScheme(group){
   for(const [i,box] of boxes.entries())route(i?boxes[i-1]:panel,box);
  }
  for(const p of devices){
+  const pair=garlandPairs.get(p);
+  if(pair?.control===p)continue;
   const b=boxes.find(b=>b.r===p.r)||boxes.find(b=>b.r===hall1)||boxes[0];
   route(b||panel,p);
+  if(pair)runs.push({from:p,to:pair.control,options:[routeOption([[p.x,p.y]],0,0)]});
  }
  return {boxes,devices,runs};
 }
@@ -1114,7 +1153,7 @@ function cableHeight(p){
  if(index<0)return panelCabinet.z;
  if(socketByPoint.has(p))return socketByPoint.get(p).h??1.55;
  const light=LIGHT[index-SOCK.length];
- if(light)return ({fan:roomCeiling(ROOMS[6]),wall:light.id==='L5'?1.3:1.75,strip:1.5,outdoor:2.1})[light.t]??wireCeiling;
+ if(light)return ({fan:roomCeiling(ROOMS[6]),wall:light.id==='L5'?1.3:1.75,strip:1.5,outdoor:roomCeiling(ROOMS[5])-conduitSpec(16).outside/2000})[light.t]??wireCeiling;
  return SW[switchPoints.indexOf(p)]?.h??.9;
 }
 function junctionMark(p,x,y){
@@ -1224,6 +1263,8 @@ function cableRoomCeiling(p){
  return roomCeiling(ROOMS.find(r=>r.n===p.r)||panelRoom);
 }
 function ceilingAxis(run,spec){
+ if(garlandPairs.get(run.to)?.control===run.to)return [run.from,run.to].map(p=>[p.x,p.y,cableHeight(p)]);
+ const facade=socketByPoint.get(run.to);
  const radius=spec.outside/2000;
  let room=ROOMS.find(r=>r.n===run.from.r)||panelRoom;
  let z=roomCeiling(room)-radius;
@@ -1242,7 +1283,9 @@ function ceilingAxis(run,spec){
    const at=[...a];at[axis]=Math.max(Math.min(a[axis],b[axis]),Math.min(Math.max(a[axis],b[axis]),target));
    coords.push([...at,z],[...at,nextZ]);
   }
-  coords.push([...b,nextZ]);room=next;z=nextZ;
+  if(facade?.entry&&i===run.path.length-1)coords.push([...a,cableHeight(run.to)],[...b,cableHeight(run.to)]);
+  else coords.push([...b,nextZ]);
+  room=next;z=nextZ;
  }
  coords.push([run.to.x,run.to.y,Math.min(cableHeight(run.to),z)]);
  return coords;
@@ -1303,7 +1346,7 @@ function updateDisplayedGroups(){
  for(const id of ids){
   let runs=wiringScheme(id).runs;
   if(room){
-   const needed=new Set(runs.filter(r=>r.to.r===room.n&&(r.to.extension||r.to.type!=='Распаечные коробки')).map(r=>r.to));
+   const needed=new Set(runs.filter(r=>(r.to.r===room.n||socketByPoint.get(r.to)?.facadeRoom===room.n)&&(r.to.extension||r.to.type!=='Распаечные коробки')).map(r=>r.to));
    runs=runs.slice().reverse().filter(r=>{if(!needed.has(r.to))return false;needed.add(r.from);return true}).reverse();
   }else if(cableScope==='group'&&branchEnd!==null)runs=selectedRuns();
   if(!runs.length)continue;
@@ -1522,8 +1565,19 @@ function diagram(){
  if(p===bathroomLoop||p===hallLoop)return drawBathroomLoop(i,focused);
  if(p.type==='Радиаторы')return '<g'+link(p.name,i)+'>'+circ(p.x,p.y,.17,'transparent','none',0)+panelRadiatorSymbol(p,focused)+'</g>'+(p===bathroomRadiator?'<g pointer-events="none">'+towelSymbol()+'</g>':'');
  const ids=deviceGroups.get(p),ink=isCableView()&&ids?circuitColors[ids.includes(circuit)?circuit:ids[0]]:accent;
+ const pair=garlandPairs.get(p);
+ if(pair){
+  const {s,control}=pair,lower=p===control;
+  const shift=lower?.24:0,x=p.x+(s.s==='left'?shift:s.s==='right'?-shift:0),y=p.y+(s.s==='top'?shift:s.s==='bottom'?-shift:0);
+  return '<g'+link(p.name+' · '+s.garland,i)+'><title>'+esc(p.name+' · '+fmt(cableHeight(p)*100)+' см')+'</title>'+
+   (lower?'<g pointer-events="none">'+P('M'+p.x+' '+p.y+'L'+x+' '+y,ink,.015)+'</g>':'')+circ(x,y,.102,'transparent','none',0)+(focused?circ(x,y,.12,'none','#fff',.018):'')+
+   (lower?R(x-.075,y-.075,.15,.15,ink,'#191c20',.02):circ(x,y,.085,ink,'#191c20',.025))+'</g>';
+ }
  const mark=p.type==='Щит'?R(p.x-panelCabinet.width/2,p.y-panelCabinet.depth/2,panelCabinet.width,panelCabinet.depth,ink,'#1c1f23',.022):p.type==='Выключатели'?R(p.x-.085,p.y-.085,.17,.17,ink,'#1c1f23',.023):circ(p.x,p.y,section==='electric'?.09:.135,p.type==='Освещение'?'#1c1f23':ink,p.type==='Освещение'?ink:'#1c1f23',.035);
- return '<g'+link(p.name+' · '+p.r,i)+'><title>'+esc(p.name+' · '+p.r)+'</title>'+circ(p.x,p.y,.19,'transparent','none',0)+(focused?circ(p.x,p.y,.22,'#152027',accent,.035):'')+mark+(p===towelOutlet?'<g stroke="#202429" stroke-width=".04" paint-order="stroke">'+T(p.x-.52,p.y+.22,'Сушилка',.15,ink)+'</g>':'')+'</g>'}).join('');
+ const outsideSocket=socketByPoint.get(p);
+ const outsideLabel=p.r==='Улица'&&!isWireView()?(p===el[1+SOCK.length+LIGHT.indexOf(entryLight)]?'Свет входа':outsideSocket?.facadeRoom?(outdoorGarlands.includes(outsideSocket)?'Гирлянда':'Розетка входа'):''):'';
+ const label=outsideLabel?'<g pointer-events="none" stroke="#202429" stroke-width=".035" paint-order="stroke">'+T(p.x+(p.x===0?-.14:.14),p.y-.12,outsideLabel,.14,ink).replace('text-anchor="middle"','text-anchor="'+(p.x===0?'end':'start')+'"')+'</g>':'';
+ return '<g'+link(p.name+' · '+p.r,i)+'><title>'+esc(p.name+' · '+p.r)+'</title>'+circ(p.x,p.y,.19,'transparent','none',0)+(focused?circ(p.x,p.y,.22,'#152027',accent,.035):'')+mark+(p===towelOutlet?'<g stroke="#202429" stroke-width=".04" paint-order="stroke">'+T(p.x-.52,p.y+.22,'Сушилка',.15,ink)+'</g>':'')+'</g>'+label}).join('');
  const walls=placing?'':wallTargets();
  // Инженерные точки получают клик поверх стен, стены — поверх выбора комнаты.
  const selectable=section==='plan'?hits+walls:walls+hits;
@@ -1543,6 +1597,7 @@ const navbtn=k=>'<button data-system="'+k+'" class="'+(section===k?'active':'')+
 function roomRows(){return '<div class="roomlist">'+mapRooms((r,i)=>'<button data-select="'+i+'"><small>'+String(i+1).padStart(2,'0')+'</small>'+esc(typ(r.n))+'<em>'+fmt(r.w*r.h)+' м²</em></button>').join('')+'</div>'}
 function noteKey(){
  // Ключи заметок после удалённой РК-18 остаются прежними.
+ if(section==='electric'&&selected>el.indexOf(towelOutlet))return 'dom-v3-note-electric-'+el[selected].name;
  if(section==='electric'&&el[selected]===towelOutlet)return 'dom-v3-note-electric-towel';
  if(section==='electric'&&el[selected]===lightSplit)return 'dom-v3-note-electric-rk20';
  const index=section==='electric'&&selected>=el.indexOf(extensionBoxes[1])?selected+1:selected;
@@ -1715,7 +1770,7 @@ const basket=[
  ['electric',earthKit.name,'1 комплект · по эскизу'],
  ['electric','Щит распределительный','1 шт.'],
  ...[['single','Одинарные розетки'],['double','Двойные розеточные блоки'],['triple','Тройные розеточные блоки'],['quad','Четырёхместные розеточные блоки']].map(([t,n])=>['electric',n,stageSockets.filter(s=>inStage(s)&&s.t===t).length+' шт.']),
- ['electric','Розетки с защитой от влаги',(stageSockets.filter(s=>inStage(s)&&s.t==='ip44').length+facadeSockets.length)+' точек'],
+ ['electric','Розетки с защитой от влаги',(stageSockets.filter(s=>inStage(s)&&s.t==='ip44').length+facadeSockets.filter(p=>p.type==='Розетки').length)+' точек'],
  ['electric','Выключатели',SW.filter(inStage).length+' точек'],
  ['electric','Электрический полотенцесушитель','1 шт.'],
  ['electric','Светильники и подсветка',LIGHT.filter(l=>inStage(l)&&l.t!=='fan').length+' точек'],
@@ -1840,7 +1895,7 @@ function cableShoppingGuide(){
   return line(label,fmt(lengthOf(runs),1)+' м'+(turns?' · проверить повороты ('+turns+')':''));
  }).join('');
  return '<section class="panel-sheet" id="cable-order"><h2>Первая закупка · розетки спальни</h2>'+
- line('Л10 · от щита через РК-11 к семи блокам',fmt(lengthOf(bedRuns),1)+' м по осям')+
+ line('Л10 · розетки спальни и выключатели гирлянд',fmt(lengthOf(bedRuns),1)+' м по осям')+
  para('Кандидат для Л10 — медный круглый ВВГнг(А)-LS 3×2,5 мм². Ориентир для сравнения цен — 50 м одним отрезом. До покупки сверьте длину каждого участка на месте и добавьте концы для разделки в щите, коробке и розетках. Раскладка световых линий с проходными выключателями требует отдельной проверки числа жил.')+
  '<details class="offer"><summary>Отрезки для обмера спальни</summary>'+branches+'</details>'+
  '<details class="offer"><summary>Длина трасс по группам · выбранный этап</summary>'+estimates+para('Длина по оси содержит спуски и модельные изгибы. Запасы на концы и участки по земле до гаража и беседки считайте отдельно.')+'</details>'+
@@ -1975,7 +2030,7 @@ function paintOrbit(){
  const labels=roomsInStage.map(r=>{const [x,y]=project(r.x+r.w/2,r.y+r.h/2);return T(x,y,r.n,.21)}).join('');
  $('orbit-overlay').innerHTML=section==='plan'?'<g pointer-events="none">'+labels+'</g>':visiblePoints().sort((a,b)=>project(a.p.x,a.p.y)[1]-project(b.p.x,b.p.y)[1]).map(({p,i})=>{
   const [x,y]=project(p.x,p.y);
-  const z=section==='electric'?socketByPoint.get(p)?.h:undefined;
+  const z=section==='electric'&&(socketByPoint.has(p)||p.type==='Выключатели'||p.type==='Освещение')?cableHeight(p):undefined;
   const [,top]=project(p.x,p.y,z??(p===el[0]?panelCabinet.z:p.name===boilerName?boilerBody.bottom+boilerBody.height/2:p===points.air[2]?roomCeiling(ROOMS[6]):p.type==='Напольное отопление'?.06:.6));
   return P('M'+x+' '+y+'V'+top,systems[section][1],.025)+marker(p,i,x,top,.11);
  }).join('');
@@ -2053,7 +2108,7 @@ function visualization(){
   const d=[Math.abs(p.y-r.y),Math.abs(p.x-r.x-r.w),Math.abs(p.y-r.y-r.h),Math.abs(p.x-r.x)];
   return d[wall.side]<.35&&d[wall.side]<=Math.min(...d)+.005;
  }).map(({p,i})=>{
-  const z=isWireView()?cableHeight(p):p===el[0]?panelCabinet.z:p.name===boilerName?boilerBody.bottom+.34:p===points.air[2]?roomCeiling(ROOMS[6]):p.type==='Напольное отопление'?.045:.60;
+  const z=isWireView()||p.type==='Освещение'||p.type==='Выключатели'||socketByPoint.has(p)?cableHeight(p):p===el[0]?panelCabinet.z:p.name===boilerName?boilerBody.bottom+.34:p===points.air[2]?roomCeiling(ROOMS[6]):p.type==='Напольное отопление'?.045:.60;
   const [x,y]=project(p.x,p.y,z);return marker(p,i,x,y,room<0?6:8);
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
@@ -2246,6 +2301,8 @@ function wallView(){
    drawing+='<g class="hit" role="button" tabindex="0" data-wall-socket="'+el.indexOf(p)+'" aria-label="'+esc(p.name+' · '+socketFacts(sock).block)+'"><title>'+panelText(sock.l)+'</title>'+R(c-.055*n,sy-.055,.11*n,.11,'#3c3e39',color,.012,.012);
    for(let j=0;j<n;j++)drawing+=circ(c+(j-(n-1)/2)*.105,sy,.036,color,'#36312b',.008);
    drawing+=R(c-Math.max(.13,.055*n),sy-.24,Math.max(.26,.11*n),.32,'transparent')+'</g>';
+  }else if(outside&&p.type==='Освещение'&&p.r==='Улица'){
+   drawing+='<g'+link(p.name,el.indexOf(p))+'><title>'+panelText(p.name)+'</title>'+R(c-.095,floor-height-.045,.19,.09,'#ffe8aa',color,.014,.02)+'</g>';
   }else drawing+=circ(c,floor-height,.063,color,'#202327',.018);
   if(socketFacts(sock))drawing+='<g pointer-events="none">';
   drawing+=T(c,floor-height-(p.type==='Выводы'?.34:radiators.includes(p)?-.10:.11),String(i+1),.14,'#fff');
@@ -2261,7 +2318,7 @@ function wallView(){
  const above=outside?'':'<div class="wall-vertical">'+wallStep(4,'↑ Потолок','up')+'</div>';
  const adjacent='<nav class="wall-adjacent" aria-label="Переход к соседней стене">'+wallStep(left,'← '+wallDirections[left]+' стена','left')+wallStep(right,wallDirections[right]+' стена →','right')+'</nav>';
  $('extra').innerHTML=wallControls(outside)+above+'<svg class="scene" aria-label="Фронтальный вид стены" viewBox="-.55 -.15 '+(len+1.1)+' 3.65">'+drawing+P('M0 3.04H'+len+'M0 2.98v.12M'+len+' 2.98v.12','#a4b1ba',.018)+T(len/2,3.31,fmt(len,2)+' м',.18)+'</svg>'+adjacent;
- $('details').innerHTML=card(outside?'Вид с улицы':r.n,wallDirections[wallSide]+' стена',line('Ширина по плану',fmt(len,2)+' м')+(outside?'':line('От пола до потолка',fmt(clearHeight,2)+' м'))+para('Высоты отсчитываются от чистого пола. Условные высоты и габариты приборов нужно замерить на месте.')+(items.length?items.map((p,i)=>{const socket=socketByPoint.get(p),h=socket?.h,f=socketFacts(socket);if(f)return '<button class="wall-item" style="display:block;width:100%;text-align:left" data-wall-socket="'+el.indexOf(p)+'"><strong>'+unit((i+1)+'. '+p.name)+'</strong><small>'+unit(f.zone+' · '+f.height+' · '+f.block)+'</small></button>';return '<div class="wall-item"><strong>'+unit((i+1)+'. '+p.name)+'</strong><small>'+unit(h!==undefined?fmt(h,2)+' м по эскизу':radiators.includes(p)?'Подача сверху, обратка снизу':'Высота условная')+'</small></div>'}).join(''):(showEarthExit?'':para('Узлы выбранного слоя на этой стене не отмечены.')))+(caption.length?para('У стены — '+[...new Set(caption)].join(', ')+'.'):''));
+ $('details').innerHTML=card(outside?'Вид с улицы':r.n,wallDirections[wallSide]+' стена',line('Ширина по плану',fmt(len,2)+' м')+(outside?'':line('От пола до потолка',fmt(clearHeight,2)+' м'))+para('Высоты отсчитываются от чистого пола. Условные высоты и габариты приборов нужно замерить на месте.')+(items.length?items.map((p,i)=>{const socket=socketByPoint.get(p),h=el.includes(p)?cableHeight(p):undefined,f=socketFacts(socket);if(f)return '<button class="wall-item" style="display:block;width:100%;text-align:left" data-wall-socket="'+el.indexOf(p)+'"><strong>'+unit((i+1)+'. '+p.name)+'</strong><small>'+unit(f.zone+' · '+f.height+' · '+f.block)+'</small></button>';return '<div class="wall-item"><strong>'+unit((i+1)+'. '+p.name)+'</strong><small>'+unit(h!==undefined?fmt(h,2)+' м по эскизу':radiators.includes(p)?'Подача сверху, обратка снизу':'Высота условная')+'</small></div>'}).join(''):(showEarthExit?'':para('Узлы выбранного слоя на этой стене не отмечены.')))+(caption.length?para('У стены — '+[...new Set(caption)].join(', ')+'.'):''));
  if(showEarthExit)$('details').firstElementChild.insertAdjacentHTML('beforeend',para('Знак показывает предлагаемый проход к заземлителю. Привязку и высоту уточните при обмере.'));
  if(!outside&&r.n===kitchen&&wallSide===3&&['plan','heat'].includes(section))$('details').firstElementChild.insertAdjacentHTML('beforeend',para(kitchenHeatNote));
  if(hasDressedWindow&&!outside)$('details').firstElementChild.insertAdjacentHTML('beforeend',line('Оформление окон','Жалюзи, деревянные подоконники')+para('Ширину подоконника и место крепления жалюзи уточните по проёму. Проверьте, как открывается створка.'));
@@ -2354,6 +2411,7 @@ function render(){
  $('mark').innerHTML=icon('home');$('projectnav').innerHTML=navbtn('plan');$('sysnav').innerHTML=Object.keys(points).map(navbtn).join('');
  const items=section==='plan'?[['#c0cad3','Стены'],['#697382','Мебель'],['#ff9476','Радиаторы'],['#a4d97d','Выбор помещения'],...(previewBath()?[['#ffcb47','Полотенцесушитель']]:[])]:section==='heat'?[[accent,'Подача к радиаторам'],['#86aeed','Обратка от радиаторов'],[floorHeating.color,'Контур пола'],['#d8a2a2','Обратка'],['#ffcb47','Полотенцесушитель']]:section==='water'?[[accent,'Холодная вода'],['#ff8198','Горячая вода']]:section==='electric'?[[accent,'● Розетка'],[accent,'○ Свет'],[accent,'▪ Выключатель / щит']]:[[accent,section==='sewer'||section==='gas'?'Узлы и условные связи':'Точки системы']];
  $('legend').innerHTML=items.map(([c,n])=>'<span class="key"><i style="--c:'+c+'"></i>'+esc(typ(n))+'</span>').join('');
+ if(section==='electric'&&electricTab==='outlets'&&mode==='draw')$('legend').insertAdjacentHTML('beforeend','<span>'+esc(typ('У окна круг и квадрат на одной связке показывают верхнюю розетку и её нижний выключатель.'))+'</span>');
  if(section==='water'){
  const keys=[...(waterTab==='floor'?[]:[['#3ae0ff','ХВС'],['#ff8198','ГВС']]),...(waterTab==='inlet'?[]:[['#ffb754','Контуры пола'],['#d8a2a2','Обратка'],['#ff785e','Подача от котла']])];
  $('legend').innerHTML=keys.map(([c,n])=>'<span class="key"><i style="--c:'+c+'"></i>'+esc(typ(n))+'</span>').join('');
