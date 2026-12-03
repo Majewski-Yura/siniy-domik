@@ -74,7 +74,13 @@ function drawWaterEquipment(data,component,v){
  }
  const node=data.nodes.find(n=>n.id===data.floorHeader);
  if(!node)return;
- const base=data.equipment.floor;
+ const base=data.equipment.floor,mix=data.equipment.mixing;
+ const owner={id:node.id,tags:[node.id,...data.equipment.loops],layer:data.state.layers.includes('floor')?'floor':'supply'};
+ for(const [pos,size,color,title,note] of [
+  [mix.valve,.054,brass,'Смесительный клапан','Принимает подачу котла и часть обратной воды петель.'],
+  [mix.pump,.061,'#52745d','Насос пола','Обеспечивает циркуляцию смешанной воды. Модель определить по расчёту.'],
+  [mix.sensor,.030,'#e2aa62','Ограничитель перегрева','У смешанной подачи перед гребёнкой. Исполнение уточнить по проекту узла.']
+ ])box(pos,size,size,size,color,owner,[title,note]);
  for(const ret of [false,true]){
   const layer=data.state.layers.includes('floor')?'floor':ret?'return':'supply';
   const rail={id:node.id,tags:[node.id,...data.equipment.loops],layer},info=[ret?'TIM · обратная гребёнка':'TIM · подающая гребёнка','floorRail'];

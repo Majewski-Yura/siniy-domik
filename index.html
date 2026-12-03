@@ -1334,24 +1334,13 @@ function modeHash(){
 }
 // Двухтрубная эскизная разводка. Пары линий сходятся у каждого прибора.
 function radiatorPipes(){
- const boiler=points.heat[0], radiators=points.heat.filter(p=>p.type==='Радиаторы');
- const [a,l]=radiators,h=radiators.find(p=>p.r===hall2),r=bathroomRadiator;
- const runs=[
- [[boiler.x,boiler.y],[.53,7.12],[4.32,7.12],[4.82,7.12]],
- ...(futureStage?[[[4.82,7.12],[4.82,3.64],[4.82,.59]],
- [[4.82,.59],[l.x,.59],[l.x,l.y]],[[4.82,3.64],[.53,3.64],[.53,.59],[a.x,.59],[a.x,a.y]]]:[]),
- [[.53,7.12],[.53,Math.min(...kitchenRadiators.map(p=>p.y))]],
- ...kitchenRadiators.map(p=>[[.53,p.y],[p.x,p.y]]),[[4.82,7.12],[futureStage?6.83:4.82,7.12],[futureStage?6.83:4.82,h.y],[h.x,h.y]],
- [[4.82,7.12],[4.82,9.13],[6.99,9.13],[6.99,r.y],[r.x,r.y]],
- [[4.32,7.12],[4.32,11.52],[.51,11.52],[.51,Math.min(...bedroomWest.map(p=>p.y))]],
- ...bedroomSouth.map(p=>[[p.x,11.52],[p.x,p.y]]),
- ...bedroomWest.map(p=>[[.51,p.y],[p.x,p.y]])
- ];
- return [['#ff785e',0],['#86aeed',.065]].map(([color,offset])=>{
- const lines=runs.map(nodes=>P('M'+nodes.map(([x,y])=>(x+offset)+' '+(y+offset)).join('L'),color,.032)).join('');
- const ports=radiators.filter(inStage).map(p=>circ(p.x+offset,p.y+offset,.058,color,'#24282c',.012)).join('');
- return lines+ports;
- }).join('');
+ const colors={supply:'#ff785e',return:'#86aeed'};
+ const paths=new Set();
+ for(const pipe of hydraulicModel().pipes){
+  if(!colors[pipe.layer]||pipe.id===heatHeader.name)continue;
+  paths.add(P(floorPlanPath(pipe.coords),colors[pipe.layer],.032));
+ }
+ return [...paths].join('');
 }
 function routes(layer=section){
  if(isWireView())return mode==='iso'?'':wireRoutes(null,false)+(isCableView()&&siteFloorScope()?siteRoutes(): '')+(isGroundView()?outdoorEarthRoute():'');
@@ -1460,6 +1449,7 @@ function detail(){
  else {const socket=section==='electric'?socketByPoint.get(p):null;h+=line('Расположение',p.r)+(socketFacts(socket)?socketCard(socket)+line('Группа','Л'+socket.g):para(p.desc));
  if(p.site)h+=para('От щита по потолку прихожей 2 со спуском внутри у северной стены. Защиту и кабель подобрать до подключения розетки.');
  if(isWireView()&&p!==el[0]&&!p.site)h+=wirePointDetails(p);
+ if(p.name===boilerName)h+=boilerGuide();
  if(p.type==='Радиаторы'&&p!==bathroomRadiator)h+=para('Радиатор куплен. Подача сверху, обратка снизу. Сторону патрубков и габариты сверить с паспортом купленной модели.');
  if(p===kitchenRadiators[0])h+=para(kitchenHeatNote);
  if(p===bathroomRadiator)h+=para('Оба прибора на восточной стене. В эскизе радиатор занимает высоту 15–64 см от пола, полотенцесушитель — 86–186 см. Модель предстоит выбрать с верхней подачей и нижней обраткой. После выбора сверить расположение патрубков по паспорту.')+para('Мощность подберём по зимним теплопотерям ванной. Учтём тепло от пола и полотенцесушителя.')+para('До покупки измерьте свободное место рулеткой и сравните с шириной модели вместе с кранами и термоголовкой. Проверьте доступ к ним со стороны чаши и ванны.');
@@ -1471,7 +1461,7 @@ function detail(){
  h+='</section>'+noteBox();
  }else if(overview){h=card('Паспорт этажа','Планировка',line('Помещения',String(roomsInStage.length))+line('Сумма площадей',fmt(area)+' м²')+line('Габариты','7,35 × '+fmt(houseDepth,2)+' м'))+card('Экспликация','Помещения',roomRows());}
  else {h=card('Система',systems[section][0],line('Точек на плане',String(data.filter(inStage).length))+para(baseFacts[section])+(section==='electric'?'<label class="sr" for="filter">Тип точек</label><select id="filter">'+['Все',...new Set(data.map(p=>p.type))].map(k=>'<option '+(k===filter?'selected':'')+'>'+k+'</option>').join('')+'</select>':''));
- if(section==='heat')h+=card('Отопление','Два контура пола',line('Ванная','≈ '+heatedArea)+line('Прихожая 1','≈ '+fmt(hallFloor.w*hallFloor.h)+' м²')+'<button class="action" data-select="'+points.heat.indexOf(hallLoop)+'">Контур прихожей</button>'+'<button class="action" data-select="'+points.heat.indexOf(bathroomLoop)+'">Контур ванной</button><button class="action" data-select="'+points.heat.indexOf(bathroomRadiator)+'">Показать радиатор</button>');
+ if(section==='heat')h+=card('Кухня','Обвязка котла','<a class="action" href="#heat/0">Два контура и защита котла</a>')+card('Отопление','Два контура пола',line('Ванная','≈ '+heatedArea)+line('Прихожая 1','≈ '+fmt(hallFloor.w*hallFloor.h)+' м²')+'<button class="action" data-select="'+points.heat.indexOf(hallLoop)+'">Контур прихожей</button>'+'<button class="action" data-select="'+points.heat.indexOf(bathroomLoop)+'">Контур ванной</button><button class="action" data-select="'+points.heat.indexOf(bathroomRadiator)+'">Показать радиатор</button>');
  if(section==='water')h+=card('Привязка по плану','Южный ввод',para('Через стену спальни у мольберта, рядом с ванной.')+'<button class="action" data-select="0">Показать на плане</button>');
  h+=card('Исходные данные','К уточнению',para(notes[section]));}
  $('details').innerHTML=h;
@@ -1622,6 +1612,9 @@ const basket=[
  ['sewer','Трубы для стояка и отвода стоков','После замера'],
  ['sewer','Фасонные детали и ревизия','По трассе'],
  ['heat','Двухконтурный котёл','1 шт.',['gas','water']],
+ ['heat','Защита котла и расширительный бак','Сверить комплектацию'],
+ ['heat','Фильтр обратки и отвод сброса','По паспорту котла'],
+ ['heat','Регулирование температуры пола','Подбор по расчёту',['water']],
  ['heat',boughtRadiators,(radiatorCount-1)+' шт.'],
  ['heat',bathRadiatorItem,'1 шт.'],
  ['heat','Коллектор тёплого пола','1 шт. · 2 контура',['water']],
@@ -1669,6 +1662,9 @@ const offers={
  'Фасонные детали и ревизия':['Подбор вместе с трубами','Считать отводы и тройники по согласованной трассе. В Могилёве доступна линейка РосТурПласт.',localSewer],
  'Двухконтурный котёл':['Настенный газовый · подбор мощности','Нужен двухконтурный котёл для верхнего ряда кухни. Сравнение моделей требует расхода горячей воды в ванной, теплопотерь дома и данных по дымоходу.',['КотелОк · Могилёв','https://mogilev.kotelok.by/catalog/gazovye-kotly/dvakontura/']],
  [bathRadiatorItem]:['Предстоит подобрать','На восточной стене под полотенцесушителем. Подбор по теплопотерям ванной и свободному месту с учётом кранов. До выбора модели высоты и габариты на схеме эскизные.'],
+ 'Защита котла и расширительный бак':['После выбора котла','Сверить встроенный бак, клапан, воздухоотводчик и манометр. Отдельный бак оплачивать только при нехватке полезной ёмкости по расчёту.'],
+ 'Фильтр обратки и отвод сброса':['У места котла на кухне','Тип фильтра, арматуру для обслуживания и безопасный отвод от предохранительного клапана согласуйте по паспорту котла.'],
+ 'Регулирование температуры пола':['Для двух петель в прихожей 1','Для эскизной схемы с горячей радиаторной ветвью подобрать узел смешения с насосом, ограничитель температуры и термометр. Сверить комплектность и место в шкафу.'],
  [boughtRadiators]:['Уже куплены','По плану '+(radiatorCount-1)+' шт., в том числе два на кухне и четыре в спальне. Размеры и присоединения уточняются по имеющимся приборам.'],
  'Трубы подачи и обратки радиаторов':[waterGoods.main[0],waterGoods.main[1]+' Обвязку котла согласовать по его паспорту.',waterGoodsLink('main')],
  'Арматура подключения радиаторов':['По патрубкам каждого прибора','По комплекту на прибор. Нужны тип резьбы, сторона подключения и доступ к клапанам.'],
@@ -1711,7 +1707,7 @@ function breakerEstimate(){
 }
 function shopping(){
  const subItems={outlets:['Одинарные розетки','Двойные розеточные блоки','Тройные розеточные блоки','Четырёхместные розеточные блоки','Розетки с защитой от влаги','Выключатели','Электрический полотенцесушитель'],lights:['Светильники и подсветка','Вентилятор ванной'],cables:['Кабель для групповых линий',siteCableItem,'Рычажные соединители WAGO 221','Металлическая гофра для кабеля','Распаечные коробки','Крепёж и вводы для гофры'],panel:['Щит распределительный',...panelSupplies.map(([name])=>name),'Шина PE щита'],ground:[earthKit.name,'Шина PE щита','Кабель для групповых линий']};
- const rows=basket.filter(([system,,,also=[]])=>section==='plan'||system===section||also.includes(section)).filter(([,name])=>section!=='electric'||subItems[electricTab].includes(name)).filter(([k,name])=>section!=='water'||waterTab==='both'||(waterTab==='floor'?(name==='Коллектор тёплого пола'||name==='Труба тёплого пола'):(k==='water'||name==='Двухконтурный котёл')));
+ const rows=basket.filter(([system,,,also=[]])=>section==='plan'||system===section||also.includes(section)).filter(([,name])=>section!=='electric'||subItems[electricTab].includes(name)).filter(([k,name])=>section!=='water'||waterTab==='both'||(waterTab==='floor'?(name==='Коллектор тёплого пола'||name==='Труба тёплого пола'||name==='Регулирование температуры пола'):(k==='water'||name==='Двухконтурный котёл')));
  const count=rows.filter(([,name])=>purchased[name]).length;
  const groupNames=section==='plan'?Object.keys(points):[section];
  $('extra').innerHTML=(section==='electric'&&electricTab==='panel'?breakerEstimate():'')+'<div class="shopping">'+groupNames.map(group=>{

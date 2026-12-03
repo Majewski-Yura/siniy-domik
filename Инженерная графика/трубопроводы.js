@@ -166,16 +166,28 @@ function floorLoopLayout(point){
  const back=[coil.at(-1),at(last,backY),at(backPort,backY),at(backPort,headerY-.04),[backPort,headerY-.04,.72]];
  return {zone,coil,feed,back,coords:[...feed,...coil.slice(1),...back.slice(1)]};
 }
-function floorHeaderMains(){
+// У котла общие патрубки отопления. Ветвь пола отходит ниже сервисной арматуры.
+function boilerHeatingConnection(layer){
  const boiler=points.heat[0];
- // Западная полоса прихожей оставлена под коммуникации вне зоны нагрева.
- return ['supply','return'].map((layer,i)=>{
-  const portX=heatHeader.x-.06,portY=heatHeader.y-i*.04;
-  const stripX=4.74+i*.045,stripY=7.22-i*.035,z=-.175-i*.035;
-  return {layer,coords:[[boiler.x+.10+i*.055,boiler.y,1.15],[boiler.x+.10+i*.055,boiler.y,z],
-   [boiler.x+.10+i*.055,stripY,z],[stripX,stripY,z],[stripX,portY,z],
-   [portX-.04,portY,z],[portX-.04,portY,i?.72:.94],[portX,portY,i?.72:.94]]};
+ return [boiler.x+(layer==='supply'?-.17:.17),boiler.y,boilerBody.bottom];
+}
+function floorMixingLayout(){
+ const {x,y}=heatHeader;
+ return {valve:[x-.24,y,.94],pump:[x-.145,y,.94],sensor:[x-.093,y,.94],tee:[x-.24,y-.04,.72]};
+}
+function floorHeaderMains(){
+ const mix=floorMixingLayout();
+ const mains=['supply','return'].map((layer,i)=>{
+  const port=boilerHeatingConnection(layer),[x,y]=port,sideX=x+(i?.065:-.065);
+  const join=[x,y,.76],stripX=4.74+i*.045,stripY=7.22-i*.035,z=-.175-i*.035;
+  const [mx,my,mz]=i?mix.tee:mix.valve;
+  // Подъём перед водомерной линией, затем поворот к коллектору выше неё.
+  const riseY=my-.15;
+  return {layer,coords:[port,join,[sideX,y,join[2]],[sideX,y,z],[sideX,stripY,z],
+   [stripX,stripY,z],[stripX,riseY,z],[mx-.065,riseY,z],[mx-.065,riseY,mz],[mx-.065,my,mz],[mx,my,mz],[heatHeader.x-.06,my,mz]]};
  });
+ // Обратные трассы в модели перечисляются против потока. Подмес течёт от тройника к клапану.
+ return [...mains,{layer:'return',coords:[mix.valve,[mix.tee[0],mix.valve[1],mix.tee[2]],mix.tee]}];
 }
 function hydraulicModel(){
  const {pipes,nodes}=potableNetwork(),boiler=points.heat[0],stack=points.sewer[0],out=points.sewer[1];
@@ -197,8 +209,8 @@ function hydraulicModel(){
   for(const layer of ['supply','return']){
    const off=layer==='return'?.055:0,z=layer==='return'?.1:.18,port=layer==='return'?.21:.62;
    const vertical=p.west||p.vertical,ax=p.x-(vertical?0:.295+off),ay=p.y-(vertical?.295+off:0);
-   const outlet=boiler.x+(layer==='return'?.17:-.17),end=path.at(-1);
-   add(layer,id,[bb],[[outlet,boiler.y,boilerBody.bottom],[outlet,boiler.y,z],[outlet,path[0][1]+off,z],...path.map(([x,y])=>[x+off,y+off,z]),[ax,end[1]+off,z],[ax,ay,z],[ax,ay,port]],.02);
+   const portAtBoiler=boilerHeatingConnection(layer),outlet=portAtBoiler[0],end=path.at(-1);
+   add(layer,id,[bb],[portAtBoiler,[outlet,boiler.y,.76],[outlet,boiler.y,z],[outlet,path[0][1]+off,z],...path.map(([x,y])=>[x+off,y+off,z]),[ax,end[1]+off,z],[ax,ay,z],[ax,ay,port]],.02);
    node(id,id,layer,xy(p,.45));node(bb,bb,layer,xy(boiler,1.15));
   }
  }
@@ -284,7 +296,7 @@ window.addEventListener('message',e=>{
  const frame=document.getElementById('current-heating');
  if(!frame||frame.contentWindow!==e.source)return;
  if(e.data?.heating==='ready')e.source.postMessage({heating:'model',data:waterSceneData()},'*');
- if(e.data?.heating==='pick')document.getElementById('details').innerHTML=e.data.title?card('Отопление',e.data.title,para(e.data.description)):pipeSelectionInfo();
+ if(e.data?.heating==='pick')document.getElementById('details').innerHTML=e.data.title?card('Отопление',e.data.title,para(e.data.description)+'<a href="#heat/0">Обвязка и защита котла →</a>'):pipeSelectionInfo();
 });
 let flatWaterView=false,waterLabels=true,waterFocusLayer='';
 const isWaterVolume=()=>section==='water'&&mode==='iso'&&!flatWaterView&&!ruler.active;
@@ -299,7 +311,7 @@ function waterSceneData(){
  const radiatorModels=radiators.map((p,i)=>({x:p.x,y:p.y,vertical:!!(p.west||p.vertical),needsSelection:p===bathroomRadiator,room:p.r,number:i+1,
   id:p.r+' · радиатор '+(radiators.filter(r=>r.r===p.r).indexOf(p)+1)}));
  return {radiators:radiatorModels,boilerPoint:[points.heat[0].x,points.heat[0].y,boilerBody.bottom],pipes,nodes:[...nodes.values()].map(n=>({...n,layers:[...n.layers]})),faces,rooms:roomsInStage,north:northEdge,
-  equipment:{floor:[heatHeader.x,heatHeader.y,.94],loops:[bathroomLoop.name,hallLoop.name]},header:waterHeader.name,floorHeader:heatHeader.name,boiler:boilerName,feed:points.water[0].name,colors:pipeLayers,state:waterSceneState()};
+  equipment:{mixing:floorMixingLayout(),floor:[heatHeader.x,heatHeader.y,.94],loops:[bathroomLoop.name,hallLoop.name]},header:waterHeader.name,floorHeader:heatHeader.name,boiler:boilerName,feed:points.water[0].name,colors:pipeLayers,state:waterSceneState()};
 }
 function waterSceneControls(){
  return '<div id="water-controls">'+pipeControls('<label><input type="checkbox" data-water-labels '+(waterLabels?'checked':'')+'>Подписи</label>')+'</div>';

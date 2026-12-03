@@ -127,12 +127,18 @@ function renderCurrentHeating(data,{T,M,reg,boxM,glass,items,root,label,proxies}
  block([x,y-.172,z+.18],.22,.087,.012,0x465560,'heat',id,'Панель котла','Точная модель котла пока не выбрана.','boiler');
  shaft([x,y,z+.72],[x,y,z+.93],.05,0xf7f7f5,id,'Патрубок дымохода','Дальнейшую трассу определяет проект газоснабжения.','boiler');
  for(const off of [-.17,.17]){
+  block([x+off,y,.76],.030,.030,.030,0xc79f63,'heat',id,'Тройник отопления','Радиаторы и узел пола подключены к общей паре под котлом. Высота условная.','boiler');
   shaft([x+off,y,z-.10],[x+off,y,z-.05],.02,0xc79f63,id,'Отсечной кран','Отсечение котла от системы отопления.','boiler',6);
   block([x+off,y-.019,z-.077],.05,.009,.014,off<0?0xd9480f:0x8048c8,'heat',id,'Рукоятка крана','Проверить свободный ход.','boiler');
  }
  block([x+.17,y,z-.22],.05,.079,.055,0x42474a,'heat',id,'Фильтр обратки','Место для обслуживания фильтра перед котлом.','boiler');
  label('Котёл двухконтурный',[x,z+1,y],boiler);
- const c=data.equipment.floor;
+ const c=data.equipment.floor,mix=data.equipment.mixing;
+ for(const [pos,size,color,title,note] of [
+  [mix.valve,.054,0xc79f63,'Трёхходовой смесительный клапан','В эскизе смешивает горячую подачу с обраткой петель.'],
+  [mix.pump,.061,0x52745d,'Насос тёплого пола','Обеспечивает расход через обе петли. Подбор по расчёту.'],
+  [mix.sensor,.030,0xe2aa62,'Ограничитель перегрева','Контролирует смешанную подачу перед коллектором. Исполнение и уставку уточнить.']
+ ])block(pos,size,size,size,color,'heat',data.floorHeader,title,note,'floor');
  for(let i=0;i<2;i++){
   const [fx,fy,fz]=[c[0],c[1]-i*.04,c[2]-i*.22];
   const rail=shaft([fx-.06,fy,fz],[fx+.108,fy,fz],.019,0xafb8bf,data.floorHeader,'Коллектор пола TIM','Две петли: ванная и прихожая 1.','floor');
