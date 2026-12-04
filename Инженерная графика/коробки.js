@@ -137,7 +137,9 @@ function junctionDiagram(box){
  });
  for(const r of runs)if(!futureStage&&r.from===box&&r.to.extension)branches.push({name:'Резерв · '+r.to.name,isolated:true});
  const table=connectors.map(bank=>crimpDrawing(bank.signal,wireSignalColor(bank.signal),bank)).join('');
- return card('Соединения жил',box.name+' · Л'+group,junctionInterior(box,branches,connectors)+
+ const verified=box.name==='РК-11'?para('Проверка КВТ: сочетание 8×2,5 мм² в опубликованной таблице не указано. Сохранены две гильзы на L, две на N и две на PE. Каждая принимает пять жил по 2,5 мм², включая перемычку: по таблице подходит ГМЛ-П 16 (67294), всего 6 шт. Перемычки также принять медными 2,5 мм². Применимость матрицы выбранного пресса, класс и фактические сечения всех жил подтвердить перед монтажом.')+'<a href="https://lib.net.ru/files/posting/guideline___lugs-gmlp.pdf" target="_blank" rel="noopener">Таблица применяемости ГМЛ-П · КВТ</a>':'';
+
+ return card('Соединения жил',box.name+' · Л'+group,verified+junctionInterior(box,branches,connectors)+
  '<details><summary>Состав каждой опрессовки</summary>'+table+'</details>'+
  para('Одна строка соответствует одной жиле в общей гильзе. Серебристым показана гильза, пунктиром — её изоляция. L — фаза, N — нейтраль, PE — защитная жила. Перемычки связывают только соединители одной цепи.')+
  (active.some(n=>n.includes('′')||n.startsWith('T'))?para('L′ обозначает выход выключателя к указанным светильникам. T1 и T2 — две связи проходных выключателей. Питание и управление вентилятором уточняются по его паспорту.'):'')+
