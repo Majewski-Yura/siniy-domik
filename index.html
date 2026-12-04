@@ -19,7 +19,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <div class="app"><aside class="side" id="side"><div class="brand"><span class="mark" id="mark"></span>Синий домик</div><button id="menu" class="mobile" aria-expanded="false">Разделы</button><div class="sidegroup"><div class="eyebrow">Проект</div><nav class="nav" id="projectnav"></nav></div><div class="sidegroup"><div class="eyebrow">Инженерные сети</div><nav class="nav" id="sysnav"></nav></div><div class="foot">СИНИЙ ДОМИК / ВЕРСИЯ 03</div></aside>
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
 <nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
-<script src="Интерьеры/views.js?v=tub-service"></script>
+<script src="Интерьеры/views.js?v=bed-hall-updates"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
 <script src="Инженерная графика/внутри щита.js?v=site-2p5-16a"></script>
@@ -27,7 +27,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/соединения канализации.js?v=joint-support1"></script>
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
 <script src="Инженерная графика/трубопроводы.js?v=bath-floor-north-wc"></script>
-<script src="Инженерная графика/коробки.js?v=south-window-outlet"></script>
+<script src="Инженерная графика/коробки.js?v=bed-hall-updates"></script>
 <script src="Инженерная графика/рукава.js?v=parallel-bends"></script>
 <script src="Инженерная графика/этапы подключения.js?v=fan-east-wall"></script>
 <script src="Инженерная графика/модель проводки.js?v=ceiling-lanes"></script>
@@ -85,6 +85,8 @@ const SOCK = [
  {"r":"Спальня","x":0.3,"y":9.5,"s":"left","t":"double","h":0.3,"g":10,"l":"Общая: пылесос, обогреватель — между окном и кроватью","name":"Розетка для пылесоса у окна спальни"},
  {"r":"Спальня","x":4.4,"y":10.67,"s":"right","t":"single","h":1.2,"g":10,"l":"У мольберта. Блок на восточной стене сбоку от рамы, чтобы к вилке можно было подойти при установленном холсте.","name":"Розетка у мольберта"},
  {"r":"Спальня","x":3.63,"y":11.8,"s":"bottom","t":"single","h":0.7,"g":10,"l":"Обычная одинарная розетка на южной стене на месте прежнего выключателя гирлянды. Центр 70 см от чистого пола, 338 см от юго-западного чистового угла. Постоянное питание Л10. Привязки проектные, до монтажа сверить с подоконником, радиатором и мебелью.","name":"Розетка у южного окна спальни"},
+ {"r":"Спальня","x":0.3,"y":11.1,"s":"left","t":"single","h":0.6,"g":10,"l":"Одинарная розетка за кроватью на западной стене. Проектный центр 60 см от чистого пола, 75 см от юго-западного чистового угла. Проверить зазор для вилки и шнура, положение каркаса кровати и доступ к отключению.","name":"Розетка за кроватью на западной стене"},
+ {"r":"Спальня","x":1.05,"y":7.7,"s":"top","t":"single","h":0.75,"g":10,"l":"Отдельная одинарная розетка над комодом на северной стене. Центр 75 см от чистого пола и 80 см от северо-западного чистового угла — проектные привязки. Розетки телевизора расположены отдельно выше, за подвесным экраном.","name":"Розетка над комодом в спальне"},
  {"r":"Детская Алисы","x":1.25,"y":0.3,"s":"top","t":"double","h":0.6,"g":11,"l":"У кровати: ночник, зарядка","name":"Розетка для ночника у кровати Алисы"},
  {"r":"Детская Алисы","x":2.42,"y":0.3,"s":"top","t":"double","h":0.9,"g":11,"l":"Над письменным столом: лампа, компьютер","name":"Розетка у письменного стола Алисы"},
  {"r":"Детская Алисы","x":0.3,"y":2.7,"s":"left","t":"double","h":0.3,"g":11,"l":"Общая: пылесос, зарядка игрушек","name":"Розетка для пылесоса и игрушек Алисы"},
@@ -95,15 +97,15 @@ const SOCK = [
  {"r":"Детская Лёши","x":7.05,"y":2.75,"s":"right","t":"single","h":0.3,"g":11,"l":"Общая у кровати","name":"Розетка у кровати Лёши для общих нужд"},
  {"r":"Ванная","x":4.75,"y":10.08,"s":"left","t":"ip44","h":1.15,"g":8,"l":"Одинарная розетка для фена на западной стене над северной частью столешницы, сбоку от раковины. Эскиз центра 115 см от чистого пола.","name":"Розетка для фена"},
  {"r":"Ванная","x":4.75,"y":10.14,"s":"left","t":"ip44","h":0.30,"g":9,"l":"Низ западной стены за стиральной машиной. Центр на 30 см от чистого пола, 41 см от северной стены — эскиз. До монтажа сверить зоны ванной, паспорт машины, доступ к отключению и зазор для вилки и шлангов.","name":"Розетка для стиральной машины"},
- {"r":"Прихожая 2","x":4.75,"y":6.83,"s":"left","t":"single","h":0.3,"g":13,"l":"Розетка для пылесоса к югу от арки","name":"Розетка для пылесоса у арки"},
+ {"r":"Прихожая 2","x":4.75,"y":7.0,"s":"left","t":"single","h":0.3,"g":13,"l":"Одинарная хозяйственная розетка на западной стене ближе к южному углу, на новом отмеченном владельцем месте. Проектный центр 30 см от чистого пола, 40 см от юго-западного чистового угла. Проверить зазор до наличника арки и соседнего угла.","name":"Хозяйственная розетка у южного угла прихожей 2"},
  {"r":"Прихожая 2","x":7.05,"y":4.5,"s":"right","t":"single","h":1.8,"g":13,"l":"Роутер в шкафу у северного конца восточной стены","name":"Розетка для роутера"},
  {"r":"Прихожая 1","x":7.05,"y":7.88,"s":"right","t":"single","h":0.3,"g":13,"l":"Сушилка для обуви, у входной двери","name":"Розетка для сушилки обуви"},
  {"r":"Улица","x":entranceFacadeX,"y":entranceSocketY,"s":"right","t":"ip44","h":0.5,"g":13,"facadeRoom":"Прихожая 1","entry":[6.65,entranceSocketY],"l":"Хозяйственная розетка снаружи на восточном фасаде, в 30 см от края дверного проёма со стороны ручки. Постоянное питание Л13. Эскиз 50 см от чистого пола дома. До монтажа измерьте высоту над крыльцом и проверьте защиту от осадков со вставленной вилкой.","name":"Хозяйственная розетка у входной двери"},
  {"r":"Кухня-гостиная","x":4.15,"y":7.35,"s":"bottom","t":"ip44","h":0.5,"g":14,"l":"Питание обогрева ввода воды в соседней с мойкой тумбе. Доступ через дверцу. Длину кабеля и фактическое место ввода сверить на месте.","name":"Розетка для обогрева ввода воды"},
  {"r":"Прихожая 1","x":5.42,"y":9.43,"s":"bottom","t":"ip44","h":0.55,"g":14,"l":"Питание обогрева выпуска в доступном сервисном отсеке прихожей. Длину холодного конца до выпуска сверить по паспорту.","name":"Розетка для обогрева выпуска канализации"}
 ];
-const deskSocket={name:'Розетка для школьного стола в прихожей',r:'Прихожая 2',s:'left',g:13,x:4.75,y:schoolDesk.y+schoolDesk.width*.52,h:.97,t:'quad',
- l:'Школьный стол напротив шкафа. Четыре гнезда над столешницей для лампы, компьютера, монитора и зарядки. Центр блока на 25 см выше столешницы.'};
+const deskSocket={name:'Розетка для школьного стола в прихожей',r:'Прихожая 2',s:'left',g:13,x:4.75,y:schoolDesk.y+schoolDesk.width*.52,h:.30,t:'quad',
+ l:'Школьный стол напротив шкафа. Четыре гнезда под столешницей для лампы, компьютера, монитора и зарядки. Проектный центр блока 30 см от чистого пола. Проверить доступ к вилкам, положение ножек стола и длину шнуров.'};
 const towelSocket={name:'Розетка для полотенцесушителя',r:'Ванная',s:'right',x:7.05,y:bathHeatAxis-.530/2-.10,h:1.15,t:'ip44',g:8,
  l:'Восточная стена ванной, со стороны унитаза. Центр по эскизу в 10 см сбоку от северного края сушилки над радиатором и в 115 см от чистого пола. При скрытом подключении вывод размечают по заводскому шаблону. До разметки измерьте путь штатного шнура до вилки. Электрик должен проверить по паспорту прибора тип подключения, зоны ванной и защиту линии.'};
 const hallGarlands=[];
@@ -557,7 +559,11 @@ function buildHouseSurfaces(){
     else block(.04,t-.02,palette.wood,-.018,.016+j*d/2,.018,d/2-.028);
    }
   }else if(name==='ТВ над столом'){block(1.2,1.80,palette.dark)}
-  else if(name==='Тумба, ТВ'){block(0,.52,palette.wood);block(.58,1.23,palette.dark,.20,.15,w-.40,.06)}
+  else if(name==='Тумба, ТВ'){
+   block(0,.52,palette.wood);
+   block(1.39,1.67,palette.base,.55,-.045,.45,.025);
+   block(1.20,1.85,palette.dark,.20,-.03,w-.40,.055);
+  }
   else if(name==='Мольберт'){
    for(const r of easelParts(x,y,w,d)){
     prism([[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.d],[r.x,r.y+r.d]],r.z,r.top,palette[r.material],r.lean);
@@ -2218,7 +2224,7 @@ function visualization(){
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
  return '<div class="viewbar interiorbar"><label for="visual-room">Помещение</label><select id="visual-room"><option value="-1">Весь дом</option>'+mapRooms((r,i)=>'<option value="'+i+'" '+(room===i?'selected':'')+'>'+esc(typ(r.n))+'</option>').join('')+'</select>'+(room>=0?'<span>Высота '+fmt(roomCeiling(ROOMS[room]),2)+' м</span>':'')+toggle+'</div>'+studioBar()+
- '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+(room===6||room===-1?'?v=tub-service':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
+ '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+([3,4,-1].includes(room)?'?v=bed-hall-updates':room===6?'?v=tub-service':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
 }
 function selectInteriorRoom(i){
  interiorWall=null;visualRoom=i;selected=section==='plan'&&i>=0?i:null;history.replaceState(null,'',modeHash());render();$('visual-room').focus({preventScroll:true});
@@ -2313,6 +2319,12 @@ function wallView(){
     drawing+='<polygon points="'+poly.map(pt=>pt.join(',')).join(' ')+'" fill="'+(q.material==='dark'?'#343638':'#a18a68')+'" stroke="#645643" stroke-width=".008"/>';
    }
    caption.push(n);return;
+  }
+  if(n==='Тумба, ТВ'){
+   drawing+=R(c-w/2,floor-.52,w,.52,'#a6987d','#c7baa3',.012);
+   drawing+=R(c-w/2+.20,floor-1.85,w-.40,.65,'#252c2e','#6d7f82',.012,.015);
+   caption.push('Телевизор на настенном кронштейне, экран по эскизу 120–185 см от пола');
+   return;
   }
   const width=horizontal?w:h,high=n==='Холод.'?1.82:n==='ТВ над столом'?1.8:n==='Шкаф'?1.95:n.includes('Кровать')?.49:n==='Ванна'?.57:n==='Унитаз'?.43:n==='Столешница'?.88:.82;
   const low=n==='ТВ над столом'?1.2:n==='Столешница'?.83:n==='Унитаз'?.08:0;
