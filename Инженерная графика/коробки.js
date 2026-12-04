@@ -27,7 +27,7 @@ function deviceConnections(p){
   const terminal=n=>{
    if(n==='N')return 'Нейтраль';
    if(n==='PE')return socket?'Защитный контакт':'Защитная жила¹';
-   if(n==='L')return lamp?.t==='fan'?'Постоянное питание²':sw?'Питание выключателя':'Питание';
+   if(n==='L')return lamp?.localSwitch?'Постоянная фаза к бра':lamp?.t==='fan'?'Постоянное питание²':sw?'Питание выключателя':'Питание';
    if(n.startsWith('T'))return 'Связь проходной пары';
    return pair?(sw?'Выход на розетку':'Фаза от выключателя'):sw?'Выход на освещение':lamp?.t==='fan'?'Управление²':'Питание от выключателя';
   };
@@ -46,7 +46,8 @@ function deviceConnections(p){
     para('В глубокой монтажной коробке верхней розетки постоянная фаза L проходит на нижний выключатель. Обратно к фазному контакту розетки приходит переключаемая фаза L′. Нейтраль N и защитную жилу PE розетка получает от своей группы. Электрик подбирает выключатель по току розеточной линии и проверяет маркировку жил.');
   }else if(sw)body+=line('Управляет',sw.to.map(id=>id+' · '+el[1+SOCK.length+LIGHT.findIndex(l=>l.id===id)].name).join(', '));
   if(lamp?.detail)body+=para(lamp.detail);
-  if(lamp)body+=line('Управление',SW.flatMap((s,i)=>s.to.includes(lamp.id)?[switchPoints[i].name+' · '+s.r]:[]).join(', ')||'По паспорту прибора');
+  if(lamp?.localSwitch)body+=line('Управление','Встроенный шнурковый выключатель на бра');
+  else if(lamp)body+=line('Управление',SW.flatMap((s,i)=>s.to.includes(lamp.id)?[switchPoints[i].name+' · '+s.r]:[]).join(', ')||'По паспорту прибора');
   if(sw||lamp)body+=para('¹ PE подключают к предусмотренному защитному контакту прибора класса I. У изделия класса II жилу изолируют отдельно. Обозначения клемм и схема драйвера зависят от модели.');
   if(lamp?.t==='fan')body+=para('² Постоянная фаза и управляющий вход предусмотрены на эскизе для варианта с таймером. Сверьте исполнение вентилятора.');
   return card('Группа Л'+group,'Связи в точке',body);
@@ -98,7 +99,7 @@ function circuitTerminals(group,runs){
  for(const {to} of runs){
   if(to.type==='Распаечные коробки'||to.type==='Выключатели')continue;
   const n=el.indexOf(to)-1-SOCK.length,light=LIGHT[n];
-  if(light&&n>=0){terminal('L′ '+lightSignal(light.id),to);if(light.t==='fan')terminal('L',to)}
+  if(light&&n>=0){terminal(light.localSwitch?'L':'L′ '+lightSignal(light.id),to);if(light.t==='fan')terminal('L',to)}
   else if(garlandPairs.has(to))terminal('L′ '+garlandPairs.get(to).s.garland,to);
   else terminal('L',to);
   terminal('N',to);terminal('PE',to);
