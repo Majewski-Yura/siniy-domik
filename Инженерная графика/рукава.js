@@ -73,9 +73,9 @@ function sleeveLayout(){
   band.sort((a,b)=>a.low-b.low||b.high-a.high);
   let lanes=[],group=[],end=-Infinity;
   function finish(){
-   const total=lanes.reduce((v,l)=>v+l.width+.010,0)-.010;
+   const total=lanes.reduce((v,l)=>v+l.width+sleeveGap,0)-sleeveGap;
    let cursor=-total/2;
-   for(const lane of lanes){for(const e of lane.edges)e.offset=cursor+lane.width/2;cursor+=lane.width+.010}
+   for(const lane of lanes){for(const e of lane.edges)e.offset=cursor+lane.width/2;cursor+=lane.width+sleeveGap}
    lanes=[];group=[];
   }
   for(const e of band){
@@ -137,12 +137,11 @@ function sleeveLayout(){
  sleeveCache={key,runs};return runs;
 }
 function laneOffset(e,v){
- const t=Math.max(0,Math.min(1,Math.min(v-e.low,e.high-v)/Math.max(.12,Math.abs(e.offset)*3)));
- let offset=e.offset*t*t*(3-2*t);
- if(e.startShift||e.endShift){
-  const j=e.axis===0?1:0;
-  offset+=(e.startShift?.[j]||0)*endWeight(e,v,e.start)+(e.endShift?.[j]||0)*endWeight(e,v,e.end);
- }
+ // Выход из дуги продолжает свою дорожку без бокового качания. Только у
+ // неподвижного ввода или при смене дорожки нужен плавный переход.
+ const j=e.axis===0?1:0, lane=e.offset||0;
+ let offset=lane+((e.startShift?.[j]||0)-lane)*endWeight(e,v,e.start)
+                +((e.endShift?.[j]||0)-lane)*endWeight(e,v,e.end);
  for(const b of e.bypasses||[]){
   const d=Math.abs(v-b.at),u=Math.max(0,Math.min(1,(b.width-d)/(b.width-.07)));
   offset+=b.shift*u*u*(3-2*u);

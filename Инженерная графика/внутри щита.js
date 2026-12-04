@@ -7,7 +7,8 @@ const cabinetSpec={
 };
 // Доли ширины и глубины верхней стенки относительно её центра.
 function cabinetEntryOffset(id){
- const order=[1,3,5,6,7,11,2,10,8,9,17,13,14,15,16];
+ // Северные, западные и южные выходы собраны со стороны своих потолочных рядов.
+ const order=[16,1,8,11,10,17,2,13,9,6,15,7,14,3,5];
  const index=order.indexOf(id),row=index%2,count=8;
  const offset=(Math.floor(index/2)+.5)/count-.5;
  return [(18+offset*(cabinetSpec.width-64))/cabinetSpec.width,row?.25:-.25];
