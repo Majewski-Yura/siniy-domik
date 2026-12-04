@@ -278,12 +278,19 @@ function boxAssembly(box,branches,banks){
   const [cx,cy]=center(i),n=bank.leads.length,width=slotWidth(n),top=cy-9.3,left=cx-width/2;
   const bottom=top+18.6;
   obstacles.push([left-1.7,top-6.5,left+width+1.7,bottom+1.7]);
-  bodies.push('<g>'+R(left-1,top-1,width+2,20.6,'#dde6df','#83998c',.45,2)+R(left,top+2,width,13.5,'#bec8c9','#64797d',.6,2)+P('M'+(left+2)+' '+(top+6)+'h'+(width-4),'#edf3f3',1)+R(cx-2,top+3,4,11,'#91a0a4','#66787b',.3,.7)+'</g>');
+  // Жилы входят общим пучком в один торец трубчатой гильзы.
+  const mouth=top+15,bodyWidth=Math.max(7,3+n*1.2);
   for(let k=0;k<n;k++){
-   const x=cx+(k-(n-1)/2)*5.6;
-   bodies.push(P('M'+x+' '+bottom+'v-3',wireSignalColor(bank.signal),1.65)+(bank.signal==='PE'?P('M'+x+' '+bottom+'v-3','#f4d145',.8,'1.2 1'):''));
+   const x=cx+(k-(n-1)/2)*5.6,entry=cx+(k-(n-1)/2)*1.25;
+   const fan='M'+x+' '+bottom+'Q'+x+' '+(bottom-2)+' '+entry+' '+mouth+'V'+(top+11);
+   bodies.push(P(fan,wireSignalColor(bank.signal),1.3)+(bank.signal==='PE'?P(fan,'#f4d145',.65,'1.2 1'):''));
    targets.set(bank.id+'/'+k,[x,bottom]);
   }
+  bodies.push('<g data-crimp-sleeve="'+bank.id+'">'+R(cx-bodyWidth/2-1.3,top-2,bodyWidth+2.6,19,'#d6e6df','#8aa69b',.45,3)+
+   R(cx-bodyWidth/2,top,bodyWidth,13,'#aab8ba','#62777c',.6,2)+
+   P('M'+(cx-bodyWidth/2+1.3)+' '+(top+2)+'v9','#edf5f5',1)+
+   '<path d="M'+(cx-bodyWidth/2)+' '+(top+5)+'l2 1.5v2l-2 1.5m'+bodyWidth+' -5l-2 1.5v2l2 1.5" fill="none" stroke="#61757b" stroke-width=".65"/>'+
+   '<ellipse cx="'+cx+'" cy="'+(top+13)+'" rx="'+(bodyWidth/2)+'" ry="1" fill="#52656b" stroke="#cbd9d9" stroke-width=".4"/></g>');
   faces.push(T(cx,top-1.6,'Г'+bank.id+' · '+bank.signal.split(' ')[0],4.1,ink));
   refs.push('Г'+bank.id+' · '+bank.signal+' · '+n+' жил · ГМЛ-П (типоразмер уточнить)');
  }
@@ -389,10 +396,22 @@ function junctionConnectionScheme(box,branches,banks){
  });
  for(const pos of positions){
   const {bank,y,slots}=pos;
-  bodies+=label(267,y-3,'Г'+bank.id+' · '+bank.signal,9.5,'#f0e6d6')+R(portX-3,y+1,54,slots*10+11,'#293e38','#9db6a6',.7,5)+R(portX,y+4,48,slots*10+5,'#aab8ba','#e1ebeb',1.2,3);
+  const cy=y+12+(slots-1)*5;
+  bodies+=label(267,y-3,'Г'+bank.id+' · '+bank.signal,9.5,'#f0e6d6');
+  for(let k=0;k<slots;k++){
+   const py=portY(pos,k),entry=cy+(k-(slots-1)/2)*1.6;
+   const fan='M'+portX+' '+py+'C'+(portX+10)+' '+py+' '+(portX+16)+' '+entry+' '+(portX+26)+' '+entry;
+   bodies+=P(fan,wireSignalColor(bank.signal),2.1)+(bank.signal==='PE'?P(fan,'#ffe37e',.9,'3 2'):'')+
+    label(portX-6,py+2.5,String(k+1),7,'#dce5e6');
+  }
+  bodies+='<g data-crimp-sleeve="'+bank.id+'">'+R(portX+19,cy-8,41,16,'#304a42','#97b4a7',.7,6)+
+   R(portX+23,cy-6,31,12,'#a4b5b9','#e0eeee',.9,4)+
+   P('M'+(portX+29)+' '+(cy-4)+'h17','#f4ffff',1.2)+
+   '<path d="M'+(portX+36)+' '+(cy-6)+'l-2 3v6l2 3m8 -12l2 3v6l-2 3" fill="none" stroke="#60787e" stroke-width="1"/>'+
+   '<ellipse cx="'+(portX+23)+'" cy="'+cy+'" rx="1.6" ry="5" fill="#4e666c" stroke="#ccdede" stroke-width=".6"/></g>';
   for(let k=0;k<slots;k++){
    const py=portY(pos,k),lead=bank.leads[k];
-   bodies+=circ(portX,py,2.5,'#222b30',lead?wireSignalColor(bank.signal):'#6c7980',1)+P('M'+(portX+9)+' '+py+'h12','#e6f0f0',1.4)+label(portX+32,py+2.7,String(k+1),8,'#e8eeee');
+
    if(lead?.startsWith('Перемычка к W')){
     const next=positions.find(p=>p.bank.id===Number(lead.split('W').pop()));
     const j=next.bank.leads.indexOf('Перемычка от W'+bank.id),ey=portY(next,j);
