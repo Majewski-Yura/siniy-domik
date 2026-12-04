@@ -8,10 +8,13 @@ document.addEventListener('keydown',e=>{
  }
 },true);
 function connectionMethodGuide(){
- return para('Для ответвлений новых медных жил в доступных распаечных коробках выбраны рычажные WAGO 221. Для каждой электрически общей группы жил нужен отдельный соединитель. Все гнёзда одного соединителя связаны между собой. Фаза, нейтраль и защитный проводник получают отдельные соединители. Нейтрали разных дифавтоматов держат раздельно.')+
- para('Артикул выбирают по числу и типу жил, их сечению и расчётному току. На каждое гнездо приходится одна жила. Для установки понадобятся стриппер и маркировка. Длину зачистки проверяют на корпусе или в паспорте выбранного соединителя.')+
- para('На розетках, выключателях, светильниках и в автоматах используют штатные клеммы по паспорту аппарата. Для гибкой жилы на клемме щита может потребоваться наконечник НШВИ — его выбирают по паспорту клеммы. Л17 от щита до фасада предусмотрена цельным кабелем. Соединения на фасаде размещают в корпусе с защитой, соответствующей воде и условиям установки.')+
- '<a href="https://www.wago.com/gb/products/electrical-interconnections/discover-installation-terminal-blocks-and-connectors/221" target="_blank" rel="noopener">Соединители WAGO 221 ↗</a>';
+ return para('Для соединений медных жил в коробках принята опрессовка гильзами ГМЛ-П — медными лужёными гильзами для параллельного соединения. Каждая цепь L, N, PE и каждый управляющий сигнал получают свою гильзу. Нейтрали разных дифавтоматов соединяют раздельно.')+
+ para('Для шестигранного обжима выбран кандидат КВТ ПГРс-70М, арт. 106482, диапазон 4–70 мм². Совместимость конкретных матриц с ГМЛ-П подтвердить по паспорту до закупки. Матрицу выбирают по таблице изготовителя гильзы и пресса. Типоразмер ГМЛ-П уточняют по сочетанию числа, сечений и класса жил, а не только по их сумме. Перед закупкой электрик сверяет каждое соединение с таблицей применимости.')+
+ para('Оставьте на каждом конце кабеля в коробке предварительно 25 см от внутреннего края ввода. Это запас на разделку, укладку и ремонт, включённый в раскрой. После первоначального подключения оставьте на каждой жиле свободную ремонтную петлю не менее 10 см сверх кратчайшего подхода к гильзе. Длины проектные: проверьте образец, радиусы изгиба и закрытие крышки. Петли на рисунке условные, по масштабу их длину не измеряют.')+
+ para('Последовательность: обесточить линию и проверить двухполюсным указателем, подписать кабели, отмерить запас, надеть изоляционные трубки, снять изоляцию по длине и технологии выбранной гильзы без повреждения меди. Собрать жилы по схеме, опрессовать подходящей матрицей полным циклом. Изолировать всё открытое соединение, включая свободный торец, системой с требуемым напряжением изоляции. Для термоусадки используйте регулируемый фен. Число и места обжимов, длину зачистки и усадку берут из документации конкретных изделий.')+
+ para('До закрытия проверить маркировку, отсутствие оголённой меди, удержание каждой жилы и отсутствие давления крышки на соединения. Электрик проверяет непрерывность PE, сопротивление изоляции и защиту линии. Для ремонта гильзу срезают, жилы зачищают заново и опрессовывают новой гильзой. Коробки должны оставаться доступными.')+
+ para('На приборах и аппаратах щита остаются штатные клеммы по паспорту. Наконечники НШВИ для гибких жил подбирают отдельно по клеммам оборудования.')+
+ '<a href="https://kvt.su/prod/cable-lugs/cu/gmlp/" target="_blank" rel="noopener">Гильзы ГМЛ-П · данные изготовителя</a>';
 }
 function deviceConnections(p){
  const socket=socketByPoint.get(p),sw=SW[switchPoints.indexOf(p)],lamp=LIGHT[el.indexOf(p)-1-SOCK.length];
@@ -29,7 +32,7 @@ function deviceConnections(p){
    return pair?(sw?'Выход на розетку':'Фаза от выключателя'):sw?'Выход на освещение':lamp?.t==='fan'?'Управление²':'Питание от выключателя';
   };
   let body=line('Кабель приходит от',source?.name||'Уточнить по трассе');
-  if(source?.type==='Распаечные коробки')body+='<button type="button" class="action" data-connection-box="'+el.indexOf(source)+'">Соединители WAGO в '+esc(source.name)+'</button>';
+  if(source?.type==='Распаечные коробки')body+='<button type="button" class="action" data-connection-box="'+el.indexOf(source)+'">Гильзы в '+esc(source.name)+'</button>';
   const rows=signals.map((n,i)=>{
    const y=18+26*i,color=n==='PE'?'#71cc92':n==='N'?'#74baff':n==='L'?'#db9561':'#e2bc70';
    return T(5,y+3,n,11,color).replace('text-anchor="middle"','text-anchor="start"')+P('M83 '+y+'h43',color,2.8)+(n==='PE'?P('M83 '+y+'h43','#ffdc68',1.3,'4 3'):'')+circ(129,y,3,'#263038',color,1.6)+T(141,y+3,terminal(n),10,'#dfe7eb').replace('text-anchor="middle"','text-anchor="start"');
@@ -133,10 +136,10 @@ function junctionDiagram(box){
   return banks.map(bank=>({...bank,signal}));
  });
  for(const r of runs)if(!futureStage&&r.from===box&&r.to.extension)branches.push({name:'Резерв · '+r.to.name,isolated:true});
- const table=connectors.map(bank=>wagoDrawing(bank.signal,wireSignalColor(bank.signal),bank)).join('');
+ const table=connectors.map(bank=>crimpDrawing(bank.signal,wireSignalColor(bank.signal),bank)).join('');
  return card('Соединения жил',box.name+' · Л'+group,junctionInterior(box,branches,connectors)+
- '<details><summary>Гнёзда и артикулы соединителей</summary>'+table+'</details>'+
- para('Одна строка соответствует одной жиле и одному гнезду. Оранжевым показаны рычаги. L — фаза, N — нейтраль, PE — защитная жила. Перемычки связывают только соединители одной цепи.')+
+ '<details><summary>Состав каждой опрессовки</summary>'+table+'</details>'+
+ para('Одна строка соответствует одной жиле в общей гильзе. Серебристым показана гильза, пунктиром — её изоляция. L — фаза, N — нейтраль, PE — защитная жила. Перемычки связывают только соединители одной цепи.')+
  (active.some(n=>n.includes('′')||n.startsWith('T'))?para('L′ обозначает выход выключателя к указанным светильникам. T1 и T2 — две связи проходных выключателей. Питание и управление вентилятором уточняются по его паспорту.'):'')+
  (!futureStage&&runs.some(r=>r.from===box&&r.to.extension)?para('От этой коробки проложен отдельный резервный кабель освещения к РК-19. До пристройки его жилы изолированы отдельно от рабочих соединений спальни.'):'')+
  para('Это функциональный эскиз. Способ соединения, число жил в кабеле и допустимую комплектацию зажимов уточняют до монтажа.'));
@@ -265,24 +268,24 @@ function boxAssembly(box,branches,banks){
  const {w,h,holes,ids}=fit,margin=24,ink='#243941',orange='#f18832';
  const targets=new Map(),bodies=[],faces=[],refs=[],leads=[],obstacles=[];
  const count=banks.length+branches.filter(b=>b.isolated).length;
- const slotWidth=n=>({2:13.1,3:18.7,5:30})[n];
- const widest=Math.max(18,...banks.map(b=>slotWidth(connectorSlots(b.leads.length))));
+ const slotWidth=n=>Math.max(13,8+(n-1)*5.6);
+ const widest=Math.max(18,...banks.map(b=>slotWidth(b.leads.length)));
  const cols=Math.max(1,Math.min(count,4,Math.floor((w-30)/(widest+4))));
  const rows=Math.max(1,Math.ceil(count/cols));
  const center=i=>[18+(i%cols+.5)*(w-36)/cols,18+(Math.floor(i/cols)+.5)*(h-36)/rows];
  const groupWire=(id,path,signal)=>'<g data-box-cable="'+id+'">'+P(path,'#475456',2.1)+P(path,wireSignalColor(signal),1.65)+(signal==='PE'?P(path,'#f4d145',.9,'2 1.5'):'')+'</g>';
  for(const [i,bank] of banks.entries()){
-  const [cx,cy]=center(i),n=connectorSlots(bank.leads.length),width=slotWidth(n),top=cy-9.3,left=cx-width/2;
+  const [cx,cy]=center(i),n=bank.leads.length,width=slotWidth(n),top=cy-9.3,left=cx-width/2;
   const bottom=top+18.6;
   obstacles.push([left-1.7,top-6.5,left+width+1.7,bottom+1.7]);
-  bodies.push(R(left+.8,top+1,width,18.6,'#aeb7b4','none',0,1.5)+R(left,top,width,18.6,'#d9e1dd','#52625f',.65,1.4));
-  for(let k=0;k<n;k++){const x=cx+(k-(n-1)/2)*5.6;
-   bodies.push(R(x-2.1,top+1.3,4.2,11.3,orange,'#995322',.32,.7)+P('M'+(x-1.15)+' '+(top+3)+'h2.3','#ffd49c',.7)+R(x-1.55,top+13.6,3.1,4.7,'#586764','#889692',.35,.65));
-   if(bank.leads[k])bodies.push(P('M'+x+' '+bottom+'v-2.8',wireSignalColor(bank.signal),1.65)+(bank.signal==='PE'?P('M'+x+' '+bottom+'v-2.8','#f4d145',.8,'1.2 1'):''));
+  bodies.push('<g>'+R(left-1,top-1,width+2,20.6,'#dde6df','#83998c',.45,2)+R(left,top+2,width,13.5,'#bec8c9','#64797d',.6,2)+P('M'+(left+2)+' '+(top+6)+'h'+(width-4),'#edf3f3',1)+R(cx-2,top+3,4,11,'#91a0a4','#66787b',.3,.7)+'</g>');
+  for(let k=0;k<n;k++){
+   const x=cx+(k-(n-1)/2)*5.6;
+   bodies.push(P('M'+x+' '+bottom+'v-3',wireSignalColor(bank.signal),1.65)+(bank.signal==='PE'?P('M'+x+' '+bottom+'v-3','#f4d145',.8,'1.2 1'):''));
    targets.set(bank.id+'/'+k,[x,bottom]);
   }
-  faces.push(T(cx,top-1.6,'W'+bank.id+' · '+bank.signal.split(' ')[0],4.1,ink));
-  refs.push('W'+bank.id+' · '+bank.signal+' · 221-41'+n);
+  faces.push(T(cx,top-1.6,'Г'+bank.id+' · '+bank.signal.split(' ')[0],4.1,ink));
+  refs.push('Г'+bank.id+' · '+bank.signal+' · '+n+' жил · ГМЛ-П (типоразмер уточнить)');
  }
  const seen=new Map();
  for(const bank of banks)bank.leads.forEach((lead,k)=>{
@@ -316,7 +319,11 @@ function boxAssembly(box,branches,banks){
   obstacles.push([x-5.5,y-5.5,x+5.5,y+5.5]);
  }
  const layout=routeBoxLeads(w,h,obstacles,leads);
- const wires=layout.map(l=>groupWire(l.id,roundedBoxPath(l.vertices),l.signal));
+ const wires=layout.map(l=>{
+  const [x,y]=l.start,offset=l.signal==='PE'?3:l.signal==='N'?0:-3;
+  const loop='M'+x+' '+y+'v'+(7+offset)+'q0 3 3 3h5q3 0 3 -3v-4q0 -3 -3 -3h-5q-3 0 -3 3';
+  return groupWire(l.id,loop,l.signal)+groupWire(l.id,roundedBoxPath(l.vertices),l.signal);
+ });
  const ports=[];
  holes.forEach((p,i)=>{
   const j=ids.indexOf(i),hor=p.nx!==0;
@@ -341,14 +348,14 @@ function junctionInterior(box,branches,banks){
  if(!a)return '<section class="junction-inside"><h3>Схема соединений</h3>'+filter+scheme+key+'</section>';
  const m=a.model;
  const buttons='<div class="box-views" role="group" aria-label="Вид коробки"><button type="button" data-box-view="case" aria-pressed="true">Раскладка в корпусе</button><button type="button" data-box-view="scheme" aria-pressed="false">Схема соединений</button></div>';
- const physical='<div data-box-drawing="case">'+para(Math.max(m.w,m.h)+' × '+Math.min(m.w,m.h)+' × '+m.d+' мм · вид со снятой крышкой, север сверху.')+a.svg+para(a.refs.join(' / '))+'<a href="https://www.ozon.by/search/?text='+encodeURIComponent("Greenel "+m.sku)+'" target="_blank" rel="noopener">Найти Greenel '+m.sku+' на Ozon</a>'+para('Поиск по точному артикулу. Прямая карточка, цена и доставка в Беларусь пока не подтверждены.')+para('Раскладка в масштабе корпуса. Проверьте посадку вводной муфты, изгибы и доступ к рычагам на образце. Крышка должна быть доступна после зашивки.')+'</div>';
+ const physical='<div data-box-drawing="case">'+para(Math.max(m.w,m.h)+' × '+Math.min(m.w,m.h)+' × '+m.d+' мм · вид со снятой крышкой, север сверху.')+a.svg+para('Ремонтные петли показаны условно. Запас — 25 см кабеля на каждый конец в коробке; после сборки не менее 10 см свободной жилы сверх подхода. Изоляция гильзы показана раскрытой для чтения схемы.')+para(a.refs.join(' / '))+'<a href="https://www.ozon.by/search/?text='+encodeURIComponent("Greenel "+m.sku)+'" target="_blank" rel="noopener">Найти Greenel '+m.sku+' на Ozon</a>'+para('Поиск по точному артикулу. Прямая карточка, цена и доставка в Беларусь пока не подтверждены.')+para('Габарит корпуса в масштабе. Гильзы, изоляция и ремонтные петли показаны условно. Проверка вместимости с реальным запасом жил ещё требуется. Проверьте посадку вводной муфты, изгибы и доступ к гильзам и ремонтным петлям на образце. Крышка должна быть доступна после зашивки.')+'</div>';
  return '<section class="junction-inside"><h3>'+box.name+' · Greenel '+m.sku+'</h3>'+buttons+filter+physical+'<div data-box-drawing="scheme" hidden>'+scheme+'</div>'+key+'</section>';
 }
 function junctionConnectionScheme(box,branches,banks){
  const margin=23,portX=242,isolated=branches.filter(b=>b.isolated);
  let nextY=31;
  const positions=banks.map(bank=>{
-  const slots=connectorSlots(bank.leads.length),y=nextY;
+  const slots=bank.leads.length,y=nextY;
   nextY+=slots*10+29;return {bank,slots,y};
  });
  const capStart=nextY+4,height=Math.max(nextY+isolated.length*50+18,branches.length*45+42,120);
@@ -382,10 +389,10 @@ function junctionConnectionScheme(box,branches,banks){
  });
  for(const pos of positions){
   const {bank,y,slots}=pos;
-  bodies+=label(267,y-3,'W'+bank.id+' · '+bank.signal,9.5,'#f0e6d6')+R(portX,y+4,48,slots*10+5,'#47545a','#a5b3b7',1.2,3);
+  bodies+=label(267,y-3,'Г'+bank.id+' · '+bank.signal,9.5,'#f0e6d6')+R(portX-3,y+1,54,slots*10+11,'#293e38','#9db6a6',.7,5)+R(portX,y+4,48,slots*10+5,'#aab8ba','#e1ebeb',1.2,3);
   for(let k=0;k<slots;k++){
    const py=portY(pos,k),lead=bank.leads[k];
-   bodies+=circ(portX,py,2.5,'#222b30',lead?wireSignalColor(bank.signal):'#6c7980',1)+R(portX+8,py-3,10,6,'#e58c42','#ffbc7b',.6,1.2)+label(portX+32,py+2.7,String(k+1),8,'#e8eeee');
+   bodies+=circ(portX,py,2.5,'#222b30',lead?wireSignalColor(bank.signal):'#6c7980',1)+P('M'+(portX+9)+' '+py+'h12','#e6f0f0',1.4)+label(portX+32,py+2.7,String(k+1),8,'#e8eeee');
    if(lead?.startsWith('Перемычка к W')){
     const next=positions.find(p=>p.bank.id===Number(lead.split('W').pop()));
     const j=next.bank.leads.indexOf('Перемычка от W'+bank.id),ey=portY(next,j);
@@ -409,23 +416,7 @@ document.addEventListener('change',e=>{
  const value=e.target.value;
  for(const part of e.target.closest('.junction-inside').querySelectorAll('[data-box-cable]'))part.style.opacity=value==='all'||part.dataset.boxCable===value?'1':'.15';
 });
-function wagoDrawing(signal,color,bank){
- const n=bank.leads.length,slots=connectorSlots(n),sku='221-41'+slots;
- const labels=Array.from({length:slots},(_,i)=>{
-  const lines=[''];
-  for(const word of typ(bank.leads[i]||'Свободно').split(' ')){
-   const last=lines.length-1,joined=lines[last]?lines[last]+' '+word:word;
-   if(lines[last]&&joined.length>27)lines.push(word);else lines[last]=joined;
-  }
-  return lines;
- });
- const heights=labels.map(lines=>Math.max(19,lines.length*12+4));
- const h=heights.reduce((sum,height)=>sum+height,12);let top=6;
- const rows=Array.from({length:slots},(_,i)=>{
-  const y=top+heights[i]/2,name=bank.leads[i];top+=heights[i];
-  const wire=name?P('M9 '+y+'H41',color,2.6)+(signal==='PE'?P('M9 '+y+'H41','#ffdf76',1,'4 3'):''):'';
-  return wire+circ(40,y,3.3,'#242b30',name?color:'#73818a',1.3)+R(52,y-5,16,10,'#ef954a','#ffbf82',.8,2)+T(80,y+3,String(i+1),9,'#fff')+
-   '<text x="102" y="'+(y+3)+'" font-family="system-ui" font-size="10" fill="'+(name?'#e5ecef':'#a4afb5')+'">'+labels[i].map((part,k)=>'<tspan x="102" y="'+(y+3+12*(k-(labels[i].length-1)/2))+'">'+esc(part)+'</tspan>').join('')+'</text>';
- }).join('');
- return '<div class="wago-bank" data-wago="'+sku+'" data-signal="'+esc(signal)+'"><div><b>W'+bank.id+' · '+esc(signal)+'</b> <a target="_blank" rel="noopener" href="https://www.wago.com/global/p/'+sku+'">WAGO '+sku+'</a></div><svg width="100%" viewBox="0 0 280 '+h+'" role="img" aria-label="'+esc('W'+bank.id+' · '+signal+', занято '+n+' из '+slots)+'">'+R(33,4,56,h-7,'#415057','#a4b2b8',1.3,4)+rows+'</svg></div>';
+function crimpDrawing(signal,color,bank){
+ const rows=bank.leads.map((name,i)=>'<div>'+line('Жила '+(i+1),name.replace(/W(\d+)/g,'Г$1'))+'</div>').join('');
+ return '<div class="wago-bank" data-crimp="'+bank.id+'"><b>Г'+bank.id+' · '+esc(signal)+'</b>'+para(bank.leads.length+' жил в одной гильзе ГМЛ-П. Типоразмер и матрицу подтвердить по составу жил и таблице КВТ.')+rows+'</div>';
 }

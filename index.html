@@ -27,7 +27,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/соединения канализации.js?v=joint-support1"></script>
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
 <script src="Инженерная графика/трубопроводы.js?v=bath-floor-north-wc"></script>
-<script src="Инженерная графика/коробки.js?v=box-links-2"></script>
+<script src="Инженерная графика/коробки.js?v=crimp-loops-1"></script>
 <script src="Инженерная графика/рукава.js?v=parallel-bends"></script>
 <script src="Инженерная графика/этапы подключения.js?v=fan-east-wall"></script>
 <script src="Инженерная графика/модель проводки.js?v=ceiling-lanes"></script>
@@ -1237,7 +1237,7 @@ function junctionMark(p,x,y){
  const i=el.indexOf(p),group=deviceGroups.get(p)[0],ink=isGroundView()?'#79ead4':circuitColors[group];
  const fitted=futureStage||!p.extension;
  const leverMark=fitted?R(x-.045,y+.052,.09,.021,'#efa05e','none',0,.008):'';
- return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(p.name+' · Л'+group+' · '+p.r+(fitted?' · WAGO 221':''))+'</title>'+R(x-.12,y-.10,.24,.20,'#20282b',selected===i?'#fff':ink,.018,.022)+T(x,y+.032,'Л'+group,.092,ink)+leverMark+'<g stroke="#202529" stroke-width=".035" stroke-linejoin="round" paint-order="stroke">'+T(x,y-.135,p.name,.113,'#e2f1f2')+'</g></g>';
+ return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(p.name+' · Л'+group+' · '+p.r+(fitted?' · опрессовка ГМЛ-П':''))+'</title>'+R(x-.12,y-.10,.24,.20,'#20282b',selected===i?'#fff':ink,.018,.022)+T(x,y+.032,'Л'+group,.092,ink)+leverMark+'<g stroke="#202529" stroke-width=".035" stroke-linejoin="round" paint-order="stroke">'+T(x,y-.135,p.name,.113,'#e2f1f2')+'</g></g>';
 }
 const isGroundView=()=>section==='electric'&&electricTab==='ground';
 const isWireView=()=>isCableView()||isGroundView();
@@ -1869,7 +1869,11 @@ const basket=[
  ['electric',siteCableItem,'Метраж после обмера'],
  ['electric','Металлическая гофра для кабеля','После обмера'],
  ['electric','Распаечные коробки',junctions.filter(j=>inStage(j.p)).length+' шт. по эскизу'],
- ['electric','Рычажные соединители WAGO 221','По соединениям в коробках'],
+ ['electric','Гильзы ГМЛ-П для коробок','По соединениям в коробках'],
+ ['electric','Пресс-клещи для гильз','1 шт.'],
+ ['electric','Изоляция опрессованных соединений','По числу гильз'],
+ ['electric','Инструмент разделки и изоляции','1 комплект'],
+
  ['electric','Крепёж и вводы для гофры','По трассе'],
  ...panelSupplies.map(([name,quantity])=>['electric',name,quantity]),
  ['electric','Шина PE щита','Проверить комплектность'],
@@ -1912,7 +1916,13 @@ const offers={
  'Светильники и подсветка':['Подбор по помещениям','Запланированы подвес над столом, бра, подсветка мебели и общий свет. Количество светильников общего света зависит от модели.',['E-Mogilev','https://www.e-mogilev.com/svet.html']],
  'Металлическая гофра для кабеля':['Тип и диаметр к уточнению','Запишите длину каждого участка с поворотами, подъёмами и спусками. ДКС 6071T показан для оценки габаритов. Для трасс за обшивкой по дереву электрик должен проверить конструкцию потолка и требования п. 11.3 к сменяемой проводке. При необходимости стальной трубы заново подобрать вводы, диаметр скоб и коробки.', ['СН 4.04.01-2019 · п. 11.3','https://stroystandart.info/uploads/pdf/sn-4.04.01-2019-stroystandart.info.pdf#page=24']],
  'Распаечные коробки':['Корпуса Greenel',futureStage?'Состав после пристройки смотрите в карточке каждого узла.':'Для существующего дома GE41234 — 6 шт., GE41242 — 3 шт., GE41244 — 6 шт. Ориентир по витрине Ozon — 88,95 BYN за корпуса. До заказа электрик проверяет систему прокладки за деревянным потолком, доступ к крышкам и посадку муфты. Муфты и клеммы считаются отдельно.',['Greenel GE41234 · 100 × 100 × 50','https://ozon.by/product/1931695084/'],['Greenel GE41242 · 150 × 110 × 70','https://ozon.by/product/1933513046/'],['Greenel GE41244 · 190 × 140 × 70','https://ozon.by/product/1933679195/'],['Размерные чертежи Greenel','https://greenelbox.ru/files/katalog_2024_web.pdf#page=26']],
- 'Рычажные соединители WAGO 221':['Для медных жил в доступных коробках','Считайте отдельные соединения по схеме каждой коробки. Для каждого подберите артикул по числу гнёзд, типу и сечению жил и расчётному току. Фаза, нейтраль и защитная жила подключаются раздельно.',['Каталог WAGO','https://www.wago.com/gb/products/electrical-interconnections/discover-installation-terminal-blocks-and-connectors/221']],
+ 'Гильзы ГМЛ-П для коробок':['КВТ ГМЛ-П · после проверки сочетаний жил','Кандидаты по серии: ГМЛ-П 4 (92333), 6 (67292), 10 (67293), 16 (67294). Каждое соединение подобрать по таблице КВТ с учётом числа, сечений и класса жил. Точные количества по типоразмерам — после проверки состава кабелей.',['Данные КВТ','https://kvt.su/prod/cable-lugs/cu/gmlp/'],['Найти ГМЛ-П КВТ на Ozon','https://www.ozon.by/search/?text=КВТ%20ГМЛ-П']],
+ 'Пресс-клещи для гильз':['КВТ ПГРс-70М · арт. 106482 · кандидат','Шестигранный гидравлический пресс, диапазон 4–70 мм². Перед закупкой сверить матрицы с выбранными ГМЛ-П и составом жил. Квадратные кримперы НШВИ применяются к втулочным наконечникам; профиль и диапазон сами по себе не подтверждают применимость к гильзе.',['Паспортные данные КВТ','https://kvt.su/prod/electrical-tools/crimpers_pgr/hdcrimp/pgrs70m/sku_106482/'],['Найти пресс на Ozon','https://www.ozon.by/search/?text=КВТ%20ПГРс-70М%20106482']],
+
+ 'Изоляция опрессованных соединений':['КВТ ТТК 3:1 чёрная клеевая, до 1 кВ','Кандидаты: 6/2 (59695), 9/3 (59696), 12/4 (59697). Серия с подавлением горения. Первое число — диаметр до усадки, второе — после. Трубка должна проходить поверх гильзы и попадать в рабочий диапазон на пучке изолированных жил. Размер, длину и закрытие свободного торца проверить на образце по инструкции. Метраж считать по утверждённой длине изоляции каждой гильзы плюс 15 % на пробные соединения и подрезку. Открытая с торца трубка требует отдельного решения для закрытия торца.',['КВТ ТТК 3:1 · размеры','https://www.test.kvt.su/prod/heat-shrink-tubes/adhesive-lined-tubes/ttk31/'],['Найти термоусадку на Ozon','https://www.ozon.by/search/?text=КВТ%20ТТК%203%3A1%20клеевая']],
+
+ 'Инструмент разделки и изоляции':['Стриппер, кабелерез, регулируемый фен, маркировка','Стриппер снимает изоляцию без надреза меди, кабелерез даёт ровный срез, фен усаживает изоляцию по её температурному режиму. Рулетка нужна для запаса, бирки — для кабелей и гильз. Для проверки отсутствия напряжения нужен двухполюсный указатель. Перед закрытием электрик выполняет измерения.'],
+
  'Крепёж и вводы для гофры':['Подобрать к выбранной гофре','Крепёж удерживает гофру на основании. Ввод соединяет её с коробкой или щитом. Для заказа отметьте места крепления и посчитайте вводы каждого размера.'],
  'Кабель для групповых линий':['Метраж после обмера трасс','Для розеток спальни сравните круглый медный ВВГнг(А)-LS 3×2,5 мм². 3 декабря 2026 года в карточке ККЗ указано 4,89 BYN за метр. Доставка в Могилёв согласуется отдельно.', ['ККЗ · цена за метр','https://elektroshop.by/product/kaluzhskij-kabelnyj-zavod-vvg-ng-a-ls-3-2-5-gost-k-kabel-silovoj-vvgng-a-ls-3x2-5-kruglyj-s/'], ['Севкабель · бухты на Ozon','https://ozon.by/category/sevkabel-vvgng/']],
  [siteCableItem]:[siteCable+' · общий участок',siteCableSizing],
@@ -1948,6 +1958,22 @@ const offers={
 function offerDetails(name){
  const [title,reason,...links]=offers[name];
  let takeoff='';
+ if(['Гильзы ГМЛ-П для коробок','Кабель для групповых линий'].includes(name)){
+  let joints=0,ends=0;
+  const rows=[];
+  for(const box of el.filter(p=>inStage(p)&&p.type==='Распаечные коробки')){
+   const template=document.createElement('template');template.innerHTML=junctionDiagram(box);
+   const n=template.content.querySelectorAll('[data-crimp]').length;
+   joints+=n;
+   const branches=wiringScheme(deviceGroups.get(box)[0]).runs.filter(r=>r.from===box||r.to===box);
+   ends+=branches.length;
+   rows.push(line(box.name,n+' гильз · '+branches.length+' концов кабеля'));
+  }
+  takeoff=rows.join('')+line('Итого гильз без запаса',joints+' шт.')+
+   line('Запас кабеля в коробках',fmt(ends*.25,2)+' м · '+ends+' концов × 0,25 м')+
+   para('Эта добавка относится к концам в коробках. Запас в щите и приборах считают отдельно. По каждому отрезку: обмер трассы плюс 0,25 м за каждый конец в распаечной коробке. До покупки гильз подтвердите типоразмеры по составу жил. Ремонтный запас гильз: предварительно 10 % по каждому подтверждённому типоразмеру.');
+ }
+
  if(name==='Трубы ХВС и ГВС'||name==='Труба тёплого пола'){
   const floor=name==='Труба тёплого пола';
   const pipes=hydraulicModel().pipes.filter(p=>floor?p.layer==='floor':(['cold','hot'].includes(p.layer)&&[.0162,.02].includes(p.diameter)));
@@ -1995,7 +2021,7 @@ function cableShoppingGuide(){
  '<a class="action" href="#electric/cables?scope=10">Посмотреть трассу Л10</a></section>';
 }
 function shopping(){
- const subItems={outlets:['Одинарные розетки','Двойные розеточные блоки','Тройные розеточные блоки','Четырёхместные розеточные блоки','Розетки с защитой от влаги','Выключатели','Электрический полотенцесушитель'],lights:['Светильники и подсветка','Вентилятор ванной'],cables:['Кабель для групповых линий',siteCableItem,'Рычажные соединители WAGO 221','Металлическая гофра для кабеля','Распаечные коробки','Крепёж и вводы для гофры'],panel:['Щит распределительный',...panelSupplies.map(([name])=>name),'Шина PE щита'],ground:[earthKit.name,'Шина PE щита','Кабель для групповых линий']};
+ const subItems={outlets:['Одинарные розетки','Двойные розеточные блоки','Тройные розеточные блоки','Четырёхместные розеточные блоки','Розетки с защитой от влаги','Выключатели','Электрический полотенцесушитель'],lights:['Светильники и подсветка','Вентилятор ванной'],cables:['Кабель для групповых линий',siteCableItem,'Гильзы ГМЛ-П для коробок','Пресс-клещи для гильз','Изоляция опрессованных соединений','Инструмент разделки и изоляции','Металлическая гофра для кабеля','Распаечные коробки','Крепёж и вводы для гофры'],panel:['Щит распределительный',...panelSupplies.map(([name])=>name),'Шина PE щита'],ground:[earthKit.name,'Шина PE щита','Кабель для групповых линий']};
  const rows=basket.filter(([system,,,also=[]])=>section==='plan'||system===section||also.includes(section)).filter(([,name])=>section!=='electric'||subItems[electricTab].includes(name)).filter(([k,name])=>section!=='water'||waterTab==='both'||(waterTab==='floor'?(name==='Коллектор тёплого пола'||name==='Труба тёплого пола'||name==='Регулирование температуры пола'):(k==='water'||name==='Двухконтурный котёл')));
  const count=rows.filter(([,name])=>purchased[name]).length;
  const groupNames=section==='plan'?Object.keys(points):[section];
