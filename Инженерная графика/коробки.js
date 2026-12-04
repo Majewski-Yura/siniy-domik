@@ -146,9 +146,9 @@ function wireSignalColor(id){
 }
 function connectorSlots(n){return n<=2?2:n<=3?3:5}
 const boxModels=[
- {sku:'GE41234',w:100,h:100,d:50,dx:[0],dy:[-20,20],seal:25,item:'1931695084'},
- {sku:'GE41242',w:110,h:150,d:70,dx:[-22.5,22.5],dy:[-41,0,41],seal:25,item:'1933513046'},
- {sku:'GE41244',w:140,h:190,d:70,dx:[-26,26],dy:[-52,0,52],seal:32,item:'1933679195'}
+ {sku:'GE41234',w:100,h:100,d:50,dx:[0],dy:[-20,20],seal:25},
+ {sku:'GE41242',w:110,h:150,d:70,dx:[-22.5,22.5],dy:[-41,0,41],seal:25},
+ {sku:'GE41244',w:140,h:190,d:70,dx:[-26,26],dy:[-52,0,52],seal:32}
 ];
 function boxModel(branches,banks){
  if(branches.length<=4&&banks.length<=3&&!branches.some(b=>b.isolated&&branches.length>1))return boxModels[0];
@@ -341,7 +341,7 @@ function junctionInterior(box,branches,banks){
  if(!a)return '<section class="junction-inside"><h3>Схема соединений</h3>'+filter+scheme+key+'</section>';
  const m=a.model;
  const buttons='<div class="box-views" role="group" aria-label="Вид коробки"><button type="button" data-box-view="case" aria-pressed="true">Раскладка в корпусе</button><button type="button" data-box-view="scheme" aria-pressed="false">Схема соединений</button></div>';
- const physical='<div data-box-drawing="case">'+para(Math.max(m.w,m.h)+' × '+Math.min(m.w,m.h)+' × '+m.d+' мм · вид со снятой крышкой, север сверху.')+a.svg+para(a.refs.join(' / '))+'<a href="https://ozon.by/product/'+m.item+'/" target="_blank" rel="noopener">Корпус на Ozon</a>'+para('Раскладка в масштабе корпуса. Проверьте посадку вводной муфты, изгибы и доступ к рычагам на образце. Крышка должна быть доступна после зашивки.')+'</div>';
+ const physical='<div data-box-drawing="case">'+para(Math.max(m.w,m.h)+' × '+Math.min(m.w,m.h)+' × '+m.d+' мм · вид со снятой крышкой, север сверху.')+a.svg+para(a.refs.join(' / '))+'<a href="https://www.ozon.by/search/?text='+encodeURIComponent("Greenel "+m.sku)+'" target="_blank" rel="noopener">Найти Greenel '+m.sku+' на Ozon</a>'+para('Поиск по точному артикулу. Прямая карточка, цена и доставка в Беларусь пока не подтверждены.')+para('Раскладка в масштабе корпуса. Проверьте посадку вводной муфты, изгибы и доступ к рычагам на образце. Крышка должна быть доступна после зашивки.')+'</div>';
  return '<section class="junction-inside"><h3>'+box.name+' · Greenel '+m.sku+'</h3>'+buttons+filter+physical+'<div data-box-drawing="scheme" hidden>'+scheme+'</div>'+key+'</section>';
 }
 function junctionConnectionScheme(box,branches,banks){
