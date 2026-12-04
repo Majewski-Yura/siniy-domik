@@ -29,7 +29,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/трубопроводы.js?v=bath-floor-north-wc"></script>
 <script src="Инженерная графика/коробки.js?v=box-links-2"></script>
 <script src="Инженерная графика/рукава.js?v=parallel-bends"></script>
-<script src="Инженерная графика/этапы подключения.js?v=towel-outlet"></script>
+<script src="Инженерная графика/этапы подключения.js?v=fan-east-wall"></script>
 <script src="Инженерная графика/модель проводки.js?v=ceiling-lanes"></script>
 <style>.wire-chips{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:5px}.wire-chips button{padding:3px 8px;background:#262b30;border:1px solid #454c54;border-radius:5px;font-size:12px;color:#e7eaee}.wire-chips button:before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--wire);border-radius:50%}.wire-chips button[aria-pressed=true]{border-color:var(--wire);background:#373e42}#wire-filter{flex-wrap:wrap}#plan [data-wire-group]{cursor:pointer}</style>
 <script src="Инженерная графика/управление.js"></script>
@@ -163,7 +163,7 @@ function socketCard(s){
  return f?line('Зона',f.zone)+line('Центр блока',f.height)+line('В одном блоке',f.block)+para(s.l):'';
 }
 
-const LIGHT = [{"id":"L1","r":"Кухня-гостиная","t":"ceiling","x":2.35,"y":5.45,"g":1,"l":"Общий свет: люстра или 4–6 точечных"},{"id":"L2","r":"Кухня-гостиная","t":"pendant","x":3.84,"y":4.73,"g":1,"l":"Подвес над обеденным столом"},{"id":"L3","r":"Кухня-гостиная","t":"strip","x":2.71,"y":7.05,"x2":4.4,"g":1,"l":"Подсветка столешницы под верхними шкафами"},{"id":"L4","r":"Спальня","t":"ceiling","x":2.35,"y":9.75,"g":2,"l":"Люстра"},{"id":"L5","r":"Спальня","t":"wall","x":0.3,"y":11.3,"s":"left","g":2,"l":"Бра у изголовья, h 1,3"},{"id":"L6","r":"Ванная","t":"ceiling","x":5.9,"y":10.7,"g":15,"l":"Потолочный светильник IP44"},{"id":"L7","r":"Ванная","t":"wall","x":4.75,"y":10.7,"s":"left","g":15,"l":"Отдельная контурная подсветка за шкафом aVilla «Клио 80»"},{"id":"L8","r":"Ванная","t":"fan","x":6.25,"y":10.7,"g":15,"l":"Потолочная вытяжная точка над проходом перед ванной, на одной линии со светильником L6. Вентилятор для потолочного монтажа подобрать по паспорту, электрозоне и расходу."},{"id":"L9","r":"Прихожая 2","t":"ceiling","x":5.6,"y":4.6,"g":1,"l":"Потолочный светильник"},{"id":"L10","r":"Прихожая 2","t":"ceiling","x":5.6,"y":6.5,"g":1,"l":"Потолочный светильник"},{"id":"L11","r":"Прихожая 1","t":"ceiling","x":5.9,"y":8.6,"g":15,"l":"Потолочный светильник"},{"id":"L12","r":"Улица","t":"outdoor","x":entranceFacadeX,"y":entranceCenterY,"s":"right","g":16,"l":"Светильник над входной дверью","detail":"На восточном фасаде по центру проёма. Кабель Л16 проходит по потолку прихожей 1 и выходит к фонарю над центром двери. Место прохода уточните по конструкции перемычки. Условная отметка вывода около 2,29 м от чистого пола. До монтажа измерьте зазор до свеса, проверьте открывание двери и размеры уличного светильника."},{"id":"L13","r":"Детская Алисы","t":"ceiling","x":1.9,"y":1.75,"g":2,"l":"Люстра"},{"id":"L14","r":"Детская Лёши","t":"ceiling","x":5.45,"y":1.75,"g":2,"l":"Люстра"}];
+const LIGHT = [{"id":"L1","r":"Кухня-гостиная","t":"ceiling","x":2.35,"y":5.45,"g":1,"l":"Общий свет: люстра или 4–6 точечных"},{"id":"L2","r":"Кухня-гостиная","t":"pendant","x":3.84,"y":4.73,"g":1,"l":"Подвес над обеденным столом"},{"id":"L3","r":"Кухня-гостиная","t":"strip","x":2.71,"y":7.05,"x2":4.4,"g":1,"l":"Подсветка столешницы под верхними шкафами"},{"id":"L4","r":"Спальня","t":"ceiling","x":2.35,"y":9.75,"g":2,"l":"Люстра"},{"id":"L5","r":"Спальня","t":"wall","x":0.3,"y":11.3,"s":"left","g":2,"l":"Бра у изголовья, h 1,3"},{"id":"L6","r":"Ванная","t":"ceiling","x":5.9,"y":10.7,"g":15,"l":"Потолочный светильник IP44"},{"id":"L7","r":"Ванная","t":"wall","x":4.75,"y":10.7,"s":"left","g":15,"l":"Отдельная контурная подсветка за шкафом aVilla «Клио 80»"},{"id":"L8","r":"Ванная","t":"fan","x":7.1,"y":10.7,"s":"right","g":15,"l":"Вытяжка на восточной стене под потолком, на оси светильника L6 по плану. Центр — условно на 20 см ниже потолка. Предусмотрен выход наружу через стену. Модель, влажную зону и положение отверстия уточнить до монтажа."},{"id":"L9","r":"Прихожая 2","t":"ceiling","x":5.6,"y":4.6,"g":1,"l":"Потолочный светильник"},{"id":"L10","r":"Прихожая 2","t":"ceiling","x":5.6,"y":6.5,"g":1,"l":"Потолочный светильник"},{"id":"L11","r":"Прихожая 1","t":"ceiling","x":5.9,"y":8.6,"g":15,"l":"Потолочный светильник"},{"id":"L12","r":"Улица","t":"outdoor","x":entranceFacadeX,"y":entranceCenterY,"s":"right","g":16,"l":"Светильник над входной дверью","detail":"На восточном фасаде по центру проёма. Кабель Л16 проходит по потолку прихожей 1 и выходит к фонарю над центром двери. Место прохода уточните по конструкции перемычки. Условная отметка вывода около 2,29 м от чистого пола. До монтажа измерьте зазор до свеса, проверьте открывание двери и размеры уличного светильника."},{"id":"L13","r":"Детская Алисы","t":"ceiling","x":1.9,"y":1.75,"g":2,"l":"Люстра"},{"id":"L14","r":"Детская Лёши","t":"ceiling","x":5.45,"y":1.75,"g":2,"l":"Люстра"}];
 const entryLight=LIGHT.find(l=>l.id==='L12');
 const bathExhaust=LIGHT.find(l=>l.t==='fan'&&l.r==='Ванная');
 const SW = [{"r":"Кухня-гостиная","x":4.4,"y":5.59,"s":"right","k":2,"to":["L1","L2"],"l":"Общий свет / свет над столом — у арки из прихожей"},{"r":"Кухня-гостиная","x":4.4,"y":6.81,"s":"right","k":1,"h":1.1,"to":["L3"],"l":"Подсветка столешницы"},{"r":"Спальня","x":4.4,"y":8.36,"s":"right","k":1,"pass":true,"to":["L4"],"l":"Люстра, в паре с выключателем у кровати"},{"r":"Спальня","x":2.45,"y":11.8,"s":"bottom","k":2,"pass":true,"to":["L4","L5"],"l":"У кровати: люстра / бра"},{"r":"Детская Алисы","x":3.5,"y":2.95,"s":"right","k":1,"to":["L13"],"l":"Свет детской, у двери"},{"r":"Детская Лёши","x":6.55,"y":3.2,"s":"bottom","k":1,"to":["L14"],"l":"Свет детской, у двери"},{"r":"Прихожая 1","x":6.40,"y":9.43,"s":"bottom","k":2,"to":["L6","L7","L8"],"l":"Ванная: свет и зеркало / вентилятор — снаружи у двери"},{"r":"Прихожая 2","x":4.75,"y":5.57,"s":"left","k":1,"pass":true,"to":["L9","L10"],"l":"Свет прихожей 2, проходная пара с выключателем у входа"},{"r":"Прихожая 1","x":7.05,"y":9.27,"s":"right","k":1,"to":["L12"],"name":"Выключатель света над входной дверью","l":"В Прихожей 1 со стороны петель, управляет наружным светильником над дверью"},{"r":"Прихожая 1","x":7.05,"y":9.17,"s":"right","k":1,"to":["L9","L10"],"l":"Проходной выключатель света прихожей 2","pass":true,"added":true},{"r":"Прихожая 1","x":7.01,"y":9.43,"s":"bottom","k":1,"to":["L11"],"l":"Проходной выключатель света прихожей 1","pass":true,"added":true},{"r":"Прихожая 2","x":4.75,"y":5.32,"s":"left","k":1,"to":["L11"],"l":"Проходной выключатель света прихожей 1","pass":true,"added":true}];
@@ -287,7 +287,7 @@ const points={electric:el,water:[
 ],air:[
  point('Вытяжка над плитой',kitchen,2.41,7.05,'Отдельный канал кухонной вытяжки. В прежнем эскизе предусмотрен выход через кровлю.'),
  point('Вентиляция кухни',kitchen,.18,6.6,'Самостоятельная вентиляция помещения. Производительность и приток уточняются совместно с условиями работы газовых приборов.'),
- point('Вытяжка ванной',bath,bathExhaust.x,bathExhaust.y,'На потолке над проходом перед ванной. На одной линии со светильником L6, восточнее него на 35 см по центрам. Центр решётки по эскизу в 85 см от восточной и в 115 см от южной готовой стены. Размеры светильника и решётки сверить до монтажа.'),
+ point('Вытяжка ванной',bath,bathExhaust.x,bathExhaust.y,'На восточной стене под потолком, на оси светильника L6 по плану, в 115 см от южной стены. Центр — условно на 20 см ниже потолка. Канал направлен наружу через восточную стену. Размеры, влажную зону и место прохода уточнить по модели и обмеру.'),
  ...[[alice,1.9,.3],[lesha,5.45,.3],[bed,.3,9]].map(([r,x,y])=>point('Приток воздуха',r,x,y,'Зона для обсуждения притока. Тип устройства и расход предстоит выбрать.'))
 ],gas:[
  point('Западный ввод',kitchen,.06,7.2,'Условное положение из прежнего эскиза. Точка подключения определяется газоснабжающей организацией.'),
@@ -1001,7 +1001,7 @@ function siteRoutes(project,ceilingOnly=false){
 const wireCeiling=2.60;
 const isCableView=()=>section==='electric'&&electricTab==='cables';
 const cableDevices=[...deviceGroups.keys()].filter(p=>p.type!=='Распаечные коробки');
-const ceilingTerminals=new Set(LIGHT.flatMap((l,i)=>['ceiling','pendant','fan'].includes(l.t)?[el[1+SOCK.length+i]]:[]));
+const ceilingTerminals=new Set(LIGHT.flatMap((l,i)=>(['ceiling','pendant'].includes(l.t)||(l.t==='fan'&&!l.s))?[el[1+SOCK.length+i]]:[]));
 // Предлагаемые проходы поперёк общих стен. Координаты уточняются при обмере.
 const ceilingPassages=[
  [hall1,hall2,[5.22,7.81],[5.22,7.22]],
@@ -1230,7 +1230,7 @@ function cableHeight(p){
  if(index<0)return panelCabinet.z;
  if(socketByPoint.has(p))return socketByPoint.get(p).h??1.55;
  const light=LIGHT[index-SOCK.length];
- if(light)return ({fan:roomCeiling(ROOMS[6]),wall:light.id==='L5'?1.3:1.75,strip:1.5,outdoor:roomCeiling(ROOMS[5])-conduitSpec(16).outside/2000})[light.t]??wireCeiling;
+ if(light)return ({fan:roomCeiling(ROOMS[6])-.2,wall:light.id==='L5'?1.3:1.75,strip:1.5,outdoor:roomCeiling(ROOMS[5])-conduitSpec(16).outside/2000})[light.t]??wireCeiling;
  return SW[switchPoints.indexOf(p)]?.h??.9;
 }
 function junctionMark(p,x,y){
@@ -1607,7 +1607,7 @@ function routes(layer=section){
   return trunk+mains+leads;
  }
  if(section==='sewer')return tubHatchMark()+sewerLayout().pipes.map(p=>P(floorPlanPath(p.coords),p.kind==='vent'?sewerVentColor:'#c49bff',p.diameter*.6,p.kind==='vent'?'.12 .07':'')).join('');
- if(layer==='air')return P('M5.955 9.73L'+bathExhaust.x+' '+bathExhaust.y,'#56dcb6',.023,'.07 .05');
+ if(layer==='air')return P('M'+bathExhaust.x+' '+bathExhaust.y+'H7.48','#56dcb6',.023,'.07 .05');
  if(section==='gas')return route('M.06 7.2H2.41V7.05M.6 7.2V7.18','#ff9e46');
  return '';
 }
@@ -1940,7 +1940,7 @@ const offers={
  'Арматура подключения радиаторов':['По патрубкам каждого прибора','По комплекту на прибор. Нужны тип резьбы, сторона подключения и доступ к клапанам.'],
  'Коллектор тёплого пола':[waterGoods.floorRail[0],waterGoods.floorRail[1],waterGoodsLink('floorRail')],
  'Труба тёплого пола':[waterGoods.loop[0],waterGoods.loop[1],waterGoodsLink('loop'),['Паспорт РТП','https://rtp.ru/upload/iblock/3ba/9mcxbthkg8on1fsqgchg2ked7e31igj1.pdf']],
- 'Вентилятор ванной':['Потолочный монтаж · после расчёта канала','Для совмещённого санузла ориентир 50 м³/ч на решётке. Подобрать по характеристике вентилятора с учётом сопротивления канала, шуму и условиям установки. Проверить паспорт для влажной зоны и потолочной ориентации.'],
+ 'Вентилятор ванной':['Настенный монтаж · восточная стена','Для совмещённого санузла ориентир 50 м³/ч на решётке. Подобрать по характеристике вентилятора с учётом сопротивления канала, шуму и условиям установки. Проверить паспорт для влажной зоны и настенной установки.'],
  'Кухонная вытяжка':['Elikor Интегра 60 · 178,60 BYN','Для шкафа шириной 60 см. В местном каталоге чёрная Интегра 60П-400-В2Л стоит 178,60 BYN. Размер шкафа и канал требуют замера.',['E-Mogilev','https://www.e-mogilev.com/kupit/vytyazhku']],
  'Воздуховоды и решётки':['После расчёта сечения','Сравнить каналы по длине, сечению и числу поворотов. В местном каталоге переходник Vents 511 стоит 12,90 BYN.',['E-Mogilev','https://www.e-mogilev.com/kupit/domashnuu-ventilyaciu']],
  'Газовая плита':['GEFEST · уточнить исполнение','Если нужна встраиваемая панель, СГ СН 1210 К2 в прейскуранте стоит 303,66 BYN. У Ozon другая модификация 1210-02 К2 за 406,60 BYN. Для плиты с духовкой требуется отдельная модель.',['GEFEST','https://gefest-shop.by/price_list-gazovie_plity'],['Ozon','https://ozon.by/product/3550512732/']]
@@ -2222,7 +2222,7 @@ function wallStep(side,label,action){
  return '<button class="wall-step" data-facing="'+side+'" data-motion="'+action+'">'+esc(typ(label))+'</button>';
 }
 function showCeiling(r){
- const lights=LIGHT.filter(l=>(!isWireView()||(isGroundView()?l.g===circuit:displayedEnds.has(el[1+SOCK.length+LIGHT.indexOf(l)])))&&l.r===r.n&&['ceiling','pendant','fan'].includes(l.t));
+ const lights=LIGHT.filter(l=>(!isWireView()||(isGroundView()?l.g===circuit:displayedEnds.has(el[1+SOCK.length+LIGHT.indexOf(l)])))&&l.r===r.n&&(['ceiling','pendant'].includes(l.t)||(l.t==='fan'&&!l.s)));
  const marks=lights.map(l=>{
   const x=l.x-r.x,y=l.y-r.y;
   if(l.t==='fan')return circ(x,y,.095,'#2d6358','#70e1c1',.018)+P('M'+(x-.052)+' '+(y-.035)+'h.104m-.104 .035h.104m-.104 .035h.104','#a6e3d3',.012)+T(x,y+.23,'Вытяжка',.12);
