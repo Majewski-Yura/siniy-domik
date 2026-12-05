@@ -19,7 +19,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <div class="app"><aside class="side" id="side"><div class="brand"><span class="mark" id="mark"></span>Синий домик</div><button id="menu" class="mobile" aria-expanded="false">Разделы</button><div class="sidegroup"><div class="eyebrow">Проект</div><nav class="nav" id="projectnav"></nav></div><div class="sidegroup"><div class="eyebrow">Инженерные сети</div><nav class="nav" id="sysnav"></nav></div><div class="foot">СИНИЙ ДОМИК / ВЕРСИЯ 03</div></aside>
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
 <nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
-<script src="Интерьеры/views.js?v=bedroom-pull-sconce9"></script>
+<script src="Интерьеры/views.js?v=wago-restored10"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
 <script src="Инженерная графика/внутри щита.js?v=site-2p5-16a"></script>
@@ -27,7 +27,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/соединения канализации.js?v=joint-support1"></script>
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
 <script src="Инженерная графика/трубопроводы.js?v=bath-floor-north-wc"></script>
-<script src="Инженерная графика/коробки.js?v=bedroom-pull-sconce9"></script>
+<script src="Инженерная графика/коробки.js?v=wago-restored10"></script>
 <script src="Инженерная графика/рукава.js?v=parallel-bends"></script>
 <script src="Инженерная графика/этапы подключения.js?v=fan-east-wall"></script>
 <script src="Инженерная графика/модель проводки.js?v=ceiling-lanes"></script>
@@ -1242,7 +1242,7 @@ function junctionMark(p,x,y){
  const i=el.indexOf(p),group=deviceGroups.get(p)[0],ink=isGroundView()?'#79ead4':circuitColors[group];
  const fitted=futureStage||!p.extension;
  const leverMark=fitted?R(x-.045,y+.052,.09,.021,'#efa05e','none',0,.008):'';
- return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(p.name+' · Л'+group+' · '+p.r+(fitted?' · опрессовка ГМЛ-П':''))+'</title>'+R(x-.12,y-.10,.24,.20,'#20282b',selected===i?'#fff':ink,.018,.022)+T(x,y+.032,'Л'+group,.092,ink)+leverMark+'<g stroke="#202529" stroke-width=".035" stroke-linejoin="round" paint-order="stroke">'+T(x,y-.135,p.name,.113,'#e2f1f2')+'</g></g>';
+ return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(p.name+' · Л'+group+' · '+p.r+(fitted?' · WAGO 221':''))+'</title>'+R(x-.12,y-.10,.24,.20,'#20282b',selected===i?'#fff':ink,.018,.022)+T(x,y+.032,'Л'+group,.092,ink)+leverMark+'<g stroke="#202529" stroke-width=".035" stroke-linejoin="round" paint-order="stroke">'+T(x,y-.135,p.name,.113,'#e2f1f2')+'</g></g>';
 }
 const isGroundView=()=>section==='electric'&&electricTab==='ground';
 const isWireView=()=>isCableView()||isGroundView();
@@ -1874,9 +1874,9 @@ const basket=[
  ['electric',siteCableItem,'Метраж после обмера'],
  ['electric','Металлическая гофра для кабеля','После обмера'],
  ['electric','Распаечные коробки',junctions.filter(j=>inStage(j.p)).length+' шт. по эскизу'],
- ['electric','Гильзы ГМЛ-П для коробок','По соединениям в коробках'],
- ['electric','Пресс-клещи для гильз','1 шт.'],
- ['electric','Изоляция опрессованных соединений','По числу гильз'],
+ ['electric','Клеммы WAGO 221 для коробок','По соединениям в коробках'],
+ 
+ 
  ['electric','Инструмент разделки и изоляции','1 комплект'],
 
  ['electric','Крепёж и вводы для гофры','По трассе'],
@@ -1921,12 +1921,10 @@ const offers={
  'Светильники и подсветка':['Подбор по помещениям','Запланированы подвес над столом, бра, подсветка мебели и общий свет. Количество светильников общего света зависит от модели.',['E-Mogilev','https://www.e-mogilev.com/svet.html']],
  'Металлическая гофра для кабеля':['Тип и диаметр к уточнению','Запишите длину каждого участка с поворотами, подъёмами и спусками. ДКС 6071T показан для оценки габаритов. Для трасс за обшивкой по дереву электрик должен проверить конструкцию потолка и требования п. 11.3 к сменяемой проводке. При необходимости стальной трубы заново подобрать вводы, диаметр скоб и коробки.', ['СН 4.04.01-2019 · п. 11.3','https://stroystandart.info/uploads/pdf/sn-4.04.01-2019-stroystandart.info.pdf#page=24']],
  'Распаечные коробки':['Корпуса Greenel',futureStage?'Состав после пристройки смотрите в карточке каждого узла.':'Для существующего дома GE41234 — 6 шт., GE41242 — 3 шт., GE41244 — 6 шт. Ориентир по витрине Ozon — 88,95 BYN за корпуса. До заказа электрик проверяет систему прокладки за деревянным потолком, доступ к крышкам и посадку муфты. Муфты и клеммы считаются отдельно.',['Greenel GE41234 · 100 × 100 × 50','https://ozon.by/product/1931695084/'],['Greenel GE41242 · 150 × 110 × 70','https://ozon.by/product/1933513046/'],['Greenel GE41244 · 190 × 140 × 70','https://ozon.by/product/1933679195/'],['Размерные чертежи Greenel','https://greenelbox.ru/files/katalog_2024_web.pdf#page=26']],
- 'Гильзы ГМЛ-П для коробок':['КВТ ГМЛ-П · после проверки сочетаний жил','Кандидаты по серии: ГМЛ-П 4 (92333), 6 (67292), 10 (67293), 16 (67294). Каждое соединение подобрать по таблице КВТ с учётом числа, сечений и класса жил. Точные количества по типоразмерам — после проверки состава кабелей.',['Данные КВТ','https://kvt.su/prod/cable-lugs/cu/gmlp/'],['Найти ГМЛ-П КВТ на Ozon','https://www.ozon.by/search/?text=КВТ%20ГМЛ-П']],
- 'Пресс-клещи для гильз':['КВТ ПГРс-70М · арт. 106482 · кандидат','Шестигранный гидравлический пресс, диапазон 4–70 мм². Перед закупкой сверить матрицы с выбранными ГМЛ-П и составом жил. Квадратные кримперы НШВИ применяются к втулочным наконечникам; профиль и диапазон сами по себе не подтверждают применимость к гильзе.',['Паспортные данные КВТ','https://kvt.su/prod/electrical-tools/crimpers_pgr/hdcrimp/pgrs70m/sku_106482/'],['Найти пресс на Ozon','https://www.ozon.by/search/?text=КВТ%20ПГРс-70М%20106482']],
+ 'Клеммы WAGO 221 для коробок':['WAGO 221-412 / 221-413 / 221-415','Подбор по отдельным портам, один провод в порт. Количества по каждой коробке приведены в схемах.',['221-412 · 20 шт.','https://www.ozon.ru/product/3465504654/'],['221-413 · 10 шт.','https://www.ozon.ru/product/3116684731/'],['221-415 · 25 шт.','https://www.ozon.ru/product/4423594939/']],
 
- 'Изоляция опрессованных соединений':['КВТ ТТК 3:1 чёрная клеевая, до 1 кВ','Кандидаты: 6/2 (59695), 9/3 (59696), 12/4 (59697). Серия с подавлением горения. Первое число — диаметр до усадки, второе — после. Трубка должна проходить поверх гильзы и попадать в рабочий диапазон на пучке изолированных жил. Размер, длину и закрытие свободного торца проверить на образце по инструкции. Метраж считать по утверждённой длине изоляции каждой гильзы плюс 15 % на пробные соединения и подрезку. Открытая с торца трубка требует отдельного решения для закрытия торца.',['КВТ ТТК 3:1 · размеры','https://www.test.kvt.su/prod/heat-shrink-tubes/adhesive-lined-tubes/ttk31/'],['Найти термоусадку на Ozon','https://www.ozon.by/search/?text=КВТ%20ТТК%203%3A1%20клеевая']],
 
- 'Инструмент разделки и изоляции':['Стриппер, кабелерез, регулируемый фен, маркировка','Стриппер снимает изоляцию без надреза меди, кабелерез даёт ровный срез, фен усаживает изоляцию по её температурному режиму. Рулетка нужна для запаса, бирки — для кабелей и гильз. Для проверки отсутствия напряжения нужен двухполюсный указатель. Перед закрытием электрик выполняет измерения.'],
+ 'Инструмент разделки и изоляции':['Стриппер, кабелерез, маркировка','Стриппер снимает изоляцию без надреза меди, кабелерез даёт ровный срез,  Рулетка нужна для запаса, бирки — для кабелей и клемм. Для проверки отсутствия напряжения нужен двухполюсный указатель. Перед закрытием электрик выполняет измерения.'],
 
  'Крепёж и вводы для гофры':['Подобрать к выбранной гофре','Крепёж удерживает гофру на основании. Ввод соединяет её с коробкой или щитом. Для заказа отметьте места крепления и посчитайте вводы каждого размера.'],
  'Кабель для групповых линий':['Метраж после обмера трасс','Для розеток спальни сравните круглый медный ВВГнг(А)-LS 3×2,5 мм². 3 декабря 2026 года в карточке ККЗ указано 4,89 BYN за метр. Доставка в Могилёв согласуется отдельно.', ['ККЗ · цена за метр','https://elektroshop.by/product/kaluzhskij-kabelnyj-zavod-vvg-ng-a-ls-3-2-5-gost-k-kabel-silovoj-vvgng-a-ls-3x2-5-kruglyj-s/'], ['Севкабель · бухты на Ozon','https://ozon.by/category/sevkabel-vvgng/']],
@@ -1960,23 +1958,25 @@ const offers={
  'Воздуховоды и решётки':['После расчёта сечения','Сравнить каналы по длине, сечению и числу поворотов. В местном каталоге переходник Vents 511 стоит 12,90 BYN.',['E-Mogilev','https://www.e-mogilev.com/kupit/domashnuu-ventilyaciu']],
  'Газовая плита':['GEFEST · уточнить исполнение','Если нужна встраиваемая панель, СГ СН 1210 К2 в прейскуранте стоит 303,66 BYN. У Ozon другая модификация 1210-02 К2 за 406,60 BYN. Для плиты с духовкой требуется отдельная модель.',['GEFEST','https://gefest-shop.by/price_list-gazovie_plity'],['Ozon','https://ozon.by/product/3550512732/']]
 };
+offers['Кабель для групповых линий']=['ЩЗА ВВГнг(А)-LS','Сечения и количества в ведомости. Карточки из каталога поставщика; наличие и отрезы уточнить.',['3×1,5','https://electrica-shop.by/product/kabel-vvg-png-a-ls-3-1-5-0-66-kv-shchza-50-m'],['3×2,5','https://electrica-shop.by/product/kabel-vvg-png-a-ls-3-2-5-0-66-kv-shchza-30-m'],['5×1,5','https://electrica-shop.by/product/kabel-vvgng-a-ls-5-1-5-0-66-kv-shchza-30-m']];
 function offerDetails(name){
- const [title,reason,...links]=offers[name];
+ const [title,reason,...rawLinks]=offers[name];
+ const links=rawLinks.filter(l=>!/(?:search[/?]|category[/?]|catalog[/?]|text=)/i.test(l[1]));
  let takeoff='';
- if(['Гильзы ГМЛ-П для коробок','Кабель для групповых линий'].includes(name)){
+ if(['Клеммы WAGO 221 для коробок','Кабель для групповых линий'].includes(name)){
   let joints=0,ends=0;
   const rows=[];
   for(const box of el.filter(p=>inStage(p)&&p.type==='Распаечные коробки')){
    const template=document.createElement('template');template.innerHTML=junctionDiagram(box);
-   const n=template.content.querySelectorAll('[data-crimp]').length;
+   const n=template.content.querySelectorAll('[data-wago-bank]').length;
    joints+=n;
    const branches=wiringScheme(deviceGroups.get(box)[0]).runs.filter(r=>r.from===box||r.to===box);
    ends+=branches.length;
-   rows.push(line(box.name,n+' гильз · '+branches.length+' концов кабеля'));
+   rows.push(line(box.name,n+' WAGO · '+branches.length+' концов кабеля'));
   }
-  takeoff=rows.join('')+line('Итого гильз без запаса',joints+' шт.')+
+  takeoff=rows.join('')+line('Итого WAGO без запаса',joints+' шт.')+
    line('Запас кабеля в коробках',fmt(ends*.25,2)+' м · '+ends+' концов × 0,25 м')+
-   para('Эта добавка относится к концам в коробках. Запас в щите и приборах считают отдельно. По каждому отрезку: обмер трассы плюс 0,25 м за каждый конец в распаечной коробке. До покупки гильз подтвердите типоразмеры по составу жил. Ремонтный запас гильз: предварительно 10 % по каждому подтверждённому типоразмеру.');
+   para('Эта добавка относится к концам в коробках. Запас в щите и приборах считают отдельно. По каждому отрезку: обмер трассы плюс 0,25 м за каждый конец в распаечной коробке. К покупке добавить около 10 % каждого артикула WAGO и округлить по упаковкам.');
  }
 
  if(name==='Трубы ХВС и ГВС'||name==='Труба тёплого пола'){
@@ -2026,7 +2026,7 @@ function cableShoppingGuide(){
  '<a class="action" href="#electric/cables?scope=10">Посмотреть трассу Л10</a></section>';
 }
 function shopping(){
- const subItems={outlets:['Одинарные розетки','Двойные розеточные блоки','Тройные розеточные блоки','Четырёхместные розеточные блоки','Розетки с защитой от влаги','Выключатели','Электрический полотенцесушитель'],lights:['Светильники и подсветка','Вентилятор ванной'],cables:['Кабель для групповых линий',siteCableItem,'Гильзы ГМЛ-П для коробок','Пресс-клещи для гильз','Изоляция опрессованных соединений','Инструмент разделки и изоляции','Металлическая гофра для кабеля','Распаечные коробки','Крепёж и вводы для гофры'],panel:['Щит распределительный',...panelSupplies.map(([name])=>name),'Шина PE щита'],ground:[earthKit.name,'Шина PE щита','Кабель для групповых линий']};
+ const subItems={outlets:['Одинарные розетки','Двойные розеточные блоки','Тройные розеточные блоки','Четырёхместные розеточные блоки','Розетки с защитой от влаги','Выключатели','Электрический полотенцесушитель'],lights:['Светильники и подсветка','Вентилятор ванной'],cables:['Кабель для групповых линий',siteCableItem,'Клеммы WAGO 221 для коробок','Инструмент разделки и изоляции','Металлическая гофра для кабеля','Распаечные коробки','Крепёж и вводы для гофры'],panel:['Щит распределительный',...panelSupplies.map(([name])=>name),'Шина PE щита'],ground:[earthKit.name,'Шина PE щита','Кабель для групповых линий']};
  const rows=basket.filter(([system,,,also=[]])=>section==='plan'||system===section||also.includes(section)).filter(([,name])=>section!=='electric'||subItems[electricTab].includes(name)).filter(([k,name])=>section!=='water'||waterTab==='both'||(waterTab==='floor'?(name==='Коллектор тёплого пола'||name==='Труба тёплого пола'||name==='Регулирование температуры пола'):(k==='water'||name==='Двухконтурный котёл')));
  const count=rows.filter(([,name])=>purchased[name]).length;
  const groupNames=section==='plan'?Object.keys(points):[section];
@@ -2235,7 +2235,7 @@ function visualization(){
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
  return '<div class="viewbar interiorbar"><label for="visual-room">Помещение</label><select id="visual-room"><option value="-1">Весь дом</option>'+mapRooms((r,i)=>'<option value="'+i+'" '+(room===i?'selected':'')+'>'+esc(typ(r.n))+'</option>').join('')+'</select>'+(room>=0?'<span>Высота '+fmt(roomCeiling(ROOMS[room]),2)+' м</span>':'')+toggle+'</div>'+studioBar()+
- '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+([2,3,4,5,-1].includes(room)?'?v=bedroom-pull-sconce9':room===6?'?v=tub-service':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
+ '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+([2,3,4,5,-1].includes(room)?'?v=wago-restored10':room===6?'?v=tub-service':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
 }
 function selectInteriorRoom(i){
  interiorWall=null;visualRoom=i;selected=section==='plan'&&i>=0?i:null;history.replaceState(null,'',modeHash());render();$('visual-room').focus({preventScroll:true});

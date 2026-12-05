@@ -7,15 +7,10 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();e.stopImmediatePropagation();point.dispatchEvent(new MouseEvent('click',{bubbles:true}));
  }
 },true);
-function connectionMethodGuide(){
- return para('Для соединений медных жил в коробках принята опрессовка гильзами ГМЛ-П — медными лужёными гильзами для параллельного соединения. Каждая цепь L, N, PE и каждый управляющий сигнал получают свою гильзу. Нейтрали разных дифавтоматов соединяют раздельно.')+
- para('Для шестигранного обжима выбран кандидат КВТ ПГРс-70М, арт. 106482, диапазон 4–70 мм². Совместимость конкретных матриц с ГМЛ-П подтвердить по паспорту до закупки. Матрицу выбирают по таблице изготовителя гильзы и пресса. Типоразмер ГМЛ-П уточняют по сочетанию числа, сечений и класса жил, а не только по их сумме. Перед закупкой электрик сверяет каждое соединение с таблицей применимости.')+
- para('Оставьте на каждом конце кабеля в коробке предварительно 25 см от внутреннего края ввода. Это запас на разделку, укладку и ремонт, включённый в раскрой. После первоначального подключения оставьте на каждой жиле свободную ремонтную петлю не менее 10 см сверх кратчайшего подхода к гильзе. Длины проектные: проверьте образец, радиусы изгиба и закрытие крышки. Петли на рисунке условные, по масштабу их длину не измеряют.')+
- para('Последовательность: обесточить линию и проверить двухполюсным указателем, подписать кабели, отмерить запас, надеть изоляционные трубки, снять изоляцию по длине и технологии выбранной гильзы без повреждения меди. Собрать жилы по схеме, опрессовать подходящей матрицей полным циклом. Изолировать всё открытое соединение, включая свободный торец, системой с требуемым напряжением изоляции. Для термоусадки используйте регулируемый фен. Число и места обжимов, длину зачистки и усадку берут из документации конкретных изделий.')+
- para('До закрытия проверить маркировку, отсутствие оголённой меди, удержание каждой жилы и отсутствие давления крышки на соединения. Электрик проверяет непрерывность PE, сопротивление изоляции и защиту линии. Для ремонта гильзу срезают, жилы зачищают заново и опрессовывают новой гильзой. Коробки должны оставаться доступными.')+
- para('На приборах и аппаратах щита остаются штатные клеммы по паспорту. Наконечники НШВИ для гибких жил подбирают отдельно по клеммам оборудования.')+
- '<a href="https://kvt.su/prod/cable-lugs/cu/gmlp/" target="_blank" rel="noopener">Гильзы ГМЛ-П · данные изготовителя</a>';
-}
+const wagoSlots=n=>n<=2?2:n<=3?3:5;
+const wagoSku=n=>'221-41'+wagoSlots(n);
+const wagoUrls={'221-412':'https://www.ozon.ru/product/3465504654/','221-413':'https://www.ozon.ru/product/3116684731/','221-415':'https://www.ozon.ru/product/4423594939/'};
+function connectionMethodGuide(){return para('В коробках применены рычажные соединители WAGO 221-412, 221-413 и 221-415 на 2, 3 и 5 жил. Один порт — одна медная жила. L, N и PE соединяют раздельно; нейтрали разных дифавтоматов не объединяют.')+para('Для серии 221 до 4 мм² длина зачистки 11 мм; сверить маркировку корпуса и паспорт выбранного артикула. Поднять рычаг, вставить прямую зачищенную жилу до упора, опустить рычаг и проверить удержание. Не оставлять оголённую медь снаружи. Оставить проектный запас кабеля 25 см от ввода; коробки сохранять доступными после отделки.')+para('Стриппер снимает изоляцию без надреза меди; кабелерез даёт ровный срез. Пресс и термоусадка для этих соединений не нужны. Перед включением электрик проверяет изоляцию, защитный проводник и защиту линий.')+'<a href="https://www.wago.com/global/p/221-415" target="_blank" rel="noopener">WAGO 221-415 · изготовитель</a>';}
 function deviceConnections(p){
  const socket=socketByPoint.get(p),sw=SW[switchPoints.indexOf(p)],lamp=LIGHT[el.indexOf(p)-1-SOCK.length];
  const ids=p.site?[p.site.id]:deviceGroups.get(p)||[];
@@ -32,7 +27,7 @@ function deviceConnections(p){
    return pair?(sw?'Выход на розетку':'Фаза от выключателя'):sw?'Выход на освещение':lamp?.t==='fan'?'Управление²':'Питание от выключателя';
   };
   let body=line('Кабель приходит от',source?.name||'Уточнить по трассе');
-  if(source?.type==='Распаечные коробки')body+='<button type="button" class="action" data-connection-box="'+el.indexOf(source)+'">Гильзы в '+esc(source.name)+'</button>';
+  if(source?.type==='Распаечные коробки')body+='<button type="button" class="action" data-connection-box="'+el.indexOf(source)+'">Клеммы в '+esc(source.name)+'</button>';
   const rows=signals.map((n,i)=>{
    const y=18+26*i,color=n==='PE'?'#71cc92':n==='N'?'#74baff':n==='L'?'#db9561':'#e2bc70';
    return T(5,y+3,n,11,color).replace('text-anchor="middle"','text-anchor="start"')+P('M83 '+y+'h43',color,2.8)+(n==='PE'?P('M83 '+y+'h43','#ffdc68',1.3,'4 3'):'')+circ(129,y,3,'#263038',color,1.6)+T(141,y+3,terminal(n),10,'#dfe7eb').replace('text-anchor="middle"','text-anchor="start"');
@@ -138,13 +133,10 @@ function junctionDiagram(box){
  });
  for(const r of runs)if(!futureStage&&r.from===box&&r.to.extension)branches.push({name:'Резерв · '+r.to.name,isolated:true});
  const table=connectors.map(bank=>crimpDrawing(bank.signal,wireSignalColor(bank.signal),bank)).join('');
- const verified=box.name==='РК-11'?para('В РК-11 восемь кабелей: ввод и семь отходящих ветвей. Для каждой цепи L, N и PE применена пара гильз ГМЛ-П 16 (67294), по пять жил 2,5 мм² в каждой, включая перемычку 2,5 мм². Всего 6 гильз. Сочетание восьми жил в одной гильзе опубликованной таблицей не подтверждено. Матрицу пресса и фактический состав жил проверить перед монтажом.')+'<a href="https://lib.net.ru/files/posting/guideline___lugs-gmlp.pdf" target="_blank" rel="noopener">Таблица применяемости ГМЛ-П · КВТ</a>':'';
-
-
-
+ const verified=para('Соединители WAGO подобраны по числу жил с учётом перемычек. В РК-11 цепи L, N и PE распределены на пары соединителей; перемычки не связывают разные цепи.');
  return card('Соединения жил',box.name+' · Л'+group,verified+junctionInterior(box,branches,connectors)+
- '<details><summary>Состав каждой опрессовки</summary>'+table+'</details>'+
- para('Одна строка соответствует одной жиле в общей гильзе. Серебристым показана гильза, пунктиром — её изоляция. L — фаза, N — нейтраль, PE — защитная жила. Перемычки связывают только соединители одной цепи.')+
+ '<details><summary>Состав каждого WAGO</summary>'+table+'</details>'+
+ para('Одна строка — один отдельный порт WAGO. Оранжевым показаны рычаги; свободный порт не соединён с кабелем. L — фаза, N — нейтраль, PE — защитная жила. Перемычки связывают только соединители одной цепи.')+
  (active.some(n=>n.includes('′')||n.startsWith('T'))?para('L′ обозначает выход выключателя к указанным светильникам. T1 и T2 — две связи проходных выключателей. Питание и управление вентилятором уточняются по его паспорту.'):'')+
  (!futureStage&&runs.some(r=>r.from===box&&r.to.extension)?para('От этой коробки проложен отдельный резервный кабель освещения к РК-19. До пристройки его жилы изолированы отдельно от рабочих соединений спальни.'):'')+
  para('Это функциональный эскиз. Способ соединения, число жил в кабеле и допустимую комплектацию зажимов уточняют до монтажа.'));
@@ -168,16 +160,16 @@ function junctionInterior(box,branches,banks){
  const filter=branches.length>1?'<label>Проследить кабель <select data-box-filter><option value="all">Все кабели</option>'+branches.map((b,i)=>'<option value="'+i+'">'+esc(typ('К'+(i+1)+' · '+b.name))+'</option>').join('')+'</select></label>':'';
  const key=branches.map((b,i)=>'<div><b>К'+(i+1)+'</b> · '+esc(typ(b.name))+(b.isolated?' · концы изолированы':'')+'</div>').join('');
  return '<section class="junction-inside"><h3>'+box.name+' · схема соединений</h3>'+filter+scheme+key+
- para('Схема показывает электрические связи жил и гильз. Положение кабелей на рисунке условное. Проектный запас — 25 см на каждый конец кабеля в коробке; ремонтную петлю и вместимость проверить на образце.')+
+ para('Схема показывает электрические связи жил и WAGO. Положение кабелей на рисунке условное. Проектный запас — 25 см на каждый конец кабеля в коробке; ремонтную петлю и вместимость проверить на образце.')+
  para('Корпус-кандидат: Greenel '+model.sku+' · '+model.w+' × '+model.h+' × '+model.d+' мм. Стороны вводов уточнить по трассам на плане.')+
- '<a href="https://www.ozon.by/search/?text='+encodeURIComponent('Greenel '+model.sku)+'" target="_blank" rel="noopener">Найти корпус на Ozon</a></section>';
+ para('Карточка корпуса уточняется; поисковая ссылка не используется.')+'</section>';
 }
 function junctionConnectionScheme(box,branches,banks){
  const schemeColor=id=>id==='N'?'#1673b7':id==='PE'?'#208447':id==='L'?'#a45e31':id.startsWith('T')?'#7862a8':'#a47213';
  const margin=23,portX=242,isolated=branches.filter(b=>b.isolated);
  let nextY=31;
  const positions=banks.map(bank=>{
-  const slots=bank.leads.length,y=nextY;
+  const slots=wagoSlots(bank.leads.length),y=nextY;
   nextY+=slots*10+29;return {bank,slots,y};
  });
  const capStart=nextY+4,height=Math.max(nextY+isolated.length*50+18,branches.length*45+42,120);
@@ -212,18 +204,10 @@ function junctionConnectionScheme(box,branches,banks){
  for(const pos of positions){
   const {bank,y,slots}=pos;
   const cy=y+12+(slots-1)*5;
-  bodies+=label(267,y-3,'Г'+bank.id+' · '+bank.signal,9.5,'#24383e');
-  for(let k=0;k<slots;k++){
-   const py=portY(pos,k),entry=cy+(k-(slots-1)/2)*1.6;
-   const fan='M'+portX+' '+py+'C'+(portX+10)+' '+py+' '+(portX+16)+' '+entry+' '+(portX+26)+' '+entry;
-   bodies+=P(fan,schemeColor(bank.signal),2.1)+(bank.signal==='PE'?P(fan,'#f4d12b',.9,'3 2'):'')+
-    label(portX-6,py+2.5,String(k+1),7,'#263d43');
-  }
-  bodies+='<g data-crimp-sleeve="'+bank.id+'">'+R(portX+19,cy-8,41,16,'#e0ece5','#97b4a7',.7,6)+
-   R(portX+23,cy-6,31,12,'#a4b5b9','#e0eeee',.9,4)+
-   P('M'+(portX+29)+' '+(cy-4)+'h17','#f4ffff',1.2)+
-   '<path d="M'+(portX+36)+' '+(cy-6)+'l-2 3v6l2 3m8 -12l2 3v6l-2 3" fill="none" stroke="#60787e" stroke-width="1"/>'+
-   '<ellipse cx="'+(portX+23)+'" cy="'+cy+'" rx="1.6" ry="5" fill="#4e666c" stroke="#ccdede" stroke-width=".6"/></g>';
+  bodies+=label(270,y-3,'W'+bank.id+' · '+bank.signal,9.5,'#24383e');
+  bodies+='<g data-wago="'+wagoSku(bank.leads.length)+'">'+R(portX,y+5,58,slots*10+5,'#dce5e5','#789397',1,3);
+  for(let k=0;k<slots;k++){const py=portY(pos,k);bodies+=circ(portX,py,2.4,'#fff',bank.leads[k]?schemeColor(bank.signal):'#879b9e',1)+R(portX+10,py-3,14,6,'#f59a45','#c4742c',.5,1)+label(portX+35,py+2.5,String(k+1),7,'#263d43');}
+  bodies+=label(270,y+slots*10+19,wagoSku(bank.leads.length),7,'#263d43')+'</g>';
   for(let k=0;k<slots;k++){
    const py=portY(pos,k),lead=bank.leads[k];
 
@@ -243,7 +227,4 @@ document.addEventListener('change',e=>{
  const value=e.target.value;
  for(const part of e.target.closest('.junction-inside').querySelectorAll('[data-box-cable]'))part.style.opacity=value==='all'||part.dataset.boxCable===value?'1':'.15';
 });
-function crimpDrawing(signal,color,bank){
- const rows=bank.leads.map((name,i)=>'<div>'+line('Жила '+(i+1),name.replace(/W(\d+)/g,'Г$1'))+'</div>').join('');
- return '<div class="wago-bank" data-crimp="'+bank.id+'"><b>Г'+bank.id+' · '+esc(signal)+'</b>'+para(bank.leads.length+' жил в одной гильзе ГМЛ-П. Типоразмер и матрицу подтвердить по составу жил и таблице КВТ.')+rows+'</div>';
-}
+function crimpDrawing(signal,color,bank){const sku=wagoSku(bank.leads.length),rows=bank.leads.map((name,i)=>line('Порт '+(i+1),name)).join('');return '<div class="wago-bank" data-wago-bank="'+sku+'"><b>W'+bank.id+' · '+esc(signal)+' · WAGO '+sku+'</b>'+rows+'<a href="'+wagoUrls[sku]+'" target="_blank" rel="noopener">Карточка WAGO '+sku+'</a></div>';}
