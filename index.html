@@ -18,8 +18,8 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 </style>
 <div class="app"><aside class="side" id="side"><div class="brand"><span class="mark" id="mark"></span>Синий домик</div><button id="menu" class="mobile" aria-expanded="false">Разделы</button><div class="sidegroup"><div class="eyebrow">Проект</div><nav class="nav" id="projectnav"></nav></div><div class="sidegroup"><div class="eyebrow">Инженерные сети</div><nav class="nav" id="sysnav"></nav></div><div class="foot">СИНИЙ ДОМИК / ВЕРСИЯ 03</div></aside>
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
-<nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
-<script src="Интерьеры/views.js?v=wago-restored10"></script>
+<nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><p id="electric-review-status" class="sub" hidden>План согласован владельцем. До монтажа — проверка электриком на объекте. Выбран материал: серая ПВХ-гофра Ø20; серия, проходимость кабелей и конструкция скрытого монтажа не подтверждены.</p><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
+<script src="Интерьеры/views.js?v=pvc-preference11"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
 <script src="Инженерная графика/внутри щита.js?v=site-2p5-16a"></script>
@@ -27,7 +27,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/соединения канализации.js?v=joint-support1"></script>
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
 <script src="Инженерная графика/трубопроводы.js?v=bath-floor-north-wc"></script>
-<script src="Инженерная графика/коробки.js?v=wago-restored10"></script>
+<script src="Инженерная графика/коробки.js?v=pvc-preference11"></script>
 <script src="Инженерная графика/рукава.js?v=parallel-bends"></script>
 <script src="Инженерная графика/этапы подключения.js?v=fan-east-wall"></script>
 <script src="Инженерная графика/модель проводки.js?v=ceiling-lanes"></script>
@@ -1959,6 +1959,7 @@ const offers={
  'Газовая плита':['GEFEST · уточнить исполнение','Если нужна встраиваемая панель, СГ СН 1210 К2 в прейскуранте стоит 303,66 BYN. У Ozon другая модификация 1210-02 К2 за 406,60 BYN. Для плиты с духовкой требуется отдельная модель.',['GEFEST','https://gefest-shop.by/price_list-gazovie_plity'],['Ozon','https://ozon.by/product/3550512732/']]
 };
 offers['Кабель для групповых линий']=['ЩЗА ВВГнг(А)-LS','Сечения и количества в ведомости. Карточки из каталога поставщика; наличие и отрезы уточнить.',['3×1,5','https://electrica-shop.by/product/kabel-vvg-png-a-ls-3-1-5-0-66-kv-shchza-50-m'],['3×2,5','https://electrica-shop.by/product/kabel-vvg-png-a-ls-3-2-5-0-66-kv-shchza-30-m'],['5×1,5','https://electrica-shop.by/product/kabel-vvgng-a-ls-5-1-5-0-66-kv-shchza-30-m']];
+offers['Металлическая гофра для кабеля']=['Серая ПВХ-гофра Ø20 — выбор владельца','Металлорукав исключён. Выбран наружный Ø20 мм. Серия, проходимость кабелей и допустимость скрытого монтажа по деревянному потолку пока не подтверждены. Геометрия трасс эскизная; крепления и вводы требуют подбора. Карточка товара не назначена.'];
 function offerDetails(name){
  const [title,reason,...rawLinks]=offers[name];
  const links=rawLinks.filter(l=>!/(?:search[/?]|category[/?]|catalog[/?]|text=)/i.test(l[1]));
@@ -2235,7 +2236,7 @@ function visualization(){
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
  return '<div class="viewbar interiorbar"><label for="visual-room">Помещение</label><select id="visual-room"><option value="-1">Весь дом</option>'+mapRooms((r,i)=>'<option value="'+i+'" '+(room===i?'selected':'')+'>'+esc(typ(r.n))+'</option>').join('')+'</select>'+(room>=0?'<span>Высота '+fmt(roomCeiling(ROOMS[room]),2)+' м</span>':'')+toggle+'</div>'+studioBar()+
- '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+([2,3,4,5,-1].includes(room)?'?v=wago-restored10':room===6?'?v=tub-service':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
+ '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+([2,3,4,5,-1].includes(room)?'?v=pvc-preference11':room===6?'?v=tub-service':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
 }
 function selectInteriorRoom(i){
  interiorWall=null;visualRoom=i;selected=section==='plan'&&i>=0?i:null;history.replaceState(null,'',modeHash());render();$('visual-room').focus({preventScroll:true});
@@ -2523,6 +2524,7 @@ function renderModes(){
 }
 
 function render(){
+ $('electric-review-status').hidden=section!=='electric';
  updateDisplayedGroups();
  const panelDraw=section==='electric'&&electricTab==='panel'&&mode==='draw';
  $('panel-tabs').hidden=!panelDraw;
