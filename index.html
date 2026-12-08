@@ -27,7 +27,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/соединения канализации.js?v=joint-support1"></script>
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
 <script src="Инженерная графика/трубопроводы.js?v=bath-floor-north-wc"></script>
-<script src="Инженерная графика/коробки.js?v=pvc-preference11"></script>
+<script src="Инженерная графика/коробки.js?v=gmlp08-pvc-preference11"></script>
 <script src="Инженерная графика/рукава.js?v=parallel-bends"></script>
 <script src="Инженерная графика/этапы подключения.js?v=fan-east-wall"></script>
 <script src="Инженерная графика/модель проводки.js?v=ceiling-lanes"></script>
@@ -1241,8 +1241,8 @@ function cableHeight(p){
 function junctionMark(p,x,y){
  const i=el.indexOf(p),group=deviceGroups.get(p)[0],ink=isGroundView()?'#79ead4':circuitColors[group];
  const fitted=futureStage||!p.extension;
- const leverMark=fitted?R(x-.045,y+.052,.09,.021,'#efa05e','none',0,.008):'';
- return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(p.name+' · Л'+group+' · '+p.r+(fitted?' · WAGO 221':''))+'</title>'+R(x-.12,y-.10,.24,.20,'#20282b',selected===i?'#fff':ink,.018,.022)+T(x,y+.032,'Л'+group,.092,ink)+leverMark+'<g stroke="#202529" stroke-width=".035" stroke-linejoin="round" paint-order="stroke">'+T(x,y-.135,p.name,.113,'#e2f1f2')+'</g></g>';
+ const leverMark=fitted?R(x-.045,y+.052,.09,.021,'#a4b5b9','none',0,.008):'';
+ return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(p.name+' · Л'+group+' · '+p.r+(fitted?' · опрессовка ГМЛ-П':''))+'</title>'+R(x-.12,y-.10,.24,.20,'#20282b',selected===i?'#fff':ink,.018,.022)+T(x,y+.032,'Л'+group,.092,ink)+leverMark+'<g stroke="#202529" stroke-width=".035" stroke-linejoin="round" paint-order="stroke">'+T(x,y-.135,p.name,.113,'#e2f1f2')+'</g></g>';
 }
 const isGroundView=()=>section==='electric'&&electricTab==='ground';
 const isWireView=()=>isCableView()||isGroundView();
@@ -1870,7 +1870,9 @@ const basket=[
  ['electric',siteCableItem,'Метраж после обмера'],
  ['electric','Серая ПВХ-гофра Ø20','После обмера'],
  ['electric','Распаечные коробки',junctions.filter(j=>inStage(j.p)).length+' шт. по эскизу'],
- ['electric','Клеммы WAGO 221 для коробок','По соединениям в коробках'],
+ ['electric','Гильзы ГМЛ-П для коробок','По соединениям в коробках'],
+ ['electric','Пресс-клещи для гильз','1 шт. · совместимость матриц подтвердить'],
+ ['electric','Изоляция опрессованных соединений','По числу гильз'],
  
  
  ['electric','Инструмент разделки и изоляции','1 комплект'],
@@ -1916,11 +1918,13 @@ const offers={
  'Выключатели':['Подобрать в одной серии с розетками','В списке есть одно- и двухклавишные, обычные и проходные. У местного Electrikam цена механизмов по запросу.',electrikam],
  'Светильники и подсветка':['Подбор по помещениям','Запланированы подвес над столом, бра, подсветка мебели и общий свет. Количество светильников общего света зависит от модели.',['E-Mogilev','https://www.e-mogilev.com/svet.html']],
  'Серая ПВХ-гофра Ø20':['Тип и диаметр к уточнению','Запишите длину каждого участка с поворотами, подъёмами и спусками. ПВХ Ø20 показана для оценки габаритов; внутренний Ø14,9 мм и радиус 60 мм взяты только как ориентир типовой серии. Для трасс за обшивкой по дереву электрик должен проверить конструкцию потолка и требования п. 11.3 к сменяемой проводке. При необходимости стальной трубы заново подобрать вводы, диаметр скоб и коробки.', ['СН 4.04.01-2019 · п. 11.3','https://stroystandart.info/uploads/pdf/sn-4.04.01-2019-stroystandart.info.pdf#page=24']],
- 'Распаечные коробки':['Корпуса Greenel',futureStage?'Состав после пристройки смотрите в карточке каждого узла.':'Для существующего дома GE41234 — 6 шт., GE41242 — 3 шт., GE41244 — 6 шт. Ориентир по витрине Ozon — 88,95 BYN за корпуса. До заказа электрик проверяет систему прокладки за деревянным потолком, доступ к крышкам и посадку муфты. Муфты и клеммы считаются отдельно.',['Greenel GE41234 · 100 × 100 × 50','https://ozon.by/product/1931695084/'],['Greenel GE41242 · 150 × 110 × 70','https://ozon.by/product/1933513046/'],['Greenel GE41244 · 190 × 140 × 70','https://ozon.by/product/1933679195/'],['Размерные чертежи Greenel','https://greenelbox.ru/files/katalog_2024_web.pdf#page=26']],
- 'Клеммы WAGO 221 для коробок':['WAGO 221-412 / 221-413 / 221-415','Подбор по отдельным портам, один провод в порт. Количества по каждой коробке приведены в схемах.',['221-412 · 20 шт.','https://www.ozon.ru/product/3465504654/'],['221-413 · 10 шт.','https://www.ozon.ru/product/3116684731/'],['221-415 · 25 шт.','https://www.ozon.ru/product/4423594939/']],
+ 'Распаечные коробки':['Корпуса Greenel',futureStage?'Состав после пристройки смотрите в карточке каждого узла.':'Для существующего дома GE41234 — 6 шт., GE41242 — 3 шт., GE41244 — 6 шт. Ориентир по витрине Ozon — 88,95 BYN за корпуса. До заказа электрик проверяет систему прокладки за деревянным потолком, доступ к крышкам и посадку муфты. Муфты, гильзы и изоляция считаются отдельно.',['Greenel GE41234 · 100 × 100 × 50','https://ozon.by/product/1931695084/'],['Greenel GE41242 · 150 × 110 × 70','https://ozon.by/product/1933513046/'],['Greenel GE41244 · 190 × 140 × 70','https://ozon.by/product/1933679195/'],['Размерные чертежи Greenel','https://greenelbox.ru/files/katalog_2024_web.pdf#page=26']],
+ 'Пресс-клещи для гильз':['КВТ ПГРс-70М · арт. 106482 · кандидат','Шестигранный гидравлический пресс, диапазон 4–70 мм². Перед закупкой сверить матрицы с выбранными ГМЛ-П и составом жил. Квадратные кримперы НШВИ применяются к втулочным наконечникам; профиль и диапазон сами по себе не подтверждают применимость к гильзе.',['Паспортные данные КВТ','https://kvt.su/prod/electrical-tools/crimpers_pgr/hdcrimp/pgrs70m/sku_106482/'],['ПГРс-70М 106482 · карточка кандидата','https://letra.by/106482-press-gidravlicheskij-ruchnoj-pgrs-70m-seriya-ergoline-kvt-62859']],
+ 'Изоляция опрессованных соединений':['КВТ ТТК 3:1 чёрная клеевая, до 1 кВ','Кандидаты: 6/2 (59695), 9/3 (59696), 12/4 (59697). Серия с подавлением горения. Первое число — диаметр до усадки, второе — после. Трубка должна проходить поверх гильзы и попадать в рабочий диапазон на пучке изолированных жил. Размер, длину и закрытие свободного торца проверить на образце по инструкции. Метраж считать по утверждённой длине изоляции каждой гильзы плюс 15 % на пробные соединения и подрезку. Открытая с торца трубка требует отдельного решения для закрытия торца.',['КВТ ТТК 3:1 · размеры','https://www.test.kvt.su/prod/heat-shrink-tubes/adhesive-lined-tubes/ttk31/']],
+ 'Гильзы ГМЛ-П для коробок':['КВТ ГМЛ-П · после проверки сочетаний жил','Кандидаты по серии: ГМЛ-П 4 (92333), 6 (67292), 10 (67293), 16 (67294). Каждое соединение подобрать по таблице КВТ с учётом числа, сечений и класса жил. Точные количества по типоразмерам — после проверки состава кабелей.',['Данные КВТ','https://kvt.su/prod/cable-lugs/cu/gmlp/'],['ГМЛ-П 16 · КВТ 67294 · карточка кандидата','https://letra.by/67294-gilza-gml-p-16-kvt-17945']],
 
 
- 'Инструмент разделки и изоляции':['Стриппер, кабелерез, маркировка','Стриппер снимает изоляцию без надреза меди, кабелерез даёт ровный срез,  Рулетка нужна для запаса, бирки — для кабелей и клемм. Для проверки отсутствия напряжения нужен двухполюсный указатель. Перед закрытием электрик выполняет измерения.'],
+ 'Инструмент разделки и изоляции':['Стриппер, кабелерез, регулируемый фен, маркировка','Стриппер снимает изоляцию без надреза меди, кабелерез даёт ровный срез. Регулируемый фен усаживает изоляцию по инструкции выбранной трубки. Рулетка нужна для запаса, бирки — для кабелей и гильз. Для проверки отсутствия напряжения нужен двухполюсный указатель. Перед закрытием электрик выполняет измерения.'],
 
  'Крепёж и вводы для гофры':['Подобрать к выбранной гофре','Крепёж удерживает гофру на основании. Ввод соединяет её с коробкой или щитом. Для заказа отметьте места крепления и посчитайте вводы каждого размера.'],
  'Кабель для групповых линий':['Метраж после обмера трасс','Для розеток спальни сравните круглый медный ВВГнг(А)-LS 3×2,5 мм². 3 декабря 2026 года в карточке ККЗ указано 4,89 BYN за метр. Доставка в Могилёв согласуется отдельно.', ['ККЗ · цена за метр','https://elektroshop.by/product/kaluzhskij-kabelnyj-zavod-vvg-ng-a-ls-3-2-5-gost-k-kabel-silovoj-vvgng-a-ls-3x2-5-kruglyj-s/'], ['Севкабель · бухты на Ozon','https://ozon.by/category/sevkabel-vvgng/']],
@@ -1960,20 +1964,20 @@ function offerDetails(name){
  const [title,reason,...rawLinks]=offers[name];
  const links=rawLinks.filter(l=>!/(?:search[/?]|category[/?]|catalog[/?]|text=)/i.test(l[1]));
  let takeoff='';
- if(['Клеммы WAGO 221 для коробок','Кабель для групповых линий'].includes(name)){
+ if(['Гильзы ГМЛ-П для коробок','Кабель для групповых линий'].includes(name)){
   let joints=0,ends=0;
   const rows=[];
   for(const box of el.filter(p=>inStage(p)&&p.type==='Распаечные коробки')){
    const template=document.createElement('template');template.innerHTML=junctionDiagram(box);
-   const n=template.content.querySelectorAll('[data-wago-bank]').length;
+   const n=template.content.querySelectorAll('[data-crimp]').length;
    joints+=n;
    const branches=wiringScheme(deviceGroups.get(box)[0]).runs.filter(r=>r.from===box||r.to===box);
    ends+=branches.length;
-   rows.push(line(box.name,n+' WAGO · '+branches.length+' концов кабеля'));
+   rows.push(line(box.name,n+' гильз · '+branches.length+' концов кабеля'));
   }
-  takeoff=rows.join('')+line('Итого WAGO без запаса',joints+' шт.')+
+  takeoff=rows.join('')+line('Итого гильз без запаса',joints+' шт.')+
    line('Запас кабеля в коробках',fmt(ends*.25,2)+' м · '+ends+' концов × 0,25 м')+
-   para('Эта добавка относится к концам в коробках. Запас в щите и приборах считают отдельно. По каждому отрезку: обмер трассы плюс 0,25 м за каждый конец в распаечной коробке. К покупке добавить около 10 % каждого артикула WAGO и округлить по упаковкам.');
+   para('Эта добавка относится к концам в коробках. Запас в щите и приборах считают отдельно. По каждому отрезку: обмер трассы плюс 0,25 м за каждый конец в распаечной коробке. Типоразмеры подтвердить по сочетаниям жил и таблице КВТ. После проверки добавить 10 % каждого типоразмера и округлить по упаковкам.');
  }
 
  if(name==='Трубы ХВС и ГВС'||name==='Труба тёплого пола'){
@@ -2023,7 +2027,7 @@ function cableShoppingGuide(){
  '<a class="action" href="#electric/cables?scope=10">Посмотреть трассу Л10</a></section>';
 }
 function shopping(){
- const subItems={outlets:['Одинарные розетки','Двойные розеточные блоки','Тройные розеточные блоки','Четырёхместные розеточные блоки','Розетки с защитой от влаги','Выключатели','Электрический полотенцесушитель'],lights:['Светильники и подсветка','Вентилятор ванной'],cables:['Кабель для групповых линий',siteCableItem,'Клеммы WAGO 221 для коробок','Инструмент разделки и изоляции','Серая ПВХ-гофра Ø20','Распаечные коробки','Крепёж и вводы для гофры'],panel:['Щит распределительный',...panelSupplies.map(([name])=>name),'Шина PE щита'],ground:[earthKit.name,'Шина PE щита','Кабель для групповых линий']};
+ const subItems={outlets:['Одинарные розетки','Двойные розеточные блоки','Тройные розеточные блоки','Четырёхместные розеточные блоки','Розетки с защитой от влаги','Выключатели','Электрический полотенцесушитель'],lights:['Светильники и подсветка','Вентилятор ванной'],cables:['Кабель для групповых линий',siteCableItem,'Гильзы ГМЛ-П для коробок','Пресс-клещи для гильз','Изоляция опрессованных соединений','Инструмент разделки и изоляции','Серая ПВХ-гофра Ø20','Распаечные коробки','Крепёж и вводы для гофры'],panel:['Щит распределительный',...panelSupplies.map(([name])=>name),'Шина PE щита'],ground:[earthKit.name,'Шина PE щита','Кабель для групповых линий']};
  const rows=basket.filter(([system,,,also=[]])=>section==='plan'||system===section||also.includes(section)).filter(([,name])=>section!=='electric'||subItems[electricTab].includes(name)).filter(([k,name])=>section!=='water'||waterTab==='both'||(waterTab==='floor'?(name==='Коллектор тёплого пола'||name==='Труба тёплого пола'||name==='Регулирование температуры пола'):(k==='water'||name==='Двухконтурный котёл')));
  const count=rows.filter(([,name])=>purchased[name]).length;
  const groupNames=section==='plan'?Object.keys(points):[section];
@@ -2749,6 +2753,6 @@ openAddress();
 .interiorbar{justify-content:flex-start;flex-wrap:wrap}.interiorbar button{font-size:13px;margin-left:auto}.interiorbar button[aria-pressed=true]{color:#ceeab9;background:#364033}.studio-walls{display:flex;flex-wrap:wrap;gap:4px}.studio-walls [aria-pressed=true]{background:#47583c;color:#dcf4cb}#interior-scene{height:auto;max-height:76vh;aspect-ratio:1100/790;background:#303436}#interior-scene *{-webkit-tap-highlight-color:transparent}.interior-room,.interior-wall{fill:transparent;stroke:none;cursor:pointer;outline:none}.interior-wall:hover,.interior-wall:focus-visible{fill:#c2e4a5;fill-opacity:.24}.interior-room:hover,.interior-room:focus-visible{fill:white;fill-opacity:.09}#interior-scene g[data-select]:focus{outline:none}#interior-scene g[data-select]:focus-visible circle:last-child{stroke:white;stroke-width:2}
 .install-nav{border-bottom:1px solid #384147}.install-links a,.install-nav a{display:inline-flex;align-items:center;color:#bfe5de;border:1px solid #44565b;border-radius:6px;padding:5px 9px;text-decoration:none;font-size:13px}.install-links a:hover,.install-nav a:hover{background:#354347}.install-nav select{max-width:min(62vw,320px)}.install-nav button:disabled{opacity:.4}.card .install-links{padding:4px 0;border:0;gap:6px}
 #connection-popup,#sewer-fitting-popup{position:fixed;inset:0;margin:auto;width:min(480px,94vw);max-height:86dvh;padding:0;overflow:auto;border:1px solid #52616b;border-radius:14px;background:#202529;color:#ebeff2}#connection-popup::backdrop,#sewer-fitting-popup::backdrop{background:#080c10b8}.connection-body{padding:18px}.connection-body header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.connection-body h2{margin:4px 0 12px;font-size:21px}.connection-body small{color:#adbdc5}.connection-body header button{white-space:nowrap;color:#d8e3e8;background:#30383f;border:1px solid #52616b;border-radius:6px;padding:6px 10px}.connection-body .card{margin:12px 0}.junction-inside select{background:#30383e;color:#edf0f1;max-width:100%;border:1px solid #56646b;border-radius:5px;padding:4px}.junction-inside label{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}.junction-inside svg{display:block;margin-bottom:8px}.connection-body p,.connection-body summary{font-size:14px;line-height:1.48}.connection-body summary{cursor:pointer}.connection-body svg{max-width:100%}
-.wago-bank{border:1px solid #47545b;border-radius:7px;padding:8px;margin:7px 0;background:#242b2f}.wago-bank>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.wago-bank a{color:#ffc28d}.wago-bank svg{display:block;margin-top:4px}
+.crimp-bank{border:1px solid #47545b;border-radius:7px;padding:8px;margin:7px 0;background:#242b2f}.crimp-bank>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.crimp-bank a{color:#ffc28d}.crimp-bank svg{display:block;margin-top:4px}
 #bath-compare{position:fixed;inset:0;margin:auto;background:#22272b;color:#edf1f3;width:min(1020px,94vw);max-height:90dvh;overflow:auto;border:1px solid #52616b;border-radius:14px;padding:18px}#bath-compare::backdrop{background:#080c10bd}#bath-compare form{display:flex;align-items:center;justify-content:space-between;gap:12px}#bath-compare h2{font-size:22px;margin:0}#bath-compare button{background:#323a40;color:#e4eff2;border:1px solid #52616b;padding:6px 10px;border-radius:6px}.bath-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bath-pair figure{margin:12px 0}.bath-pair img{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;background:#191d20;border-radius:6px}.bath-pair figcaption{margin-bottom:5px}#bath-compare p{line-height:1.45;font-size:14px}@media(max-width:650px){.bath-pair{grid-template-columns:1fr}}
 </style></html>
