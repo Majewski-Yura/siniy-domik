@@ -19,7 +19,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <div class="app"><aside class="side" id="side"><div class="brand"><span class="mark" id="mark"></span>Синий домик</div><button id="menu" class="mobile" aria-expanded="false">Разделы</button><div class="sidegroup"><div class="eyebrow">Проект</div><nav class="nav" id="projectnav"></nav></div><div class="sidegroup"><div class="eyebrow">Инженерные сети</div><nav class="nav" id="sysnav"></nav></div><div class="foot">СИНИЙ ДОМИК / ВЕРСИЯ 03</div></aside>
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
 <nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><p id="electric-review-status" class="sub" hidden>План согласован владельцем. До монтажа — проверка электриком на объекте. Выбран материал: серая ПВХ-гофра Ø20; серия, проходимость кабелей и конструкция скрытого монтажа не подтверждены.</p><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
-<script src="Интерьеры/views.js?v=pvc-preference11"></script>
+<script src="Интерьеры/views.js?v=door-south15-dec09"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
 <script src="Инженерная графика/внутри щита.js?v=site-2p5-16a"></script>
@@ -29,7 +29,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/трубопроводы.js?v=bath-floor-north-wc"></script>
 <script src="Инженерная графика/коробки.js?v=bedroom-greenel09"></script>
 <script src="Инженерная графика/рукава.js?v=bedroom-dec09"></script>
-<script src="Инженерная графика/спальня.js?v=dec09-dimensions-clips-gmlp"></script>
+<script src="Инженерная графика/спальня.js?v=door-south15-dec09"></script>
 <script src="Инженерная графика/этапы подключения.js?v=fan-east-wall"></script>
 <script src="Инженерная графика/модель проводки.js?v=bedroom09"></script>
 <style>.wire-chips{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:5px}.wire-chips button{padding:3px 8px;background:#262b30;border:1px solid #454c54;border-radius:5px;font-size:12px;color:#e7eaee}.wire-chips button:before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--wire);border-radius:50%}.wire-chips button[aria-pressed=true]{border-color:var(--wire);background:#373e42}#wire-filter{flex-wrap:wrap}#plan [data-wire-group]{cursor:pointer}</style>
@@ -39,7 +39,7 @@ const futureStage=new URLSearchParams(location.search).get('stage')==='future';
 const northEdge=futureStage?0:3.25,houseDepth=12.1-northEdge;
 const footprint={x:0,y:northEdge,w:7.35,h:houseDepth};
 const ROOMS = [{"n":"Детская Алисы","x":0.25,"y":0.25,"w":3.3,"h":3,"lx":2.05,"ly":2.2},{"n":"Детская Лёши","x":3.8,"y":0.25,"w":3.3,"h":3,"lx":5.3,"ly":2.2},{"n":"Кухня-гостиная","x":0.25,"y":3.5,"w":4.2,"h":3.9,"lx":2.95,"ly":5},{"n":"Спальня","x":0.25,"y":7.65,"w":4.2,"h":4.2,"lx":2.95,"ly":8.95},{"n":"Прихожая 2","x":4.7,"y":3.5,"w":2.4,"h":3.9,"lx":5.7,"ly":5.5},{"n":"Прихожая 1","x":4.7,"y":7.65,"w":2.4,"h":1.83,"lx":6.15,"ly":8.3},{"n":"Ванная","x":4.7,"y":9.73,"w":2.4,"h":2.12,"lx":6,"ly":10.05}];
-const OPENINGS = [[4.45,5.77,0.25,0.8],[4.45,8.44,0.25,0.78],[5.63,9.48,0.65,0.25],[7.1,8.12,0.25,0.99],[2.1,3.25,0.92,0.25],[5.44,3.25,0.92,0.25],[5.78,7.4,0.92,0.25]].filter(([,y])=>futureStage||y!==3.25);
+const OPENINGS = [[4.45,5.77,0.25,0.8],[4.45,8.59,0.25,0.78],[5.63,9.48,0.65,0.25],[7.1,8.12,0.25,0.99],[2.1,3.25,0.92,0.25],[5.44,3.25,0.92,0.25],[5.78,7.4,0.92,0.25]].filter(([,y])=>futureStage||y!==3.25);
 // Два прохода существующего дома имеют полуциркульный верх.
 const ARCHES=OPENINGS.filter(([x,y])=>(x===4.45&&y===5.77)||(x===5.78&&y===7.4));
 const archCrown=2.24;
@@ -56,7 +56,7 @@ const entranceOpening=OPENINGS.find(([x])=>x===7.1);
 const entranceFacadeX=entranceOpening[0]+entranceOpening[2];
 const entranceCenterY=entranceOpening[1]+entranceOpening[3]/2;
 const entranceSocketY=entranceOpening[1]-.30;
-const DOORS = [{"h":[4.45,9.22],"l":[3.67,9.22],"o":[4.45,8.44]},{"h":[5.63,9.48],"l":[5.63,8.83],"o":[6.28,9.48]},{"h":[7.35,8.12],"l":[8.34,8.12],"o":[7.35,9.11]},{"h":[2.1,3.25],"l":[2.1,2.47],"o":[3.02,3.25]},{"h":[5.44,3.25],"l":[5.44,2.47],"o":[6.36,3.25]}].filter(d=>futureStage||d.h[1]!==3.25);
+const DOORS = [{"h":[4.45,9.37],"l":[3.67,9.37],"o":[4.45,8.59]},{"h":[5.63,9.48],"l":[5.63,8.83],"o":[6.28,9.48]},{"h":[7.35,8.12],"l":[8.34,8.12],"o":[7.35,9.11]},{"h":[2.1,3.25],"l":[2.1,2.47],"o":[3.02,3.25]},{"h":[5.44,3.25],"l":[5.44,2.47],"o":[6.36,3.25]}].filter(d=>futureStage||d.h[1]!==3.25);
 // Привязки чистовой поверхности короба и передней кромки чаши.
 const wcPlan={cx:6.69,wallY:9.73,bayWidth:.52,bayHeight:1.20,length:.49,width:.36};
 const wcBack=wcPlan.wallY;
@@ -2253,7 +2253,7 @@ function visualization(){
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
  return '<div class="viewbar interiorbar"><label for="visual-room">Помещение</label><select id="visual-room"><option value="-1">Весь дом</option>'+mapRooms((r,i)=>'<option value="'+i+'" '+(room===i?'selected':'')+'>'+esc(typ(r.n))+'</option>').join('')+'</select>'+(room>=0?'<span>Высота '+fmt(roomCeiling(ROOMS[room]),2)+' м</span>':'')+toggle+'</div>'+studioBar()+
- '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+([2,3,4,5,-1].includes(room)?'?v=pvc-preference11':room===6?'?v=tub-service':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
+ '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+([2,3,4,5,-1].includes(room)?'?v=door-south15-dec09':room===6?'?v=tub-service':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
 }
 function selectInteriorRoom(i){
  interiorWall=null;visualRoom=i;selected=section==='plan'&&i>=0?i:null;history.replaceState(null,'',modeHash());render();$('visual-room').focus({preventScroll:true});
