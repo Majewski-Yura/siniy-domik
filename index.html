@@ -19,17 +19,18 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <div class="app"><aside class="side" id="side"><div class="brand"><span class="mark" id="mark"></span>Синий домик</div><button id="menu" class="mobile" aria-expanded="false">Разделы</button><div class="sidegroup"><div class="eyebrow">Проект</div><nav class="nav" id="projectnav"></nav></div><div class="sidegroup"><div class="eyebrow">Инженерные сети</div><nav class="nav" id="sysnav"></nav></div><div class="foot">СИНИЙ ДОМИК / ВЕРСИЯ 03</div></aside>
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
 <nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><p id="electric-review-status" class="sub" hidden>План согласован владельцем. До монтажа — проверка электриком на объекте. Выбран материал: серая ПВХ-гофра Ø20; серия, проходимость кабелей и конструкция скрытого монтажа не подтверждены.</p><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
-<script src="Интерьеры/views.js?v=bath-wall100-dec09"></script>
+<script src="Интерьеры/views.js?v=tags09"></script>
+<script src="Инженерная графика/маркировка-кабелей.js?v=tags09"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
 <script src="Инженерная графика/внутри щита.js?v=site-2p5-16a"></script>
 <script src="Инженерная графика/оборудование воды.js?v=tub-access"></script>
 <script src="Инженерная графика/соединения канализации.js?v=joint-support1"></script>
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
-<script src="Инженерная графика/трубопроводы.js?v=bath-wall100-dec09"></script>
+<script src="Инженерная графика/трубопроводы.js?v=tags09"></script>
 <script src="Инженерная графика/коробки.js?v=bedroom-greenel09"></script>
 <script src="Инженерная графика/рукава.js?v=bedroom-dec09"></script>
-<script src="Инженерная графика/спальня.js?v=bath-wall100-dec09"></script>
+<script src="Инженерная графика/спальня.js?v=tags09"></script>
 <script src="Инженерная графика/этапы подключения.js?v=fan-east-wall"></script>
 <script src="Инженерная графика/модель проводки.js?v=bedroom09"></script>
 <style>.wire-chips{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:5px}.wire-chips button{padding:3px 8px;background:#262b30;border:1px solid #454c54;border-radius:5px;font-size:12px;color:#e7eaee}.wire-chips button:before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--wire);border-radius:50%}.wire-chips button[aria-pressed=true]{border-color:var(--wire);background:#373e42}#wire-filter{flex-wrap:wrap}#plan [data-wire-group]{cursor:pointer}</style>
@@ -307,7 +308,7 @@ function showBathComparison(){
  if(!d){
   d=document.createElement('dialog');d.id='bath-compare';d.setAttribute('aria-labelledby','bath-compare-title');document.body.append(d);
   const scene=(title,src,alt)=>'<figure><figcaption>'+esc(typ(title))+'</figcaption><a href="'+src+'" target="_blank" rel="noopener"><img src="'+src+'" alt="'+esc(alt)+'"></a></figure>';
-  d.innerHTML='<form method="dialog"><h2 id="bath-compare-title">Сравнение планировок ванной</h2><button autofocus>Закрыть ×</button></form><div class="bath-pair">'+scene('Прежняя планировка','Интерьеры/Ванная — прежняя планировка.jpg','Ванна у западной стены')+scene('Основной проект','Интерьеры/current-6.jpg?v=bath-wall100-dec09','Ванна вдоль южной стены, единая западная столешница и подвесной унитаз справа от двери')+'</div>'+
+  d.innerHTML='<form method="dialog"><h2 id="bath-compare-title">Сравнение планировок ванной</h2><button autofocus>Закрыть ×</button></form><div class="bath-pair">'+scene('Прежняя планировка','Интерьеры/Ванная — прежняя планировка.jpg','Ванна у западной стены')+scene('Основной проект','Интерьеры/current-6.jpg?v=tags09','Ванна вдоль южной стены, единая западная столешница и подвесной унитаз справа от двери')+'</div>'+
    para('В основном проекте у столешницы одна рабочая поверхность от северной стены до южной, длиной около 2,10 м. Стиральная машина стоит ближе к двери, дальше расположена раковина. Средний проход остаётся свободным.')+
    para('В юго-западном углу на стык с ванной остаётся 2,40 − 1,80 = 0,60 м. Сверьте чистовую ширину комнаты, габарит ванны по борту и глубину стиральной машины с люком и шлангами.')+
    para('Северный простенок справа от двери занимает инсталляция. Между подвесным унитазом и ванной на восточной стене над радиатором показан эскиз Тополь 1000 × 500 мм. Перед монтажом проверить доступ к лючку в прихожей и к ревизии стояка в новой перегородке и допустимость установки сушилки по паспорту и зонам ванной.');
@@ -1330,7 +1331,7 @@ function cableLegend(){
  if(siteFloorScope())sizes.add(conduitSpec(siteSupply.id).outside);
  return 'Толщина трасс в масштабе дома · наружный Ø '+[...sizes].sort((a,b)=>a-b).map(v=>fmt(v)).join(' / ')+' мм. Цвет обозначает группу, белая риска — крепление, красный крест — тесный поворот, голубое кольцо — спуск.';
 }
-const circuitColors={1:'#ffce68',2:'#76cbff',3:'#ff95b0',5:'#b9a0ff',6:'#fba46b',7:'#61dabf',8:'#f1abed',9:'#8cb6ff',10:'#b5df71',11:'#f4da9b',13:'#e29b79',14:'#ada9e4',15:'#73e8e0',16:'#ffa2cf',17:'#a4c8ff'};
+const circuitColors=Object.fromEntries(Object.keys(cableMarkerConfig.groups).map(g=>[g,cableMarkerColor(g)]));
 function circuitChips(){
  const all=cableScope==='all';
  const chip=(id,label,active,color,title)=>'<button type="button" data-wire-pick="'+id+'" aria-pressed="'+active+'" title="'+esc(typ(title))+'" style="--wire:'+color+'">'+label+'</button>';
@@ -1533,7 +1534,7 @@ function conduitCard(){
  const fastening=spec.offset&&spec.pitchH&&spec.pitchV?'Штрихи расставлены по введённым отступам и шагам. Сверьте каждую точку с балками, материалом основания и местом для скобы.':'Скобы располагают на прямых участках перед и после дуги, у щита, коробок и на спусках. Шаг и отступы крепежа берутся из документации крепёжной системы. Введите их в разделе размеров, чтобы увидеть скобы по длине потолка и спусков.';
  const key=para('Бирка вида Л6-В1 означает группу 6, ветвь 1. Нанесите одинаковый номер на оба конца кабеля и у соответствующих вводов коробки.');
  const conductors=[['#b87654','L · фаза','Коричневый принят для однофазных линий эскиза.'],['#67aef1','N · нейтраль','Голубой.'],['repeating-linear-gradient(45deg,#68c884 0 5px,#ffe173 5px 10px)','PE · защитная жила','Зелёно-жёлтый.']].map(([c,n,t])=>'<div class="core-key"><i style="background:'+c+'"></i><div><b>'+esc(typ(n))+'</b><br>'+esc(typ(t))+'</div></div>').join('');
- return card('Прокладка · Л'+circuit,'ПВХ-гофра Ø20 и крепления',selector+line('Модель для эскиза','ПВХ Ø20 · ориентир геометрии DKC 91920')+dimensions+fill+form+panelConduitSection()+(warnings?para('Поворотов для пересмотра на выбранных ветвях — '+warnings+'. Они отмечены крестом.'): '')+para(fastening)+'<details class="offer"><summary>Как читать габариты</summary>'+note+para('От щита в прихожей 2 кухонные линии идут рядом к западной перегородке. В прихожей 2 рабочие группы Л1 и Л13 идут вдоль резервных линий Л2, Л11 и Л17 до своих ответвлений. Л8, Л9 и Л15 заходят в ванную одним рядом западнее двери. Линии спальни поворачивают из прихожей 1 на запад. Между соседними рукавами в потолочном ряду заложен эскизный просвет '+fmt(sleeveGap*1000)+' мм. Крепления могут потребовать большего места. Перед монтажом электрик проверяет допустимый ток кабелей при групповой прокладке. На пересечениях в свободной части пролёта один рукав опускается. У коробок и на коротких подходах разводку вводов, радиусы изгиба и места креплений уточните по обмеру.')+source+'</details>')+
+ return card('Прокладка · Л'+circuit,'ПВХ-гофра Ø20 и крепления',cableMarkerCard()+selector+line('Модель для эскиза','ПВХ Ø20 · ориентир геометрии DKC 91920')+dimensions+fill+form+panelConduitSection()+(warnings?para('Поворотов для пересмотра на выбранных ветвях — '+warnings+'. Они отмечены крестом.'): '')+para(fastening)+'<details class="offer"><summary>Как читать габариты</summary>'+note+para('От щита в прихожей 2 кухонные линии идут рядом к западной перегородке. В прихожей 2 рабочие группы Л1 и Л13 идут вдоль резервных линий Л2, Л11 и Л17 до своих ответвлений. Л8, Л9 и Л15 заходят в ванную одним рядом западнее двери. Линии спальни поворачивают из прихожей 1 на запад. Между соседними рукавами в потолочном ряду заложен эскизный просвет '+fmt(sleeveGap*1000)+' мм. Крепления могут потребовать большего места. Перед монтажом электрик проверяет допустимый ток кабелей при групповой прокладке. На пересечениях в свободной части пролёта один рукав опускается. У коробок и на коротких подходах разводку вводов, радиусы изгиба и места креплений уточните по обмеру.')+source+'</details>')+
  card('Ведомость ветвей','Прямые участки и повороты',para('Длины прямых даны между дугами и вводами. Обмер выполняйте от фактического ввода в корпус. Запасы у концов кабеля учитывайте отдельно.')+rows)+
  card('Маркировка','Цвета жил и бирки',conductors+key+para('Для проходных выключателей и коммутируемой фазы подпишите функцию каждой жилы на обоих концах. Назначение существующих жил электрик проверяет измерением.')+'<a href="https://webstore.iec.ch/en/publication/66712" target="_blank" rel="noopener noreferrer">Обозначения проводников · IEC 60445 ↗</a>');
 }
@@ -2253,7 +2254,7 @@ function visualization(){
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
  return '<div class="viewbar interiorbar"><label for="visual-room">Помещение</label><select id="visual-room"><option value="-1">Весь дом</option>'+mapRooms((r,i)=>'<option value="'+i+'" '+(room===i?'selected':'')+'>'+esc(typ(r.n))+'</option>').join('')+'</select>'+(room>=0?'<span>Высота '+fmt(roomCeiling(ROOMS[room]),2)+' м</span>':'')+toggle+'</div>'+studioBar()+
- '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+([2,3,4,5,-1].includes(room)?'?v=bath-wall100-dec09':room===6?'?v=bath-wall100-dec09':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
+ '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+([2,3,4,5,-1].includes(room)?'?v=tags09':room===6?'?v=tags09':'')+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
 }
 function selectInteriorRoom(i){
  interiorWall=null;visualRoom=i;selected=section==='plan'&&i>=0?i:null;history.replaceState(null,'',modeHash());render();$('visual-room').focus({preventScroll:true});
@@ -2609,6 +2610,7 @@ function render(){
   $('legend').textContent=typ('Толщина линии соответствует наружному диаметру гофры. Л внутри коробки — номер группы щита. Нажмите на коробку, чтобы увидеть её подключения.');
  }
  if(isCableView()&&cableScope==='r3')$('details').insertAdjacentHTML('afterbegin',bedroomRevisionCard());
+ if(isCableView()&&cableScope!=='group')$('details').insertAdjacentHTML('afterbegin',cableMarkerCard());
  if(isCableView()&&cableScope==='group'&&['draw','iso','wall'].includes(mode)){
   const groupCard=$('details').querySelector('#circuit')?.closest('.card');
   if(groupCard)groupCard.insertAdjacentHTML('afterend',conduitCard());else $('details').insertAdjacentHTML('afterbegin',conduitCard());

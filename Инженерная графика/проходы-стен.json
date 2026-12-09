@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-09",
+  "steelSleeveOutsideMm": 34,
+  "wallThicknessMm": null,
+  "sleeveInsideMm": null,
+  "wallMaterial": "бревно",
+  "conduitOutsideMm": 20,
+  "conduitsPerSleeve": 1,
+  "firestopStatus": "Кандидаты; схема дерева/гофры не подтверждена",
+  "sealant": {
+    "name": "ОГНЕЗА-ГТ 310 мл",
+    "ozon": "https://www.ozon.ru/product/ogneza-gt-ognezashchitnyy-termorasshiryayushchiysya-germetik-310-ml-617052731/",
+    "manual": "https://ogneza.com/upload/iblock/883/rfxryegylqxx5w01wecfofy7j8vpuoqk.pdf"
+  },
+  "filler": {
+    "name": "Негорючая минеральная вата от 100 кг/м³; ТЕХНОФАС — кандидат",
+    "ozon": "https://www.ozon.ru/product/tehnonikol-tehnofas-1200h600h50mm-4-32m2-0-216m3-upak-6sht-uteplitel-izolyatsiya-fasadov-1899896020/"
+  }
+}
