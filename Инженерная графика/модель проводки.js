@@ -25,7 +25,7 @@ function cableModelData(){
     if(!devices.has(index)){
      const s=socketByPoint.get(p),lamp=LIGHT[index-1-SOCK.length];
      devices.set(index,{index,name:p.name,type:p.type,side:s?.s,fixture:lamp?.t,
-      p:[p.x,p.y,cableHeight(p)],room:p.r,groups:[]});
+      p:[p.x,p.y,cableHeight(p)],boxSize:p.revisionBox?{w:.14,h:.19,d:.07}:null,room:p.r,groups:[]});
     }
     const ids=devices.get(index).groups;if(!ids.includes(id))ids.push(id);
    }
@@ -40,7 +40,7 @@ function showCableVolume(){
  if(frame&&frame.dataset.model===signature){
   frame.contentWindow.postMessage({cables:'state',value:cableViewState()},'*');return;
  }
- $('extra').innerHTML='<iframe id="cable-volume" class="pipe-reference" allowfullscreen title="Объёмная проводка текущего дома" src="Инженерная графика/проводка дома.html?v=ceiling-lanes"></iframe>';
+ $('extra').innerHTML='<iframe id="cable-volume" class="pipe-reference" allowfullscreen title="Объёмная проводка текущего дома" src="Инженерная графика/проводка дома.html?v=bedroom09"></iframe>';
  $('cable-volume').dataset.model=signature;
 }
 window.addEventListener('message',e=>{

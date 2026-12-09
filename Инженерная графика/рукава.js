@@ -55,7 +55,8 @@ function sleeveLayout(){
  for(const id of [...ids,siteSupply.id]){
   const spec=conduitSpec(id);
   for(const run of id===siteSupply.id?siteRuns:wiringScheme(id).runs){
-   const g=conduitGeometry(run,spec);runs.set(run,g);
+   const original=conduitGeometry(run,spec),g=bedroomPinnedGeometry(run,spec,original)||original;runs.set(run,g);
+   if(g.pinnedBedroom)continue;
    for(const edge of g.edges){
     const {start,end,axis,span}=edge;
     if(span<.001)continue;
@@ -89,7 +90,7 @@ function sleeveLayout(){
  }
  // Соседние рукава сохраняют свои дорожки и на общем повороте.
  // Сдвигаем дугу целиком, чтобы радиус и касательные оставались прежними.
- for(const g of runs.values())for(const arc of g.arcs){
+ for(const g of runs.values())if(!g.pinnedBedroom)for(const arc of g.arcs){
   const i=g.edges.findIndex(e=>e.end===arc.start),a=g.edges[i],b=g.edges[i+1];
   arc.edgeIndex=i;
   if(a.axis===2||b.axis===2||!a.span||!b.span)continue;
@@ -124,6 +125,7 @@ function sleeveLayout(){
   if(x>a.low+.02&&x<a.high-.02&&y>b.low+width&&y<b.high-width)b.crossings.push({at:y,depth,width});
  }
  for(const g of runs.values()){
+  if(g.pinnedBedroom)continue;
   for(const e of g.edges){
    if(!e.offset&&!e.startShift&&!e.endShift&&!e.crossings?.length&&!e.bypasses?.length){e.samples=[e.start,e.end];continue}
    const count=Math.max(2,Math.ceil(e.span/.045));e.samples=Array.from({length:count+1},(_,i)=>sleevePoint(e,e.start[e.axis]+(e.end[e.axis]-e.start[e.axis])*i/count));

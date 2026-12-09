@@ -163,14 +163,14 @@ function boxModel(branches,banks){
  return boxModels[2];
 }
 function junctionInterior(box,branches,banks){
- const model=boxModel(branches,banks);
+ const model=box.revisionBox?boxModels[2]:boxModel(branches,banks);
  const scheme=junctionConnectionScheme(box,branches,banks);
  const filter=branches.length>1?'<label>Проследить кабель <select data-box-filter><option value="all">Все кабели</option>'+branches.map((b,i)=>'<option value="'+i+'">'+esc(typ('К'+(i+1)+' · '+b.name))+'</option>').join('')+'</select></label>':'';
  const key=branches.map((b,i)=>'<div><b>К'+(i+1)+'</b> · '+esc(typ(b.name))+(b.isolated?' · концы изолированы':'')+'</div>').join('');
  return '<section class="junction-inside"><h3>'+box.name+' · схема соединений</h3>'+filter+scheme+key+
  para('Схема показывает электрические связи жил и гильз. Положение кабелей на рисунке условное. Проектный запас — 25 см на каждый конец кабеля в коробке; ремонтную петлю и вместимость проверить на образце.')+
  para('Корпус-кандидат: Greenel '+model.sku+' · '+model.w+' × '+model.h+' × '+model.d+' мм. Стороны вводов уточнить по трассам на плане.')+
- para('Карточка корпуса уточняется; поисковая ссылка не используется.')+'</section>';
+ (box.revisionBox?'<a class="action" href="https://ozon.by/product/4799158727/" target="_blank" rel="noopener">Greenel · выбранная карточка</a>':para('Карточка корпуса уточняется; поисковая ссылка не используется.'))+'</section>';
 }
 function junctionConnectionScheme(box,branches,banks){
  const schemeColor=id=>id==='N'?'#1673b7':id==='PE'?'#208447':id==='L'?'#a45e31':id.startsWith('T')?'#7862a8':'#a47213';

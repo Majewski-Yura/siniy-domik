@@ -27,10 +27,11 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <script src="Инженерная графика/соединения канализации.js?v=joint-support1"></script>
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
 <script src="Инженерная графика/трубопроводы.js?v=bath-floor-north-wc"></script>
-<script src="Инженерная графика/коробки.js?v=gmlp08-pvc-preference11"></script>
-<script src="Инженерная графика/рукава.js?v=parallel-bends"></script>
+<script src="Инженерная графика/коробки.js?v=bedroom-greenel09"></script>
+<script src="Инженерная графика/рукава.js?v=bedroom-dec09"></script>
+<script src="Инженерная графика/спальня.js?v=dec09-dimensions-clips"></script>
 <script src="Инженерная графика/этапы подключения.js?v=fan-east-wall"></script>
-<script src="Инженерная графика/модель проводки.js?v=ceiling-lanes"></script>
+<script src="Инженерная графика/модель проводки.js?v=bedroom09"></script>
 <style>.wire-chips{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:5px}.wire-chips button{padding:3px 8px;background:#262b30;border:1px solid #454c54;border-radius:5px;font-size:12px;color:#e7eaee}.wire-chips button:before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;background:var(--wire);border-radius:50%}.wire-chips button[aria-pressed=true]{border-color:var(--wire);background:#373e42}#wire-filter{flex-wrap:wrap}#plan [data-wire-group]{cursor:pointer}</style>
 <script src="Инженерная графика/управление.js"></script>
 <script>
@@ -291,6 +292,7 @@ const notes={electric:'Уточнить выделенную мощность, �
 const baseFacts={plan:'Размеры комнат даны до внутренней отделки. Север сверху.',electric:'Расположение точек перенесено из последнего эскиза электрики.',water:'Сплошная синяя линия показывает ввод. Пунктиром показаны предлагаемые связи разводки.',sewer:'Прямая магистраль через прихожую 2 идёт к септику в 5 м за северным фасадом будущих детских. Расчётные перепады приведены в карточках.',heat:'Коллектор в Прихожей 1 обслуживает тёплый пол ванной и самой прихожей. В ванной предусмотрен резервный радиатор.',air:'На плане показаны функции точек. Сечения каналов зависят от расчёта воздухообмена.',gas:'Пунктир связывает ввод и газовые приборы. Монтажную трассу определяет проект газоснабжения.'};
 let section='plan',selected=null,mode='draw',filter='Все',zoom=1,center=[3.68,6.05],placing=false;
 function drawingBounds(){
+ if(isCableView()&&cableScope==='r3')return [-.35,7.05,5.4,5.4];
  const north=section==='sewer'?septicInletY:northEdge;
  return [-1.75,north-1.35,10.86,12.1-north+2.7];
 }
@@ -881,6 +883,7 @@ function structure(interior=false){
  DOORS.map(({h:[x,y],l:[lx,ly],o:[ox,oy]})=>{const rad=Math.hypot(x-lx,y-ly);const sweep=(ox-x)*(ly-y)-(oy-y)*(lx-x)>0?1:0;return P('M'+x+' '+y+'L'+lx+' '+ly,wall,.035)+P('M'+ox+' '+oy+'A'+rad+' '+rad+' 0 0 '+sweep+' '+lx+' '+ly,'#a6b3c0',.018,'.07 .045')}).join('')+(interior?'<g class="furnished">'+furniture()+'</g>':furniture());
 }
 function dimensions(){
+ if(isCableView()&&cableScope==='r3')return T(2.35,7.24,'Спальня · 4200 × 4200 мм',.14,'#c5f28c');
  const y=northEdge;
  return P('M0 '+(y-.65)+'H7.35M0 '+(y-.85)+'v.45M7.35 '+(y-.85)+'v.45M-.74 '+y+'v'+houseDepth+'M-.94 '+y+'h.44M-.94 12.1h.44','#748965',.017)+R(3.03,y-.85,1.29,.34,'#141619')+T(3.67,y-.57,'7,35 м',.27,'#c5f28c')+'<g transform="translate(-.76 '+(y+houseDepth/2)+') rotate(-90)">'+R(-.8,-.23,1.6,.42,'#141619')+T(0,.08,fmt(houseDepth,2)+' м',.27,'#c5f28c')+'</g>';
 }
@@ -966,6 +969,7 @@ for(const [outlet,s] of socketByPoint){
  const pair={outlet,control,s};
  garlandPairs.set(control,pair);garlandPairs.set(outlet,pair);
 }
+applyBedroomRevision();
 function siteFloorScope(){return cableScope==='all'||cableScope==='r4'}
 // Просвет между рукавами на эскизе, в метрах. Ширину ряда пересчитываем при смене типоразмера.
 const sleeveGap=.005;
@@ -1241,6 +1245,12 @@ function cableHeight(p){
 function junctionMark(p,x,y){
  const i=el.indexOf(p),group=deviceGroups.get(p)[0],ink=isGroundView()?'#79ead4':circuitColors[group];
  const fitted=futureStage||!p.extension;
+ if(p.revisionBox){
+  const ports=[];for(const side of [-1,1])for(const dy of [-.052,0,.052])ports.push(R(x+side*.07625-.00625,y+dy-.016,.0125,.032,'#8a9c9f',ink,.004));
+  for(const side of [-1,1])for(const dx of [-.026,.026])ports.push(R(x+dx-.016,y+side*.10125-.00625,.032,.0125,'#8a9c9f',ink,.004));
+  return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(p.name+' · Greenel 190 × 140 × 70 мм · ГМЛ-П')+'</title>'+ports.join('')+R(x-.07,y-.095,.14,.19,'#20282b',selected===i?'#fff':ink,.009,.01)+T(x,y+.022,String(i),.065,ink)+'</g>';
+ }
+
  const leverMark=fitted?R(x-.045,y+.052,.09,.021,'#a4b5b9','none',0,.008):'';
  return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(p.name+' · Л'+group+' · '+p.r+(fitted?' · опрессовка ГМЛ-П':''))+'</title>'+R(x-.12,y-.10,.24,.20,'#20282b',selected===i?'#fff':ink,.018,.022)+T(x,y+.032,'Л'+group,.092,ink)+leverMark+'<g stroke="#202529" stroke-width=".035" stroke-linejoin="round" paint-order="stroke">'+T(x,y-.135,p.name,.113,'#e2f1f2')+'</g></g>';
 }
@@ -1453,6 +1463,11 @@ function conduitDrawing(run,spec,project,ceilingOnly=false,color='#ffcf65'){
  svg+=g.arcs.map(a=>P('M'+xyz(a.start)+'C'+[a.c1,a.c2,a.end].map(xyz).join(' '),color,width)).join('');
  for(const {p,axis} of g.supports){
   if(ceilingOnly&&axis===2)continue;
+  if(g.pinnedBedroom&&ceilingOnly){
+   const along=axis===0?[.008,0,0]:[0,.008,0],normal=axis===0?[0,.013,0]:[.013,0,0];
+   const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>p.map((v,i)=>v+a*along[i]+b*normal[i]));
+   svg+='<g data-conduit-clip="true"><path d="M'+corners.map(xyz).join('L')+'Z" fill="none" stroke="#c8d6d0" stroke-width=".003"/></g>';continue;
+  }
   // Поперечная риска обозначает крепление; её размер увеличен для чтения.
   const normal=axis===0?[0,.047,0]:[.047,0,0];
   const a=p.map((n,i)=>n-normal[i]),b=p.map((n,i)=>n+normal[i]);
@@ -1460,7 +1475,8 @@ function conduitDrawing(run,spec,project,ceilingOnly=false,color='#ffcf65'){
  }
  for(const index of g.conflicts){
   const [x,y]=project(...g.points[index]);
-  svg+='<g data-tight-bend="true">'+P('M'+(x-.07)+' '+(y-.07)+'l.14 .14m-.14 0l.14 -.14','#ff857e',.03)+'</g>';
+  const m=g.pinnedBedroom?.025:.07;
+  svg+='<g data-tight-bend="true">'+P('M'+(x-m)+' '+(y-m)+'l'+(2*m)+' '+(2*m)+'m'+(-2*m)+' 0l'+(2*m)+' '+(-2*m),'#ff857e',g.pinnedBedroom?.012:.03)+'</g>';
  }
  const hit=ceilingOnly?g.edges.filter(e=>e.axis!==2).map(e=>'M'+e.samples.map(xyz).join('L')).join(' '):'';
  return '<g data-outside-mm="'+spec.outside+'" data-conduit="'+spec.code+'" data-wire-end="'+el.indexOf(run.to)+'"><title>'+esc(typ(run.from.name+' → '+run.to.name))+'</title>'+svg+(hit?'<path fill="none" stroke="transparent" stroke-width=".075" pointer-events="stroke" d="'+hit+'"/>':'')+'</g>';
@@ -1469,6 +1485,7 @@ function wireRoutes(project,showBoxes=true){
  if(isGroundView())return groundRoutes(project,showBoxes);
  const xyz=project||((x,y)=>[x,y]),ends=[...displayedEnds];
  let svg=displayedGroups.map(({id,runs,spec})=>'<g data-wire-group="'+id+'">'+runs.map(run=>conduitDrawing(run,spec,xyz,!project,circuitColors[id])).join('')+'</g>').join('');
+ if(!project)svg+=bedroomDimensionDrawing();
  if(!project)svg+=ends.filter(p=>cableHeight(p)<cableRoomCeiling(p)).map(p=>circ(p.x,p.y,.105,'none','#83ceff',.018)).join('');
  if(showBoxes)svg+=ends.filter(p=>p.type==='Распаечные коробки').map(p=>junctionMark(p,...xyz(p.x,p.y,cableHeight(p)))).join('');
  return svg;
@@ -2466,7 +2483,7 @@ const guide={
 function addGuide(){
  let [name,intro,tools,check]=guide[section];
  if(section==='electric'&&electricTab==='cables'){
-  name='Кабель в металлической гофре';
+  name='Кабель в ПВХ-гофре Ø20';
   intro='Для каждой линии отметьте путь от щита до точек подключения. Для расчёта этой кабельной схемы пока принята отметка 2,60 м. По обмерам в ванной и прихожих потолок 2,30 м. Высоты спусков подтвердите по приборам и замерам. На плане РК обозначает распаечную коробку. Жёлтым показана гофра по потолку, голубым — спуски. Совпадающие участки ветвей показывают общий путь прокладки. Ответвления кабелей предусмотрены в обозначенных коробках. Метраж для закупки снимайте по фактическому пути гофры, включая подъёмы и спуски.';
   tools='Рулетка для замера участков, малярная лента и маркер для обозначения поворотов и номеров линий. Инструмент для резки подберите по инструкции к выбранной гофре.';
   check='До разметки проверьте высоту потолка, направление балок, вентиляцию и положение люков. Согласуйте с электриком проходы через стены и участки в деревянных полостях. Предусмотрите доступ к крышке каждой коробки. До закупки согласуйте допустимый для этих участков тип защиты, диаметр и вводы в коробки. Перед зашивкой сфотографируйте проверенные трассы с рулеткой в кадре.';
@@ -2591,6 +2608,7 @@ function render(){
   $('details').insertAdjacentHTML('beforeend',card('Кабельные группы',place,entries));
   $('legend').textContent=typ('Толщина линии соответствует наружному диаметру гофры. Л внутри коробки — номер группы щита. Нажмите на коробку, чтобы увидеть её подключения.');
  }
+ if(isCableView()&&cableScope==='r3')$('details').insertAdjacentHTML('afterbegin',bedroomRevisionCard());
  if(isCableView()&&cableScope==='group'&&['draw','iso','wall'].includes(mode)){
   const groupCard=$('details').querySelector('#circuit')?.closest('.card');
   if(groupCard)groupCard.insertAdjacentHTML('afterend',conduitCard());else $('details').insertAdjacentHTML('afterbegin',conduitCard());

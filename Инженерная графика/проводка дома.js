@@ -93,10 +93,10 @@ function buildCableScene(data){
  for(const d of data.devices){
   const panel=d.index===0,box=d.type==='Распаечные коробки',lamp=d.type==='Освещение';
   const layer=panel||box?'box':'device',info={index:d.index,ids:d.groups},pos=vec(d.p);
-  if(box)pos.y-=.025;
+  if(box)pos.y-=d.boxSize?d.boxSize.d/2:.025;
   const plate=(w,h,depth,color)=>mesh(new T.BoxGeometry(w,h,depth),color,pos,layer,info);
   if(panel)plate(data.panel.width,data.panel.height,data.panel.depth,'#e0e7eb');
-  else if(box){plate(.106,.045,.106,'#76d5bf');const lid=plate(.11,.009,.11,'#bbe4db');lid.position.y-=.025}
+  else if(box){const bs=d.boxSize;plate(bs?.w||.106,bs?.d||.045,bs?.h||.106,'#76d5bf');const lid=plate((bs?.w||.106)+.004,.009,(bs?.h||.106)+.004,'#bbe4db');lid.position.y-=bs?bs.d/2+.0045:.025}
   else if(lamp){
    const ceiling=['ceiling','pendant'].includes(d.fixture);
    const m=mesh(new T.CylinderGeometry(ceiling?.10:.064,ceiling?.115:.064,.041,20),'#ffdb86',pos,layer,info);
