@@ -94,7 +94,7 @@ function potableNetwork(){
 }
 // Обе проекции используют одну ось трубы от подачи до обратки.
 function bathFloorLayout(){
- const zone=floorHeating,z=-.04,r=.10,pitch=2*r;
+ const zone=floorHeating,z=-.04,r=.09,pitch=2*r;
  const rowY=zone.y+r,left=zone.x+.20,returnX=zone.x-.02;
  const hx=heatHeader.x,hy=heatHeader.y,feedX=left-r;
  const at=(x,y)=>[x,y,z];
@@ -133,11 +133,11 @@ function bathFloorLayout(){
  coil.push(at(returnX+r,rowY+(rows-1)*pitch));
  const back=[coil.at(-1)];
  quarter(back,west,north,r);
- back.push(at(returnX,9.98));
+ back.push(at(returnX,10.08));
  // Плавное сближение с обратным отводом без наложения на подачу.
  for(let i=1;i<=24;i++){
   const t=i/24;
-  back.push(at(returnX+(hx-returnX)*(1-Math.cos(Math.PI*t))/2,9.98-.48*t));
+  back.push(at(returnX+(hx-returnX)*(1-Math.cos(Math.PI*t))/2,10.08-.48*t));
  }
  back.push(at(hx,hy-.04+.09));
  quarter(back,north,up,.09);
