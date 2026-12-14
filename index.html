@@ -19,8 +19,8 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <div class="app"><aside class="side" id="side"><div class="brand"><span class="mark" id="mark"></span>Синий домик</div><button id="menu" class="mobile" aria-expanded="false">Разделы</button><div class="sidegroup"><div class="eyebrow">Проект</div><nav class="nav" id="projectnav"></nav></div><div class="sidegroup"><div class="eyebrow">Инженерные сети</div><nav class="nav" id="sysnav"></nav></div><div class="foot">СИНИЙ ДОМИК / ВЕРСИЯ 03</div></aside>
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
 <nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><p id="electric-review-status" class="sub" hidden>План согласован владельцем. До монтажа — проверка электриком на объекте. Выбран материал: серая ПВХ-гофра Ø20; серия, проходимость кабелей и конструкция скрытого монтажа не подтверждены.</p><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
-<script src="Интерьеры/views.js?v=dec14-kitchen"></script>
-<script src="Инженерная графика/план-проводки.js?v=dec14-kitchen"></script>
+<script src="Интерьеры/views.js?v=dec14-fartuk"></script>
+<script src="Инженерная графика/план-проводки.js?v=dec14-fartuk"></script>
 <script src="Инженерная графика/маркировка-кабелей.js?v=passages11gkl"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
@@ -74,14 +74,15 @@ const FURN = [[0.3,6.75,0.6,0.6,"Плита"],[0.9,6.75,0.61,0.6,"Тумба"],[
 const schoolDesk={x:4.72,y:3.88,depth:.55,width:1.10,height:.72,name:'Школьный стол'};
 if(!futureStage)FURN.push([schoolDesk.x,schoolDesk.y,schoolDesk.depth,schoolDesk.width,schoolDesk.name]);
 const CHAIRS = [[3.86,3.91],[3.15,4.23],[3.25,5.4],[4.13,5.48],[1.9,1.22],[5.45,1.22],[3.4,11.18]].filter(([,y])=>y>=northEdge);
+const stoveSocketAxis=1.05;
 const SOCK = [
  {"r":"Прихожая 2","x":6.857,"y":7.446,"s":"bottom","t":"single","h":1.1,"g":6,"l":"Условный вывод Л6 у котла. Место крепления, высоту и зазор от газовой трубы сверить по паспорту котла и газовому проекту.","name":"Розетка для котла"},
  {"r":"Кухня-гостиная","x":3.754,"y":7.35,"s":"bottom","t":"single","h":0.48,"g":5,"l":"Холодильник справа на южной стене. Розетка в соседнем нижнем модуле. Проверить длину шнура и место за полкой.","name":"Розетка для холодильника"},
  {"r":"Кухня-гостиная","x":3.56,"y":7.35,"s":"bottom","t":"single","h":2.05,"g":5,"l":"Встроенная СВЧ рядом с холодильником. Сервисная розетка в доступном отсеке шкафа над нишей. Проверить перегородку, вентиляцию и длину шнура по выбранной модели.","name":"Розетка для микроволновки"},
- {"r":"Кухня-гостиная","x":2.89,"y":7.35,"s":"bottom","t":"single","h":1.94,"g":5,"l":"Вытяжка переехала к плите на западный край кухонного ряда. Положение розетки показано по чертежу, способ подвода и длину шнура нужно сверить после выбора вытяжки.","name":"Розетка для вытяжки"},
- {"r":"Кухня-гостиная","x":0.986,"y":7.35,"s":"bottom","t":"single","h":0.6,"g":3,"l":"Электроподжиг газовой плиты в соседней тумбе. Привязка эскизная, требуется сверка с газовым проектом.","name":"Розетка для электроподжига плиты"},
- {"r":"Кухня-гостиная","x":3.03,"y":7.35,"s":"bottom","t":"triple","h":1.1,"g":3,"l":"Три гнезда над рабочей тумбой между плитой и мойкой. Центр блока совмещён с серединой тумбы. Положение рамки сверить с плитой, газовой трубой и краем мойки.","name":"Розетка для техники между плитой и мойкой"},
- {"r":"Кухня-гостиная","x":1.74,"y":7.35,"s":"bottom","t":"double","h":1.1,"g":3,"l":"Двойная розетка над столешницей, перенесена от края мойки по отметке владельца. Проектный центр 110 см от чистого пола, 149 см от западного чистового угла. Положение предварительное: перед монтажом проверить газовую трубу, размеры рамки, нишу СВЧ и требования проекта газоснабжения.","name":"Розетка для тостера и зарядки"},
+ {"r":"Кухня-гостиная","x":stoveSocketAxis,"y":7.35,"s":"bottom","t":"single","h":1.94,"g":5,"l":"Сервисная розетка вытяжки у плиты. Ось совпадает с нижней розеткой электроподжига. До монтажа сверить место в шкафу и подвод с паспортом вытяжки и газовым проектом.","name":"Розетка для вытяжки"},
+ {"r":"Кухня-гостиная","x":stoveSocketAxis,"y":7.35,"s":"bottom","t":"single","h":0.6,"g":3,"l":"Электроподжиг плиты в соседней тумбе, на одной оси с розеткой вытяжки. Привязка эскизная, требуется сверка с газовым проектом.","name":"Розетка для электроподжига плиты"},
+ {"r":"Кухня-гостиная","x":3.50,"y":7.35,"s":"bottom","t":"double","h":1.1,"g":3,"l":"Двойной блок на фартуке под СВЧ, со стороны холодильника. Центр в 110 см от чистого пола, по отметке владельца.","name":"Двойная розетка фартука под СВЧ"},
+ {"r":"Кухня-гостиная","x":1.74,"y":7.35,"s":"bottom","t":"double","h":1.1,"g":3,"l":"Двойной блок на фартуке со стороны плиты. Проектный центр 110 см от чистого пола, 149 см от западного чистового угла. Положение предварительное: перед монтажом проверить газовую трубу, размеры рамки, нишу СВЧ и требования проекта газоснабжения.","name":"Розетка для тостера и зарядки"},
  {"r":"Кухня-гостиная","x":4.4,"y":4.73,"s":"right","t":"double","h":0.3,"g":5,"kitchenLiving":true,"l":"Двойная розетка на восточной стене под обеденным столом, по центральной оси стола. Проектный центр 30 см от чистого пола и 123 см от северо-восточного чистового угла. До монтажа сверить положение ножек стола и доступ к вилкам.","name":"Розетка у обеденного стола"},
  {"r":"Кухня-гостиная","x":1.60,"y":3.55,"s":"top","t":"double","h":0.3,"g":5,"kitchenLiving":true,"l":"Двойная розетка на северной стене у торца прямого дивана. Проектный центр 30 см от чистого пола, 135 см от северо-западного чистового угла. Проверить зазор рамки до подлокотника и доступ к вилкам.","name":"Розетка у дивана"},
  {"r":"Кухня-гостиная","x":4.4,"y":4.7,"s":"right","t":"double","h":1.5,"g":5,"kitchenLiving":true,"l":"Для настенного телевизора над обеденным столом","name":"Розетка для телевизора на кухне"},
@@ -121,7 +122,7 @@ const outdoorGarlands=[
  {s:'left',x:0,y:3.85,room:'Кухня-гостиная',entry:[.50,3.85],side:'западный'}
 ].map(({s,x,y,room,entry,side})=>({s,x,y,r:'Улица',g:13,t:'ip44',h:2.10,facadeRoom:room,entry,
  name:'Розетка для уличной гирлянды · '+side+' фасад',l:'Снаружи под свесом, со стороны помещения «'+room+'». Постоянное питание группы Л13. Отметка 2,10 м от чистого пола дома эскизная. Измерьте высоту свеса и расстояние до земли. Выберите наружную розетку, у которой защита от осадков сохраняется со вставленной вилкой, и гирлянду для улицы.'}));
-const stageSockets=[...SOCK.filter((_,i)=>![5,32].includes(i)),...(futureStage?[]:[deskSocket]),towelSocket,...hallGarlands,...outdoorGarlands];
+const stageSockets=[...SOCK.filter((_,i)=>i!==32),...(futureStage?[]:[deskSocket]),towelSocket,...hallGarlands,...outdoorGarlands];
 document.addEventListener('keydown',e=>{if(e.target.matches('g[data-wall-socket]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 const mirrorCabinet={name:'aVilla Клио 80',width:.80,height:.81,depth:.134,wallX:4.70,centerY:10.805,bottom:1.20,url:'https://ozon.by/product/2106153239/'};
 const basin={x:5.00,y:mirrorCabinet.centerY,top:.88,radius:.19,height:.12};
@@ -988,7 +989,7 @@ for(const [outlet,s] of socketByPoint){
  garlandPairs.set(control,pair);garlandPairs.set(outlet,pair);
 }
 applyBedroomRevision();
-for(const number of [6,33,44,85,86])if(el[number])el[number].removed=true;
+for(const number of [33,44,85,86])if(el[number])el[number].removed=true;
 const hallPowerBox=point('РК-21',hall1,5.84,7.85,'Распаячная коробка Л13. Питание от РК-14, в том числе ветвь к насосу тёплого пола.','Распаечные коробки');
 el.push(hallPowerBox);deviceGroups.set(hallPowerBox,[13]);junctions.push({p:hallPowerBox,group:13});
 function wiringPlanPoint(id){
@@ -2331,11 +2332,17 @@ function visualization(){
   return d[wall.side]<.35&&d[wall.side]<=Math.min(...d)+.005;
  }).map(({p,i})=>{
   const z=isWireView()||p.type==='Освещение'||p.type==='Выключатели'||socketByPoint.has(p)?cableHeight(p):p===el[0]?panelCabinet.z:p.name===boilerName?boilerBody.bottom+.34:p===points.air[2]?roomCeiling(ROOMS[6]):p.type==='Напольное отопление'?.045:.60;
-  const [x,y]=project(p.x,p.y,z);return marker(p,i,x,y,room<0?6:8);
+  const [x,y]=project(p.x,p.y,z);
+  if(section==='electric'&&wall?.room===2&&wall.side===2&&[6,7].includes(i)){
+   return '<g'+link(p.name,i)+' data-backsplash-socket="'+i+'"><title>'+esc(p.name+' · 2 гнезда')+'</title>'+
+    R(x-25,y-16,50,32,'transparent')+R(x-22,y-12,44,24,'#f8f4eb',selected===i?'#a96810':'#4b4b41',selected===i?3:1.9,5)+
+    [-10,10].map(dx=>circ(x+dx,y,5,'#ddb251','#6f4c13',1.3)).join('')+'</g>';
+  }
+  return marker(p,i,x,y,room<0?6:8);
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
  return '<div class="viewbar interiorbar"><label for="visual-room">Помещение</label><select id="visual-room"><option value="-1">Весь дом</option>'+mapRooms((r,i)=>'<option value="'+i+'" '+(room===i?'selected':'')+'>'+esc(typ(r.n))+'</option>').join('')+'</select>'+(room>=0?'<span>Высота '+fmt(roomCeiling(ROOMS[room]),2)+' м</span>':'')+toggle+'</div>'+studioBar()+
- '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+'?v=dec14-kitchen'+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
+ '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+'?v=dec14-fartuk'+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
 }
 function selectInteriorRoom(i){
  interiorWall=null;visualRoom=i;selected=section==='plan'&&i>=0?i:null;history.replaceState(null,'',modeHash());render();$('visual-room').focus({preventScroll:true});
