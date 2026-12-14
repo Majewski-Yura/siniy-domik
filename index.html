@@ -19,7 +19,7 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <div class="app"><aside class="side" id="side"><div class="brand"><span class="mark" id="mark"></span>Синий домик</div><button id="menu" class="mobile" aria-expanded="false">Разделы</button><div class="sidegroup"><div class="eyebrow">Проект</div><nav class="nav" id="projectnav"></nav></div><div class="sidegroup"><div class="eyebrow">Инженерные сети</div><nav class="nav" id="sysnav"></nav></div><div class="foot">СИНИЙ ДОМИК / ВЕРСИЯ 03</div></aside>
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
 <nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><p id="electric-review-status" class="sub" hidden>План согласован владельцем. До монтажа — проверка электриком на объекте. Выбран материал: серая ПВХ-гофра Ø20; серия, проходимость кабелей и конструкция скрытого монтажа не подтверждены.</p><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
-<script src="Интерьеры/views.js?v=dec14-outlet-height"></script>
+<script src="Интерьеры/views.js?v=dec14-shaker"></script>
 <script src="Инженерная графика/план-проводки.js?v=dec14-outlet-height"></script>
 <script src="Инженерная графика/маркировка-кабелей.js?v=passages11gkl"></script>
 <script src="Инженерная графика/интерьер.js"></script>
@@ -70,6 +70,7 @@ const wcBeforeClosing='До обшивки приложите шаблон лю
 const bathHeatAxis=(wcBack+wcPlan.length+tubPlan.y)/2;
 const kitchenRow={west:.30,east:4.45};
 const kitchenSink={x:(kitchenRow.west+kitchenRow.east)/2,y:7.05};
+const kitchenFinish={upper:'#f5f3ef',lower:'#a8becb',worktop:'#c59d71'};
 const FURN = [[0.3,6.75,0.6,0.6,"Плита"],[0.9,6.75,0.61,0.6,"Тумба"],[1.51,6.75,0.6,0.6,"Тумба"],[2.11,6.75,0.6,0.6,"Мойка"],[2.71,6.75,0.55,0.6,"Тумба"],[3.26,6.75,0.60,0.6,"СВЧ ↑"],[3.86,6.75,0.59,0.6,"Холод."],[3.24,4.13,1.2,1.2,"Стол обеденный"],[0.55,3.55,0.90,2.2,"Прямой диван"],[0.3,7.7,1.55,0.59,"Тумба, ТВ"],[1.85,7.7,2.55,0.59,"Шкаф"],[0.3,9.8,1.6,2,"Кровать 1,6×2"],[3.7,10.81,0.7,0.75,"Мольберт"],[tubPlan.x,tubPlan.y,tubPlan.length,tubPlan.width,"Ванна",0.015],[wcPlan.cx-wcPlan.width/2,wcBack,wcPlan.width,wcPlan.length,"Унитаз",0.15],[4.75,10.54,0.48,0.53,"Раковина"],[4.71,9.87,0.56,0.6,"СМ"],[6.46,3.55,0.59,1.71,"Шкаф"],[0.3,0.3,0.9,2,"Кровать 0,9×2"],[1.3,0.3,1.2,0.6,"Стол"],[2.9,0.3,0.6,1.5,"Шкаф"],[1.25,2.75,0.8,0.45,"Комод"],[6.15,0.3,0.9,2,"Кровать 0,9×2"],[4.85,0.3,1.2,0.6,"Стол"],[3.85,0.3,0.6,1.5,"Шкаф"],[4.05,2.75,0.8,0.45,"Комод"],[4.28,4.17,0.14,1.06,"ТВ над столом"]].filter(([,y])=>y>=northEdge);
 const schoolDesk={x:4.72,y:3.88,depth:.55,width:1.10,height:.72,name:'Школьный стол'};
 if(!futureStage)FURN.push([schoolDesk.x,schoolDesk.y,schoolDesk.depth,schoolDesk.width,schoolDesk.name]);
@@ -436,6 +437,13 @@ function buildHouseSurfaces(){
  const faces=[];
  let owner='',wall=null;
  const palette={wall:'#798995',frame:'#c3d7dc',wood:'#b59a77',base:'#8c8170',upper:'#7f9a83',fabric:'#788b99',linen:'#acbbbf',ceramic:'#c8d4d4',metal:'#8b9aa2',dark:'#364450'};
+ function framedKitchenDoor(x,front,w,bottom,top,color){
+  const faceY=front-.017,rail=.044;
+  box(x,faceY,w,.017,bottom,top,color);
+  // Четыре планки образуют рамку вокруг утопленной филёнки.
+  for(const z of [bottom,top-rail])box(x,faceY-.008,w,.008,z,z+rail,color);
+  for(const side of [x,x+w-rail])box(side,faceY-.008,rail,.008,bottom+rail,top-rail,color);
+ }
  function face(vertices,normal,color){
   const light=.80+.19*normal[2]-.08*normal[0]-.055*normal[1];
   const rgb=[1,3,5].map(i=>Math.min(255,Math.round(parseInt(color.slice(i,i+2),16)*light)));
@@ -642,7 +650,19 @@ function buildHouseSurfaces(){
    block(.49,.60,palette.metal,w-.065,-.036,.022,.022);block(.66,.84,palette.metal,w-.065,-.036,.022,.022);
   }
   else{
-   block(.04,.82,palette.base,.01,.01,w-.02,d-.02);block(.82,.86,palette.wood);
+   if(y===6.75&&x>=kitchenRow.west&&x<3.86){
+    owner='Нижние фасады кухни';
+    block(.06,.82,kitchenFinish.lower,.008,.016,w-.016,d-.025);
+    block(.015,.06,kitchenFinish.lower,.018,.058,w-.036,d-.064);
+    framedKitchenDoor(x+.005,y+.014,w-.010,.075,.812,kitchenFinish.lower);
+    owner='Ручки кухонных шкафов';
+    box(x+w/2-.06,y-.028,.12,.019,.734,.750,palette.metal);
+    owner='Кухонная столешница';block(.82,.86,kitchenFinish.worktop);
+    owner=name;
+   }else{
+    block(.04,.82,palette.base,.01,.01,w-.02,d-.02);
+    block(.82,.86,palette.wood);
+   }
    if(name==='Плита'){
     block(.86,.875,palette.dark,.04,.04,w-.08,d-.08);
     for(const dx of [.09,.34])for(const dy of [.09,.34])oval(x+dx,y+dy,.15,.15,.875,.88,'#718088');
@@ -688,11 +708,12 @@ function buildHouseSurfaces(){
   const z=u.base??bottom,top=bottom+height,d=u.depth??depth,front=y-d,w=u.w-.008;
   owner=u.name;
   const doorBase=u.insert==='mw'?z+.38:u.insert==='hood'?z+.062:z;
-  box(u.x,y-.015,w,.015,z,top,palette.upper);
-  for(const left of [u.x,u.x+w-.018])box(left,front,.018,d,z,top,palette.upper);
-  box(u.x+.018,front,w-.036,d,top-.018,top,palette.upper);
-  box(u.x+.004,front-.018,w-.008,.018,doorBase,top-.004,palette.upper);
-  box(u.x+w/2-.07,front-.036,.14,.018,doorBase+.036,doorBase+.052,palette.metal);
+  box(u.x,y-.015,w,.015,z,top,kitchenFinish.upper);
+  for(const left of [u.x,u.x+w-.018])box(left,front,.018,d,z,top,kitchenFinish.upper);
+  box(u.x+.018,front,w-.036,d,top-.018,top,kitchenFinish.upper);
+  framedKitchenDoor(u.x+.004,front,w-.008,doorBase+.003,top-.004,kitchenFinish.upper);
+  owner='Ручки кухонных шкафов';
+  box(u.x+w/2-.06,front-.044,.12,.018,doorBase+.020,doorBase+.033,palette.metal);
   if(u.insert==='mw'){
    owner='Встроенная СВЧ';box(u.x+.018,front-.022,w-.036,d-.02,z,doorBase-.003,palette.metal);
    box(u.x+.035,front-.034,w-.155,.012,z+.032,doorBase-.034,palette.dark);
@@ -2342,7 +2363,7 @@ function visualization(){
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
  return '<div class="viewbar interiorbar"><label for="visual-room">Помещение</label><select id="visual-room"><option value="-1">Весь дом</option>'+mapRooms((r,i)=>'<option value="'+i+'" '+(room===i?'selected':'')+'>'+esc(typ(r.n))+'</option>').join('')+'</select>'+(room>=0?'<span>Высота '+fmt(roomCeiling(ROOMS[room]),2)+' м</span>':'')+toggle+'</div>'+studioBar()+
- '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+'?v=dec14-outlet-height'+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
+ '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+'?v=dec14-shaker'+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
 }
 function selectInteriorRoom(i){
  interiorWall=null;visualRoom=i;selected=section==='plan'&&i>=0?i:null;history.replaceState(null,'',modeHash());render();$('visual-room').focus({preventScroll:true});
@@ -2444,6 +2465,14 @@ function wallView(){
    caption.push('Телевизор на настенном кронштейне, экран по эскизу 120–185 см от пола');
    return;
   }
+  if(r.n===kitchen&&wallSide===2&&y===6.75&&x<3.86){
+   const left=c-w/2;
+   drawing+=R(left,floor-.82,w,.82,kitchenFinish.lower,'#71848e',.009,.003)+
+    R(left+.05,floor-.774,w-.10,.67,'none','#859eab',.009,.004)+
+    R(c-.06,floor-.75,.12,.015,'#dae1e3')+
+    R(left,floor-.86,w,.04,kitchenFinish.worktop,'#a7835d',.006);
+   caption.push(n);return;
+  }
   const width=horizontal?w:h,high=n==='Холод.'?1.82:n==='ТВ над столом'?1.8:n==='Шкаф'?1.95:n.includes('Кровать')?.49:n==='Ванна'?.57:n==='Унитаз'?.43:n==='Столешница'?.88:.82;
   const low=n==='ТВ над столом'?1.2:n==='Столешница'?.83:n==='Унитаз'?.08:0;
   drawing+=R(c-width/2,floor-high,width,high-low,n==='Холод.'?'#eaebe7':n==='Столешница'?'#a4784b':'#47494a','#979995',.014,.02);
@@ -2497,7 +2526,7 @@ function wallView(){
   const {bottom,height,units}=kitchenUpper;
   for(const {x,w,label,base=bottom} of units){
    const mid=at(x+w/2,0),top=floor-bottom-height,unitHeight=bottom+height-base;
-   drawing+=R(mid-w/2,top,w,unitHeight,'#40584e','#b1cfba',.018,.012)+P('M'+(mid-.07)+' '+(top+unitHeight-.06)+'h.14','#d9e8de',.014)+T(mid,top+.12,label,.091)+T(mid,top+.23,Math.round(w*100)+' см',.075);
+   drawing+=R(mid-w/2,top,w,unitHeight,kitchenFinish.upper,'#b9b4a9',.012,.008)+R(mid-w/2+.045,top+.045,w-.09,unitHeight-.09,'none','#c9c4b9',.010,.004)+P('M'+(mid-.07)+' '+(top+unitHeight-.06)+'h.14','#d9e8de',.014)+T(mid,top+.12,label,.091,'#343b42')+T(mid,top+.23,Math.round(w*100)+' см',.075,'#343b42');
   }
   for(const [x,w,z,h,n] of [[3.56,.56,1.45,.375,'СВЧ'],[.60,.56,1.68,.06,'']]){
    const mid=at(x,0);drawing+=R(mid-w/2,floor-z-h,w,h,'#414a52','#8da1ad',.016,.018)+T(mid,floor-z-h/2+.025,n,.088);
