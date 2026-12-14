@@ -19,8 +19,8 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <div class="app"><aside class="side" id="side"><div class="brand"><span class="mark" id="mark"></span>Синий домик</div><button id="menu" class="mobile" aria-expanded="false">Разделы</button><div class="sidegroup"><div class="eyebrow">Проект</div><nav class="nav" id="projectnav"></nav></div><div class="sidegroup"><div class="eyebrow">Инженерные сети</div><nav class="nav" id="sysnav"></nav></div><div class="foot">СИНИЙ ДОМИК / ВЕРСИЯ 03</div></aside>
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
 <nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><p id="electric-review-status" class="sub" hidden>План согласован владельцем. До монтажа — проверка электриком на объекте. Выбран материал: серая ПВХ-гофра Ø20; серия, проходимость кабелей и конструкция скрытого монтажа не подтверждены.</p><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
-<script src="Интерьеры/views.js?v=dec14"></script>
-<script src="Инженерная графика/план-проводки.js?v=dec14"></script>
+<script src="Интерьеры/views.js?v=dec14-kitchen"></script>
+<script src="Инженерная графика/план-проводки.js?v=dec14-kitchen"></script>
 <script src="Инженерная графика/маркировка-кабелей.js?v=passages11gkl"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
@@ -68,18 +68,20 @@ const wcAccessNote='Инсталляция — рама с бачком вну
 const wcFitNote='Перегородку между ванной и Прихожей 1 предстоит построить. На эскизе её толщина с отделкой — 25 см. До сборки выберите раму для подвесного унитаза и примерьте её с канализационным отводом. Рулеткой разметьте на полу обе готовые поверхности стены с учётом обшивки и плитки. Сверьте по монтажному чертежу места опор рамы с положением лаг и проверьте, где пройдёт отвод.';
 const wcBeforeClosing='До обшивки приложите шаблон люка со стороны прихожей. Проверьте, что панель снимается при установленном наличнике, выключатели остаются за её краями, а рукой через проём можно полностью закрыть и открыть кран. После подключения проверьте смыв и осмотрите соединения на протечки, пока они доступны.';
 const bathHeatAxis=(wcBack+wcPlan.length+tubPlan.y)/2;
-const FURN = [[0.3,6.75,0.6,0.6,"Плита"],[0.9,6.75,0.61,0.6,"Тумба"],[1.51,6.75,0.6,0.6,"СВЧ ↑"],[2.11,6.75,0.6,0.6,"Тумба"],[2.71,6.75,0.61,0.6,"Тумба"],[3.32,6.75,0.54,0.6,"Мойка"],[3.86,6.75,0.59,0.6,"Холод."],[3.24,4.13,1.2,1.2,"Стол обеденный"],[0.55,3.55,0.90,2.2,"Прямой диван"],[0.3,7.7,1.55,0.59,"Тумба, ТВ"],[1.85,7.7,2.55,0.59,"Шкаф"],[0.3,9.8,1.6,2,"Кровать 1,6×2"],[3.7,10.81,0.7,0.75,"Мольберт"],[tubPlan.x,tubPlan.y,tubPlan.length,tubPlan.width,"Ванна",0.015],[wcPlan.cx-wcPlan.width/2,wcBack,wcPlan.width,wcPlan.length,"Унитаз",0.15],[4.75,10.54,0.48,0.53,"Раковина"],[4.71,9.87,0.56,0.6,"СМ"],[6.46,3.55,0.59,1.71,"Шкаф"],[0.3,0.3,0.9,2,"Кровать 0,9×2"],[1.3,0.3,1.2,0.6,"Стол"],[2.9,0.3,0.6,1.5,"Шкаф"],[1.25,2.75,0.8,0.45,"Комод"],[6.15,0.3,0.9,2,"Кровать 0,9×2"],[4.85,0.3,1.2,0.6,"Стол"],[3.85,0.3,0.6,1.5,"Шкаф"],[4.05,2.75,0.8,0.45,"Комод"],[4.28,4.17,0.14,1.06,"ТВ над столом"]].filter(([,y])=>y>=northEdge);
+const kitchenRow={west:.30,east:4.45};
+const kitchenSink={x:(kitchenRow.west+kitchenRow.east)/2,y:7.05};
+const FURN = [[0.3,6.75,0.6,0.6,"Плита"],[0.9,6.75,0.61,0.6,"Тумба"],[1.51,6.75,0.6,0.6,"Тумба"],[2.11,6.75,0.6,0.6,"Мойка"],[2.71,6.75,0.55,0.6,"Тумба"],[3.26,6.75,0.60,0.6,"СВЧ ↑"],[3.86,6.75,0.59,0.6,"Холод."],[3.24,4.13,1.2,1.2,"Стол обеденный"],[0.55,3.55,0.90,2.2,"Прямой диван"],[0.3,7.7,1.55,0.59,"Тумба, ТВ"],[1.85,7.7,2.55,0.59,"Шкаф"],[0.3,9.8,1.6,2,"Кровать 1,6×2"],[3.7,10.81,0.7,0.75,"Мольберт"],[tubPlan.x,tubPlan.y,tubPlan.length,tubPlan.width,"Ванна",0.015],[wcPlan.cx-wcPlan.width/2,wcBack,wcPlan.width,wcPlan.length,"Унитаз",0.15],[4.75,10.54,0.48,0.53,"Раковина"],[4.71,9.87,0.56,0.6,"СМ"],[6.46,3.55,0.59,1.71,"Шкаф"],[0.3,0.3,0.9,2,"Кровать 0,9×2"],[1.3,0.3,1.2,0.6,"Стол"],[2.9,0.3,0.6,1.5,"Шкаф"],[1.25,2.75,0.8,0.45,"Комод"],[6.15,0.3,0.9,2,"Кровать 0,9×2"],[4.85,0.3,1.2,0.6,"Стол"],[3.85,0.3,0.6,1.5,"Шкаф"],[4.05,2.75,0.8,0.45,"Комод"],[4.28,4.17,0.14,1.06,"ТВ над столом"]].filter(([,y])=>y>=northEdge);
 const schoolDesk={x:4.72,y:3.88,depth:.55,width:1.10,height:.72,name:'Школьный стол'};
 if(!futureStage)FURN.push([schoolDesk.x,schoolDesk.y,schoolDesk.depth,schoolDesk.width,schoolDesk.name]);
 const CHAIRS = [[3.86,3.91],[3.15,4.23],[3.25,5.4],[4.13,5.48],[1.9,1.22],[5.45,1.22],[3.4,11.18]].filter(([,y])=>y>=northEdge);
 const SOCK = [
  {"r":"Прихожая 2","x":6.857,"y":7.446,"s":"bottom","t":"single","h":1.1,"g":6,"l":"Условный вывод Л6 у котла. Место крепления, высоту и зазор от газовой трубы сверить по паспорту котла и газовому проекту.","name":"Розетка для котла"},
  {"r":"Кухня-гостиная","x":3.754,"y":7.35,"s":"bottom","t":"single","h":0.48,"g":5,"l":"Холодильник справа на южной стене. Розетка в соседнем нижнем модуле. Проверить длину шнура и место за полкой.","name":"Розетка для холодильника"},
- {"r":"Кухня-гостиная","x":1.96,"y":7.35,"s":"bottom","t":"single","h":2.05,"g":5,"l":"Встроенная СВЧ. Сервисная розетка в доступном отсеке шкафа над нишей. Проверить перегородку, вентиляцию и длину шнура по выбранной модели.","name":"Розетка для микроволновки"},
+ {"r":"Кухня-гостиная","x":3.56,"y":7.35,"s":"bottom","t":"single","h":2.05,"g":5,"l":"Встроенная СВЧ рядом с холодильником. Сервисная розетка в доступном отсеке шкафа над нишей. Проверить перегородку, вентиляцию и длину шнура по выбранной модели.","name":"Розетка для микроволновки"},
  {"r":"Кухня-гостиная","x":2.89,"y":7.35,"s":"bottom","t":"single","h":1.94,"g":5,"l":"Вытяжка переехала к плите на западный край кухонного ряда. Положение розетки показано по чертежу, способ подвода и длину шнура нужно сверить после выбора вытяжки.","name":"Розетка для вытяжки"},
  {"r":"Кухня-гостиная","x":0.986,"y":7.35,"s":"bottom","t":"single","h":0.6,"g":3,"l":"Электроподжиг газовой плиты в соседней тумбе. Привязка эскизная, требуется сверка с газовым проектом.","name":"Розетка для электроподжига плиты"},
  {"r":"Кухня-гостиная","x":3.03,"y":7.35,"s":"bottom","t":"triple","h":1.1,"g":3,"l":"Три гнезда над рабочей тумбой между плитой и мойкой. Центр блока совмещён с серединой тумбы. Положение рамки сверить с плитой, газовой трубой и краем мойки.","name":"Розетка для техники между плитой и мойкой"},
- {"r":"Кухня-гостиная","x":1.74,"y":7.35,"s":"bottom","t":"double","h":1.1,"g":3,"l":"Двойная розетка над столешницей под встроенной микроволновкой, перенесена от края мойки по отметке владельца. Проектный центр 110 см от чистого пола, 149 см от западного чистового угла. Положение предварительное: перед монтажом проверить газовую трубу, размеры рамки, нишу СВЧ и требования проекта газоснабжения.","name":"Розетка для тостера и зарядки"},
+ {"r":"Кухня-гостиная","x":1.74,"y":7.35,"s":"bottom","t":"double","h":1.1,"g":3,"l":"Двойная розетка над столешницей, перенесена от края мойки по отметке владельца. Проектный центр 110 см от чистого пола, 149 см от западного чистового угла. Положение предварительное: перед монтажом проверить газовую трубу, размеры рамки, нишу СВЧ и требования проекта газоснабжения.","name":"Розетка для тостера и зарядки"},
  {"r":"Кухня-гостиная","x":4.4,"y":4.73,"s":"right","t":"double","h":0.3,"g":5,"kitchenLiving":true,"l":"Двойная розетка на восточной стене под обеденным столом, по центральной оси стола. Проектный центр 30 см от чистого пола и 123 см от северо-восточного чистового угла. До монтажа сверить положение ножек стола и доступ к вилкам.","name":"Розетка у обеденного стола"},
  {"r":"Кухня-гостиная","x":1.60,"y":3.55,"s":"top","t":"double","h":0.3,"g":5,"kitchenLiving":true,"l":"Двойная розетка на северной стене у торца прямого дивана. Проектный центр 30 см от чистого пола, 135 см от северо-западного чистового угла. Проверить зазор рамки до подлокотника и доступ к вилкам.","name":"Розетка у дивана"},
  {"r":"Кухня-гостиная","x":4.4,"y":4.7,"s":"right","t":"double","h":1.5,"g":5,"kitchenLiving":true,"l":"Для настенного телевизора над обеденным столом","name":"Розетка для телевизора на кухне"},
@@ -268,13 +270,13 @@ const points={electric:el,water:[
  point('Раковина',bath,4.76,10.805,'Холодная и горячая вода к раковине на западной стене.'),
  point('Стиральная машина',bath,4.76,10.10,'Отдельная точка холодной воды.'),
  point('Унитаз',bath,wcPlan.cx+.10,wcBack-.09,'Холодная вода к бачку на северной стене справа от двери.'),
- point('Кухонная мойка',kitchen,3.62,7.05,'Холодная вода от узла разводки, горячая — от котла.'),
+ point('Кухонная мойка',kitchen,kitchenSink.x,kitchenSink.y,'Мойка по центру южного кухонного ряда. Холодная вода от узла разводки, горячая от котла.'),
  point(boilerName,hall2,6.93,7.04,boilerNote)
 ],sewer:[
  point('Стояк',bath,7.02,9.71,'Ревизия и фановая часть в восточном конце новой перегородки ванной. Ось и место люка уточнить при примерке рамы.'),
  point('Выпуск к северному септику','Участок',septicPlan.axisX,septicInletY,'Вход в септик на обращённой к дому стороне. Прямая трасса из прихожей 2 идёт под будущей детской. Отступ 5 м отсчитан от будущего северного фасада до ближайшей стенки септика.'),
  ...[['Ванна',bathDrain.x,bathDrain.y],['Унитаз',wcPlan.cx,9.71],['Раковина',4.82,10.805],['Стиральная машина',4.77,10.10]].map(([n,x,y])=>point(n,bath,x,y,'Предварительная связь с канализацией ванной.')),
- point('Кухонная мойка',kitchen,3.62,7.05,'От мойки труба Ø50 в подполье идёт на восток, затем по диагонали к люку прихожей 2. Косой тройник под западным краем люка направляет сток на север к септику.')
+ point('Кухонная мойка',kitchen,kitchenSink.x,kitchenSink.y,'От мойки труба Ø50 в подполье идёт на восток, затем по диагонали к люку прихожей 2. Косой тройник под западным краем люка направляет сток на север к септику.')
 ],heat:[
  point(boilerName,hall2,6.93,7.04,boilerNote),
  radiatorZone(alice,1.9,.4),radiatorZone(lesha,5.46,.4),kitchenRadiators.at(-1),
@@ -350,9 +352,9 @@ function bathroomOverlay(){
 const kitchenUpper={
  y:7.40,depth:.32,bottom:1.50,height:.72,
  units:[{x:3.86,w:.59,base:1.90,depth:.56,name:'Антресоль над холодильником',label:'Антресоль'},
- {x:1.51,w:.60,base:1.45,insert:'mw',name:'Шкаф со встроенной СВЧ',label:'СВЧ'},
+ {x:3.26,w:.60,base:1.45,insert:'mw',name:'Шкаф со встроенной СВЧ',label:'СВЧ'},
  {x:.30,w:.60,base:1.68,insert:'hood',name:'Шкаф со встроенной вытяжкой',label:'Вытяжка'},
- {x:2.71,w:.60,name:'Шкаф для хранения',label:'Шкаф'},{x:3.32,w:.54,name:'Сушка над мойкой',label:'Сушка'},{x:.90,w:.61,name:'Шкаф для посуды',label:'Шкаф'},{x:2.11,w:.60,name:'Шкаф для продуктов',label:'Шкаф'}]
+ {x:2.71,w:.55,name:'Шкаф для хранения',label:'Шкаф'},{x:1.51,w:.60,name:'Шкаф для продуктов',label:'Шкаф'},{x:.90,w:.61,name:'Шкаф для посуды',label:'Шкаф'},{x:2.11,w:.60,name:'Сушка над мойкой',label:'Сушка'}]
 };
 function cabinetFootprints(){
  const {y,depth,units}=kitchenUpper;
@@ -644,7 +646,11 @@ function buildHouseSurfaces(){
     block(.86,.875,palette.dark,.04,.04,w-.08,d-.08);
     for(const dx of [.09,.34])for(const dy of [.09,.34])oval(x+dx,y+dy,.15,.15,.875,.88,'#718088');
    }
-   if(name==='Мойка'){block(.86,.88,palette.ceramic,.06,.06,w-.12,d-.12);block(.88,.883,'#829ba5',.10,.10,w-.20,d-.20)}
+   if(name==='Мойка'){
+    const offset=kitchenSink.x-x-w/2;
+    block(.86,.88,palette.ceramic,.06+offset,.06,w-.12,d-.12);
+    block(.88,.883,'#829ba5',.10+offset,.10,w-.20,d-.20);
+   }
   }
  }
  for(const [i,[x,y]] of CHAIRS.entries()){
@@ -872,7 +878,7 @@ function furniture(){
   v+=R(x+.07,y+(south?h-.41:.07),w-.14,.34,'#3a4049','#697382',.015,.06)+P('M'+x+' '+(y+(south?h-.57:.57))+'h'+w,'#697382',.018);
   if(south)v+=R(x,y+h-.07,w,.07,'#74818d');
  }
- if(n==='Ванна'||n==='Мойка'||n==='Раковина')v+=R(x+.065,y+.07,w-.13,h-.14,'#252b32','#697382',.014,n==='Ванна'?.015:.12);
+ if(n==='Ванна'||n==='Мойка'||n==='Раковина')v+=R((n==='Мойка'?kitchenSink.x-w/2:x)+.065,y+.07,w-.13,h-.14,'#252b32','#697382',.014,n==='Ванна'?.015:.12);
  return v}).join('')+'<g><title>Ниша инсталляции · люк со стороны Прихожей 1</title>'+R(wcPlan.cx-wcPlan.bayWidth/2,wcHallFace,wcPlan.bayWidth,wcBack-wcHallFace,'#617581','#bac8cf',.012)+P('M'+(wcPlan.cx-wcHatch.width/2)+' '+wcHallFace+'h'+wcHatch.width,'#67e1d4',.032)+'</g>'+cabinetFootprints()+CHAIRS.map(([x,y],i)=>{
   if(!isStudioStool(x,y))return circ(x,y,i<4?.21:.14,'#3a4049','#697382',.02);
   return '<g><title>Винтовой табурет у мольберта</title>'+studioStoolFeet(x,y).map(f=>P('M'+x+' '+y+'L'+f.x+' '+f.y,'#a69072',.039)).join('')+circ(x,y,studioStool.seat,'#8c795e','#c7b396',.015)+'</g>';
@@ -2329,7 +2335,7 @@ function visualization(){
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
  return '<div class="viewbar interiorbar"><label for="visual-room">Помещение</label><select id="visual-room"><option value="-1">Весь дом</option>'+mapRooms((r,i)=>'<option value="'+i+'" '+(room===i?'selected':'')+'>'+esc(typ(r.n))+'</option>').join('')+'</select>'+(room>=0?'<span>Высота '+fmt(roomCeiling(ROOMS[room]),2)+' м</span>':'')+toggle+'</div>'+studioBar()+
- '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+'?v=dec14'+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
+ '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+'?v=dec14-kitchen'+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
 }
 function selectInteriorRoom(i){
  interiorWall=null;visualRoom=i;selected=section==='plan'&&i>=0?i:null;history.replaceState(null,'',modeHash());render();$('visual-room').focus({preventScroll:true});
@@ -2483,7 +2489,7 @@ function wallView(){
    const mid=at(x+w/2,0),top=floor-bottom-height,unitHeight=bottom+height-base;
    drawing+=R(mid-w/2,top,w,unitHeight,'#40584e','#b1cfba',.018,.012)+P('M'+(mid-.07)+' '+(top+unitHeight-.06)+'h.14','#d9e8de',.014)+T(mid,top+.12,label,.091)+T(mid,top+.23,Math.round(w*100)+' см',.075);
   }
-  for(const [x,w,z,h,n] of [[1.81,.56,1.45,.375,'СВЧ'],[.60,.56,1.68,.06,'']]){
+  for(const [x,w,z,h,n] of [[3.56,.56,1.45,.375,'СВЧ'],[.60,.56,1.68,.06,'']]){
    const mid=at(x,0);drawing+=R(mid-w/2,floor-z-h,w,h,'#414a52','#8da1ad',.016,.018)+T(mid,floor-z-h/2+.025,n,.088);
   }
  }
