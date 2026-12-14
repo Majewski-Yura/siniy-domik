@@ -19,8 +19,8 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <div class="app"><aside class="side" id="side"><div class="brand"><span class="mark" id="mark"></span>Синий домик</div><button id="menu" class="mobile" aria-expanded="false">Разделы</button><div class="sidegroup"><div class="eyebrow">Проект</div><nav class="nav" id="projectnav"></nav></div><div class="sidegroup"><div class="eyebrow">Инженерные сети</div><nav class="nav" id="sysnav"></nav></div><div class="foot">СИНИЙ ДОМИК / ВЕРСИЯ 03</div></aside>
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
 <nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><p id="electric-review-status" class="sub" hidden>План согласован владельцем. До монтажа — проверка электриком на объекте. Выбран материал: серая ПВХ-гофра Ø20; серия, проходимость кабелей и конструкция скрытого монтажа не подтверждены.</p><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
-<script src="Интерьеры/views.js?v=dec14-fartuk"></script>
-<script src="Инженерная графика/план-проводки.js?v=dec14-fartuk"></script>
+<script src="Интерьеры/views.js?v=dec14-tile"></script>
+<script src="Инженерная графика/план-проводки.js?v=dec14-length"></script>
 <script src="Инженерная графика/маркировка-кабелей.js?v=passages11gkl"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
@@ -2101,11 +2101,11 @@ function breakerEstimate(){
 }
 function cableShoppingGuide(){
  if(!futureStage){
-  const totals=new Map();
-  for(const wire of latestWiringPlan.wires.filter(w=>w.id!==30&&w.id!==45))totals.set(wire.spec,(totals.get(wire.spec)||0)+wire.planLength);
-  return '<section class="panel-sheet" id="cable-order"><h2>Кабели по плану Figma</h2>'+
-   [...totals.entries()].map(([spec,length])=>line(spec+' мм²',fmt(length,1)+' м по плану')).join('')+
-   para('Это длина по осям на плане без вертикальных спусков, разницы уровней и запаса на разделку. Количество для покупки уточняется по обмеру.')+
+  const totals=wiringCutTotals();
+  const length=[...totals.values()].reduce((sum,group)=>sum+group.total,0);
+  return '<section class="panel-sheet" id="cable-order"><h2>Метраж кабелей · '+fmt(length,1)+' м</h2>'+
+   [...totals.entries()].map(([spec,group])=>line(spec+' мм²',fmt(group.total,1)+' м · '+group.count+' отрезков')).join('')+
+   para('В расчёте оси трасс, подъёмы от щита, спуски, перепады потолка и по 30 см на каждом конце. Ввод в дом, подземные линии и разводка будущей пристройки считаются отдельно. Длины проектные, перед нарезкой сверить на месте.')+
    '<a class="action" href="#electric/cables">Открыть ведомость кабелей</a></section>';
  }
  const layout=sleeveLayout(),bedRuns=wiringScheme(10).runs;
@@ -2342,7 +2342,7 @@ function visualization(){
  }).join(''):'';
  const toggle=section==='plan'?'':'<button id="interior-points" aria-pressed="'+showInteriorPoints+'">Точки системы</button>';
  return '<div class="viewbar interiorbar"><label for="visual-room">Помещение</label><select id="visual-room"><option value="-1">Весь дом</option>'+mapRooms((r,i)=>'<option value="'+i+'" '+(room===i?'selected':'')+'>'+esc(typ(r.n))+'</option>').join('')+'</select>'+(room>=0?'<span>Высота '+fmt(roomCeiling(ROOMS[room]),2)+' м</span>':'')+toggle+'</div>'+studioBar()+
- '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+'?v=dec14-fartuk'+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
+ '<svg id="interior-scene" class="scene" viewBox="0 0 1100 790" aria-label="'+esc(wall?ROOMS[room].n+' · '+wallDirections[wall.side].toLowerCase()+' стена':'Интерьер комнаты. Выберите стену для просмотра.')+'"><image href="Интерьеры/'+key+'.jpg'+'?v=dec14-tile'+'" width="1100" height="790"/><g transform="scale(2.5)">'+zones+'</g>'+pins+'</svg>';
 }
 function selectInteriorRoom(i){
  interiorWall=null;visualRoom=i;selected=section==='plan'&&i>=0?i:null;history.replaceState(null,'',modeHash());render();$('visual-room').focus({preventScroll:true});
@@ -2491,6 +2491,9 @@ function wallView(){
  }
  const kitchenElevation=!outside&&r.n===kitchen&&wallSide===2;
  if(kitchenElevation){
+  const start=Math.min(at(.30,0),at(3.86,0));
+  drawing+='<defs><pattern id="kitchen-backsplash" x="'+start+'" y="'+(floor-.86)+'" width=".065" height=".195" patternUnits="userSpaceOnUse">'+
+   R(0,0,.065,.195,'#e5dac6','#b8a992',.0025)+'</pattern></defs>'+R(start,floor-1.68,3.56,.82,'url(#kitchen-backsplash)');
   const {bottom,height,units}=kitchenUpper;
   for(const {x,w,label,base=bottom} of units){
    const mid=at(x+w/2,0),top=floor-bottom-height,unitHeight=bottom+height-base;
@@ -2623,7 +2626,7 @@ function renderModes(){
   if(original)$('rulerbar').hidden=true;
   else if(mode==='iso'&&!useHeatingVolume()&&(!isGroundView()||earthHouseView)&&!isWaterVolume()&&!useCableVolume())paintOrbit();
   if(mode==='visual'&&((interiorWall?.room??visualRoom)===2||((interiorWall?.room??visualRoom)<0&&section==='gas'))){
-   $('details').insertAdjacentHTML('beforeend',card('Кухня-гостиная','Трубы и свет',para('Вытяжка над плитой у западного края кухни. Котёл показан на отдельном виде восточной стены Прихожей 2. Подключения газа и дымоход уточняются по газовому проекту.')+para('На потолке показан общий светильник, над круглым столом — подвес, под верхними шкафами — подсветка столешницы.')));
+   $('details').insertAdjacentHTML('beforeend',card('Кухня-гостиная','Фартук и свет',para('На фартуке молочная глазурованная плитка 6,5 × 19,5 см, уложенная вертикально, со светлой бежевой затиркой.')+para('Вытяжка над плитой у западного края кухни. Котёл показан на отдельном виде восточной стены Прихожей 2. Подключения газа и дымоход уточняются по газовому проекту.')+para('На потолке показан общий светильник, над круглым столом — подвес, под верхними шкафами — подсветка столешницы.')));
   }
   $('legend').textContent=typ(mode==='iso'?'Высоты и трассы показаны условно.':interiorWall?'Выберите сторону света, чтобы посмотреть другую стену.':'Щёлкните по стене, чтобы открыть её интерьерный рендер.');
  }
@@ -2710,8 +2713,8 @@ function render(){
   const rows=latestWiringPlan.wires.filter(w=>cableScope==='all'||cableScope==='group'&&w.group===circuit||cableScope.startsWith('r')&&
    [w.start,w.end].some(id=>wiringPlanPoint(id)?.r===ROOMS[Number(cableScope.slice(1))].n));
   $('details').insertAdjacentHTML('afterbegin',card('Электрика · план Figma','Ведомость кабелей',
-   para('Длина по оси на плане. Спуски, перепады по высоте и запас добавляются после обмера.')+
-   '<details class="offer"><summary>Кабели · '+rows.length+'</summary>'+rows.map(w=>line(w.title,w.spec+' мм² · '+(w.id===30||w.id===45?'вертикальный спуск':fmt(w.planLength,2)+' м'))).join('')+'</details>'+
+   para('Длина отрезка со спусками, перепадами потолка и запасом по 30 см на каждом конце. Проектные размеры.')+
+   '<details class="offer"><summary>Кабели · '+rows.length+'</summary>'+rows.map(w=>line(w.title,w.spec+' мм² · '+fmt(wiringCut(w).total,2)+' м')).join('')+'</details>'+
    '<a class="action" href="https://www.figma.com/design/hfsZMbx9z6gp2Cs6XEMOVZ/?node-id=520-4520" target="_blank" rel="noopener">Чертёж в Figma ↗</a>'));
  }
  if(section==='electric'&&['panel','ground'].includes(electricTab)&&['draw','iso'].includes(mode)&&!(panelDraw&&panelTab!=='location'))$('legend').textContent=typ((isGroundView()?peLegend+' ':'')+earthLegend);
