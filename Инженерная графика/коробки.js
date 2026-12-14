@@ -47,7 +47,7 @@ function deviceConnections(p){
   }else if(sw)body+=line('Управляет',sw.to.map(id=>id+' · '+el[1+SOCK.length+LIGHT.findIndex(l=>l.id===id)].name).join(', '));
   if(lamp?.detail)body+=para(lamp.detail);
   if(lamp?.localSwitch)body+=line('Управление','Встроенный шнурковый выключатель на бра');
-  else if(lamp)body+=line('Управление',SW.flatMap((s,i)=>s.to.includes(lamp.id)?[switchPoints[i].name+' · '+s.r]:[]).join(', ')||'По паспорту прибора');
+  else if(lamp)body+=line('Управление',SW.flatMap((s,i)=>!s.removed&&s.to.includes(lamp.id)?[switchPoints[i].name+' · '+s.r]:[]).join(', ')||'По паспорту прибора');
   if(sw||lamp)body+=para('¹ PE подключают к предусмотренному защитному контакту прибора класса I. У изделия класса II жилу изолируют отдельно. Обозначения клемм и схема драйвера зависят от модели.');
   if(lamp?.t==='fan')body+=para('² Постоянная фаза и управляющий вход предусмотрены на эскизе для варианта с таймером. Сверьте исполнение вентилятора.');
   return card('Группа Л'+group,'Связи в точке',body);
@@ -117,7 +117,11 @@ function junctionDiagram(box){
  }
  const nets=circuitTerminals(group,runs);
  // По ребру сигнал проходит, если его потребители есть с обеих сторон.
- const below=node=>{const set=new Set([node]);for(const r of runs)if(set.has(r.from))set.add(r.to);return set};
+ const below=node=>{
+  const set=new Set([node]);
+  for(const point of set)for(const run of runs)if(run.from===point)set.add(run.to);
+  return set;
+ };
  const branches=runs.filter(r=>(futureStage||!r.to.extension)&&(r.from===box||r.to===box)).map(r=>{
   const side=below(r.to),signals=[...nets].filter(([,ends])=>{const a=[...ends];return a.some(p=>side.has(p))&&a.some(p=>!side.has(p))}).map(([id])=>id);
   const input=r.to===box,p=input?r.from:r.to;
@@ -128,20 +132,18 @@ function junctionDiagram(box){
  const connectors=active.flatMap(signal=>{
   const leads=branches.filter(b=>b.signals.includes(signal)).map(b=>b.name);
   const banks=[];
-  while(leads.length>5){
+  while(leads.length>4){
    const next=number+2;
-   banks.push({id:++number,leads:[...leads.splice(0,4),'Перемычка к W'+next]});
-   leads.unshift('Перемычка от W'+number);
+   banks.push({id:++number,leads:[...leads.splice(0,3),'Перемычка к Г'+next]});
+   leads.unshift('Перемычка от Г'+number);
   }
   banks.push({id:++number,leads});
   return banks.map(bank=>({...bank,signal}));
  });
  for(const r of runs)if(!futureStage&&r.from===box&&r.to.extension)branches.push({name:'Резерв · '+r.to.name,isolated:true});
  const table=connectors.map(bank=>crimpDrawing(bank.signal,wireSignalColor(bank.signal),bank)).join('');
- const verified=box.name==='РК-11'?para('В РК-11 восемь кабелей: ввод и семь отходящих ветвей. Для каждой цепи L, N и PE применена пара гильз ГМЛ-П 16 (67294), по пять жил 2,5 мм² в каждой, включая перемычку 2,5 мм². Всего 6 гильз. Сочетание восьми жил в одной гильзе опубликованной таблицей не подтверждено. Матрицу пресса и фактический состав жил проверить перед монтажом.')+'<a href="https://lib.net.ru/files/posting/guideline___lugs-gmlp.pdf" target="_blank" rel="noopener">Таблица применяемости ГМЛ-П · КВТ</a>':'';
-
-
-
+ const verified=para('В эскизе до четырёх жил на гильзу с учётом перемычки. Типоразмер и матрица подбираются по сочетанию жил в таблице изготовителя.')+
+  '<a href="https://lib.net.ru/files/posting/guideline___lugs-gmlp.pdf" target="_blank" rel="noopener">Таблица применяемости ГМЛ-П · КВТ</a>';
  return card('Соединения жил',box.name+' · Л'+group,verified+junctionInterior(box,branches,connectors)+
  '<details><summary>Состав каждой опрессовки</summary>'+table+'</details>'+
  para('Одна строка соответствует одной жиле в общей гильзе. Серебристым показана гильза, пунктиром — её изоляция. L — фаза, N — нейтраль, PE — защитная жила. Перемычки связывают только соединители одной цепи.')+
@@ -229,7 +231,7 @@ function junctionConnectionScheme(box,branches,banks){
 
    if(lead?.startsWith('Перемычка к W')){
     const next=positions.find(p=>p.bank.id===Number(lead.split('W').pop()));
-    const j=next.bank.leads.indexOf('Перемычка от W'+bank.id),ey=portY(next,j);
+    const j=next.bank.leads.indexOf('Перемычка от Г'+bank.id),ey=portY(next,j);
     wires+=wire('M'+portX+' '+py+'h-13q-4 0 -4 4V'+(ey-4)+'q0 4 4 4h13',bank.signal,'jumper');
    }
   }

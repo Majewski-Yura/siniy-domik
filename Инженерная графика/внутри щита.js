@@ -8,7 +8,7 @@ const cabinetSpec={
 // Доли ширины и глубины верхней стенки относительно её центра.
 function cabinetEntryOffset(id){
  // Северные, западные и южные выходы собраны со стороны своих потолочных рядов.
- const order=[16,1,8,11,10,17,2,13,9,6,15,7,14,3,5];
+ const order=[16,1,8,11,10,17,2,13,9,6,15,18,3,5];
  const index=order.indexOf(id),row=index%2,count=8;
  const offset=(Math.floor(index/2)+.5)/count-.5;
  return [(18+offset*(cabinetSpec.width-64))/cabinetSpec.width,row?.25:-.25];
@@ -39,15 +39,16 @@ const siteWelderNote='Инверторный полуавтомат подбер
 function cabinetEquipment(future){
  const circuits=[
   [1,'Свет кухни и прихожей 2','B10',null,'3×1,5'],
-  [2,future?'Свет спальни и детских':'Свет спальни','B10',null,'3×1,5'],
-  [3,'Рабочая зона кухни','C16',30],[5,'Холодильник, СВЧ и вытяжка','C16',30],
-  [6,'Котёл','B10',30],[7,'Кухня-гостиная','C16',30],
+  [2,'Свет спальни','B10',null,'3×1,5'],
+  [3,'Рабочая зона кухни','C16',30],[5,'Кухонная техника и розетки гостиной','C16',30],
+  [6,'Котёл','B10',30],
   [8,'Фен и полотенцесушитель','C16',10],[9,'Стиральная машина','C16',30],
   [10,'Спальня','C16',30],[11,'Розетки обеих детских','C16',30],
-  [13,'Прихожие и улица','C16',30],[14,'Обогрев ввода и выпуска','C10',30,'3×1,5'],
+  [18,'Резерв света детских','B10',30,'3×1,5',true],
+  [13,'Прихожие, улица и насос тёплого пола','C16',30],
   [15,'Свет ванной и прихожей 1','B10',30,'3×1,5',true],
   [16,'Уличное освещение','B10',30,'3×1,5',true]
- ].map(([id,n,br,ma,c='3×2,5',diff=false])=>({id,n,br,ma,c,preliminary:diff,product:ma?groupProducts.find(p=>p.br===br&&p.ma===ma):null,rcbo:!!ma||diff,rcd:ma?'АВДТ '+ma+' мА':diff?'АВДТ · уставка по проекту':'—',stub:!future&&id===11}));
+ ].map(([id,n,br,ma,c='3×2,5',diff=false])=>({id,n,br,ma,c,preliminary:diff,product:ma?groupProducts.find(p=>p.br===br&&p.ma===ma):null,rcbo:!!ma||diff,rcd:ma?'АВДТ '+ma+' мА':diff?'АВДТ · уставка по проекту':'—',stub:!future&&[11,18].includes(id)}));
  const inputs=[{t:'Q0',s:'Ввод',w:2},{t:'KV1',s:'РН',w:2},{t:'FV1',s:'УЗИП',w:2},{t:'Wh',s:'Счётчик',w:6}];
  const rows=[inputs,[]];let occupied=0;
  // Сохраняем место обеих детских между этапами строительства.
@@ -73,5 +74,5 @@ function bundleComparison(){
 }
 function cabinetPage(){
  const stage=futureStage?'future':'current';
- return '<article class="panel-sheet cab-page"><h2>EKF PROXIMA ЩРН-48</h2><p>Навесной корпус · 610 × 300 × 120 мм · 4 ряда по 12 модулей · IP31</p><div class="eng-controls" role="group" aria-label="Трасса жил внутри щита"><strong>Укладка жил</strong>'+[['right','Справа'],['rear','За рейками']].map(([key,name])=>'<button data-cabinet-bundle="'+key+'" aria-pressed="'+(cabinetBundle===key)+'">'+name+'</button>').join('')+'</div>'+bundleComparison()+'<iframe id="cabinet-scene" title="Интерактивная модель распределительного щита" allowfullscreen src="Инженерная графика/щит.html?v=hall-feeds&amp;stage='+stage+'&amp;bundle='+cabinetBundle+'"></iframe><p>Вариант за рейками показан внутри корпуса. До монтажа измерьте свободную глубину между задней стенкой, крепежом и рейками с установленными аппаратами. Боковая и задняя укладка используют одинаковые 12 модулей на ряд. Электрик проверит радиусы изгиба, крепление жгута, нагрев и доступ к клеммам. При недостаточном просвете используйте боковой канал или более глубокий корпус.</p><p>У корпуса три штатных отверстия Ø 30 мм снизу. Верхние вводы и укладка жил показаны по эскизу дома. Перед покупкой электрику нужно проверить вводы металлорукавов, глубину выбранного счётчика и условия его установки.</p><p><a href="'+cabinetSpec.ozon+'" target="_blank" rel="noopener">Корпус на Ozon</a> · <a href="'+cabinetSpec.drawing+'" target="_blank" rel="noopener">Размерный чертёж EKF</a></p></article>';
+ return '<article class="panel-sheet cab-page"><h2>EKF PROXIMA ЩРН-48</h2><p>Навесной корпус · 610 × 300 × 120 мм · 4 ряда по 12 модулей · IP31</p><div class="eng-controls" role="group" aria-label="Трасса жил внутри щита"><strong>Укладка жил</strong>'+[['right','Справа'],['rear','За рейками']].map(([key,name])=>'<button data-cabinet-bundle="'+key+'" aria-pressed="'+(cabinetBundle===key)+'">'+name+'</button>').join('')+'</div>'+bundleComparison()+'<iframe id="cabinet-scene" title="Интерактивная модель распределительного щита" allowfullscreen src="Инженерная графика/щит.html?v=hall-feeds&amp;stage='+stage+'&amp;bundle='+cabinetBundle+'"></iframe><p>Вариант за рейками показан внутри корпуса. До монтажа измерьте свободную глубину между задней стенкой, крепежом и рейками с установленными аппаратами. Боковая и задняя укладка используют одинаковые 12 модулей на ряд. Электрик проверит радиусы изгиба, крепление жгута, нагрев и доступ к клеммам. При недостаточном просвете используйте боковой канал или более глубокий корпус.</p><p>У корпуса три штатных отверстия Ø 30 мм снизу. Верхние вводы и укладка жил показаны по эскизу дома. Перед покупкой электрику нужно проверить вводы ПВХ-гофры, глубину выбранного счётчика и условия его установки.</p><p><a href="'+cabinetSpec.ozon+'" target="_blank" rel="noopener">Корпус на Ozon</a> · <a href="'+cabinetSpec.drawing+'" target="_blank" rel="noopener">Размерный чертёж EKF</a></p></article>';
 }

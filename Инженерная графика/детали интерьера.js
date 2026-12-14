@@ -149,18 +149,6 @@ function interiorDetails(){
  const wallY=kitchenUpper.y,ductY=wallY-.16;
  owner='Воздуховод вытяжки';tube([hoodX,ductY,hood.base+.06],[hoodX,ductY,2.60],.074,'duct');
  for(const z of [2.24,2.48,2.57])tube([hoodX,ductY,z],[hoodX,ductY,z+.014],.079,'metal');
- owner='Дымоход котла';const bx=boilerBody.x+boilerBody.w/2,by=wallY-boilerBody.depth/2,top=boilerBody.bottom+boilerBody.height;
- const elbow=Array.from({length:9},(_,i)=>{const a=i*Math.PI/16;return [bx-.085*(1-Math.cos(a)),by,2.06+.085*Math.sin(a)]});
- path([[bx,by,top],...elbow,[ROOMS[2].x,by,2.145]],.052,'flue');
- tube([bx,by,top+.03],[bx,by,top+.05],.057,'duct');tube([.255,by,2.145],[.27,by,2.145],.076,'flue');
- owner='Газовая труба';const gasY=wallY-.052;
- path([[ROOMS[2].x,7.20,2.36],[.32,7.20,2.36],[.32,gasY,2.36],[2.105,gasY,2.36],[2.105,gasY,1.10],[2.105,7.24,.79],[2.41,7.24,.79]],.014,'gold');
- path([[.32,gasY,2.36],[.32,gasY,1.025],[.32,by,1.025],[bx,by,1.025],[bx,by,boilerBody.bottom]],.014,'gold');
- owner='Подводки котла';
- for(const [i,off] of [-.155,-.08,.08,.155].entries()){
-  const x=bx+off;path([[x,by,boilerBody.bottom],[x,by,.95],[x,wallY-.015,.95]],.010,'copper');
-  tube([x,by,1.05],[x,by,1.08],.017,i<2?'red':'blue');
- }
  for(const light of LIGHT.filter(l=>l.r===kitchen)){
   const {x,y}=light;mount=null;
   if(light.t==='ceiling'){
