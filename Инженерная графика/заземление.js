@@ -3,8 +3,9 @@ const host=document.querySelector('#earth'),select=document.querySelector('#part
 const fmt=s=>s.replace(/(^|[ (])(в|у|на|и|с|к|по|от|до|со|из|за|для|не|по) /giu,'$1$2 ').replace(/ —/g,' —').replace(/ (\S+)$/,' $1');
 const params=new URLSearchParams(location.search);
 const dim=(key,fallback)=>{const n=Number(params.get(key));return n>0&&n<10?n:fallback};
-const span=dim('span',2.11),height=dim('height',1.5),level=dim('level',.12),rodX=.54;
-const offset=dim('offset',.355),under=-dim('burial',.15);
+const west=params.get('side')!=='east';
+const span=dim('span',west?5.24:2.11),height=dim('height',1.5),level=dim('level',.12),rodX=dim('rod',west?1:.54);
+const offset=dim('offset',west?1.74:.355),under=-dim('burial',.15);
 const T=THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.02,80);
 scene.background=new T.Color(0x182025);
 const renderer=new T.WebGLRenderer({canvas:host.querySelector('canvas'),antialias:true});
@@ -25,16 +26,17 @@ const cyl=(g,r,l,c,x,y,z)=>mesh(g,new T.CylinderGeometry(r,r,l,20),c,x,y,z);
 const gShield=group('Щит и шина PE','Южная стена прихожей 2, западнее арки. Проводник к наружному узлу показан от шины PE. Схему ввода определят технические условия.');
 box(gShield,.30,.61,.12,0x90a3ab,-span,height,offset);
 box(gShield,.24,.06,.04,0x76e79c,-span,height-.2,offset-.05);
-const gRoute=group('Проводник к восточному фасаду','Проводник проходит под полом прихожей 2. Высоту прохода, материал и переход к наружной полосе уточнит электрик.');
+const gRoute=group(west?'Проводник к западному фасаду':'Проводник к фасаду',west?'Проводник проходит под полом Прихожей 2 и кухни. Западный выход показан севернее газового ввода к плите.':'Высоту прохода, материал и переход к наружной полосе уточнит электрик.');
 const topY=-.18;
 function line(a,b){
  const v=new T.Vector3(...a),w=new T.Vector3(...b),mid=v.clone().lerp(w,.5);
  const m=cyl(gRoute,.023,v.distanceTo(w),0x79e4ad,...mid.toArray());
  m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),w.sub(v).normalize());
 }
-const route=[[-span,height-.2,offset],[-span,under,offset],[-span,under,0],[-.33,under,0],[-.33,level,0],[.28,level,0],[.28,topY,0],[rodX,topY,0]];
+const rise=west?-.25:-.33;
+const route=[[-span,height,offset],[-span,under,offset],[-span,under,0],[rise,under,0],[rise,level,0],[rodX,level,0],[rodX,topY,0]];
 route.slice(1).forEach((p,i)=>line(route[i],p));
-const wall=group('Восточная стена','Проход располагается южнее окна прихожей 2. Привязку к углу дома и расстояние до коммуникаций нужно снять на месте.');
+const wall=group(west?'Западная стена кухни':'Стена дома','Место прохода, привязку к углу и расстояние до коммуникаций нужно снять на месте.');
 box(wall,.16,2.4,1.15,0xaac9d5,0,1.2,-.12,.2);
 box(scene,span,.08,1.25,0x48565c,-span/2,-.04,-.24);
 box(scene,1.22,.045,1.25,0x847554,.64,-.02,-.24,.45);

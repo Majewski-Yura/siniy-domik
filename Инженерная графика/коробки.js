@@ -125,7 +125,7 @@ function junctionDiagram(box){
  const branches=runs.filter(r=>(futureStage||!r.to.extension)&&(r.from===box||r.to===box)).map(r=>{
   const side=below(r.to),signals=[...nets].filter(([,ends])=>{const a=[...ends];return a.some(p=>side.has(p))&&a.some(p=>!side.has(p))}).map(([id])=>id);
   const input=r.to===box,p=input?r.from:r.to;
-  return {name:(input?'Ввод · ':'Ветвь · ')+p.name,signals,input};
+  return {name:(input?'Ввод · ':'Ветвь · ')+p.name,signals,input,wireId:r.wireId};
  });
  const active=[...new Set(branches.flatMap(b=>b.signals))];
  let number=0;
@@ -154,25 +154,22 @@ function junctionDiagram(box){
 function wireSignalColor(id){
  return id==='N'?'#74baff':id==='PE'?'#8adb99':id==='L'?'#d29568':id.startsWith('T')?'#ada3dc':'#f1c672';
 }
-const boxModels=[
- {sku:'GE41234',w:100,h:100,d:50,dx:[0],dy:[-20,20],seal:25},
- {sku:'GE41242',w:110,h:150,d:70,dx:[-22.5,22.5],dy:[-41,0,41],seal:25},
- {sku:'GE41244',w:140,h:190,d:70,dx:[-26,26],dy:[-52,0,52],seal:32}
-];
-function boxModel(branches,banks){
- if(branches.length<=4&&banks.length<=3&&!branches.some(b=>b.isolated&&branches.length>1))return boxModels[0];
- if(branches.length<=6&&banks.length<=6)return boxModels[1];
- return boxModels[2];
+const junctionHousing={
+ sku:'60-0620-9003',
+ detail:'Промрукав · 190,3 × 143,4 × 50 мм',
+ url:'https://www.promrukav.ru/catalog/korobki-raspredelitelnye/korobka-raspredelitelnaya-60-0620-9003-dlya-pryamogo-montazha-dvukhkomponentnaya-bezgalogennaya-hf-b/'
+};
+function junctionCableLabel(branch,index){
+ return branch.wireId==null?'Ввод '+(index+1):'К'+String(branch.wireId).padStart(2,'0');
 }
 function junctionInterior(box,branches,banks){
- const model=box.revisionBox?boxModels[2]:boxModel(branches,banks);
  const scheme=junctionConnectionScheme(box,branches,banks);
- const filter=branches.length>1?'<label>Проследить кабель <select data-box-filter><option value="all">Все кабели</option>'+branches.map((b,i)=>'<option value="'+i+'">'+esc(typ('К'+(i+1)+' · '+b.name))+'</option>').join('')+'</select></label>':'';
- const key=branches.map((b,i)=>'<div><b>К'+(i+1)+'</b> · '+esc(typ(b.name))+(b.isolated?' · концы изолированы':'')+'</div>').join('');
+ const filter=branches.length>1?'<label>Проследить кабель <select data-box-filter><option value="all">Все кабели</option>'+branches.map((b,i)=>'<option value="'+i+'">'+esc(typ(junctionCableLabel(b,i)+' · '+b.name))+'</option>').join('')+'</select></label>':'';
+ const key=branches.map((b,i)=>'<div><b>'+junctionCableLabel(b,i)+'</b> · '+esc(typ(b.name))+(b.isolated?' · концы изолированы':'')+'</div>').join('');
  return '<section class="junction-inside"><h3>'+box.name+' · схема соединений</h3>'+filter+scheme+key+
  para('Схема показывает электрические связи жил и гильз. Положение кабелей на рисунке условное. Проектный запас — 25 см на каждый конец кабеля в коробке; ремонтную петлю и вместимость проверить на образце.')+
- para('Корпус-кандидат: Greenel '+model.sku+' · '+model.w+' × '+model.h+' × '+model.d+' мм. Стороны вводов уточнить по трассам на плане.')+
- (box.revisionBox?'<a class="action" href="https://ozon.by/product/4799158727/" target="_blank" rel="noopener">Greenel · выбранная карточка</a>':para('Карточка корпуса уточняется; поисковая ссылка не используется.'))+'</section>';
+ para(junctionHousing.detail+'. Внутри 180 × 130 × 45 мм. Боковые вводы показаны условно. Посадку гофры Ø20 и закрытие крышки проверить на образце.')+
+ '<a class="action" href="'+junctionHousing.url+'" target="_blank" rel="noopener">Промрукав '+junctionHousing.sku+' · карточка производителя</a></section>';
 }
 function junctionConnectionScheme(box,branches,banks){
  const schemeColor=id=>id==='N'?'#1673b7':id==='PE'?'#208447':id==='L'?'#a45e31':id.startsWith('T')?'#7862a8':'#a47213';
@@ -204,7 +201,7 @@ function junctionConnectionScheme(box,branches,banks){
    const cy=capStart+isolated.indexOf(b)*50+k*12;
    targets.push({y:cy,signal});bodies+=R(portX,cy-3,10,6,'#647178','#b9c5ca',.8,2)+label(portX+31,cy+3,signal,8.5,'#263d43');
   });
-  ports+='<g data-box-cable="'+i+'">'+R(13,y-5,40,10,'#64737b','#a6b4ba',1,2)+R(25,y-8,8,16,'#334349','#92a3aa',1,2)+label(58,y-9,'К'+(i+1),10,'#263d43')+'</g>';
+  ports+='<g data-box-cable="'+i+'">'+R(13,y-5,40,10,'#64737b','#a6b4ba',1,2)+R(25,y-8,8,16,'#334349','#92a3aa',1,2)+label(59,y-9,junctionCableLabel(b,i),9,'#263d43')+'</g>';
   targets.forEach((target,k)=>{
    const sy=y+2*(k-(targets.length-1)/2);
    const path='M50 '+sy+' C96 '+sy+' 135 '+target.y+' '+portX+' '+target.y;

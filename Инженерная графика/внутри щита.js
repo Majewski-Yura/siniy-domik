@@ -8,7 +8,7 @@ const cabinetSpec={
 // Доли ширины и глубины верхней стенки относительно её центра.
 function cabinetEntryOffset(id){
  // Северные, западные и южные выходы собраны со стороны своих потолочных рядов.
- const order=[16,1,8,11,10,17,2,13,9,6,15,18,3,5];
+ const order=[null,1,8,11,10,17,2,13,9,6,15,18,3,5];
  const index=order.indexOf(id),row=index%2,count=8;
  const offset=(Math.floor(index/2)+.5)/count-.5;
  return [(18+offset*(cabinetSpec.width-64))/cabinetSpec.width,row?.25:-.25];
@@ -46,8 +46,7 @@ function cabinetEquipment(future){
   [10,'Спальня','C16',30],[11,'Розетки обеих детских','C16',30],
   [18,'Резерв света детских','B10',30,'3×1,5',true],
   [13,'Прихожие, улица и насос тёплого пола','C16',30],
-  [15,'Свет ванной и прихожей 1','B10',30,'3×1,5',true],
-  [16,'Уличное освещение','B10',30,'3×1,5',true]
+  [15,'Свет ванной, прихожей 1 и фонарь у входа','B10',30,'3×1,5',true]
  ].map(([id,n,br,ma,c='3×2,5',diff=false])=>({id,n,br,ma,c,preliminary:diff,product:ma?groupProducts.find(p=>p.br===br&&p.ma===ma):null,rcbo:!!ma||diff,rcd:ma?'АВДТ '+ma+' мА':diff?'АВДТ · уставка по проекту':'—',stub:!future&&[11,18].includes(id)}));
  const inputs=[{t:'Q0',s:'Ввод',w:2},{t:'KV1',s:'РН',w:2},{t:'FV1',s:'УЗИП',w:2},{t:'Wh',s:'Счётчик',w:6}];
  const rows=[inputs,[]];let occupied=0;

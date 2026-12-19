@@ -20,16 +20,16 @@ button[data-garden-tap][aria-pressed=true]{outline:1px solid #81e4fc;color:#adf2
 <main><div class="crumb">Синий домик <span>›</span> Инженерные сети <span>›</span> <b id="crumb"></b></div><div class="titlebar"><h1 id="heading"></h1><span class="version">Эскиз · v3</span></div><p class="sub" id="subtitle"></p>
 <nav class="stages" aria-label="Этап строительства"><span>Этап дома</span><button data-stage="current">Сейчас</button><button data-stage="future">После пристройки</button></nav><p id="electric-review-status" class="sub" hidden>План согласован владельцем. До монтажа — проверка электриком на объекте. Выбран материал: серая ПВХ-гофра Ø20; серия, проходимость кабелей и конструкция скрытого монтажа не подтверждены.</p><div class="workspace"><section class="sheet"><div class="sheethead"><strong>Первый этаж</strong><div class="tabset" role="group" aria-label="Режим просмотра"></div></div><nav id="electabs" hidden aria-label="Подразделы электрики"></nav><div id="panel-tabs" class="panel-tabs" hidden></div><div id="wire-filter" class="viewbar" hidden></div><nav id="watertabs" hidden aria-label="Слои водоснабжения"></nav><div class="viewbar rulerbar" id="rulerbar"><button id="ruler-toggle" aria-pressed="false">Линейка</button><span id="ruler-status" role="status"></span><button id="ruler-clear" hidden>Новый замер</button></div><div class="board" id="board"><div class="compass">С<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2 17 24 10 19Z" fill="#87909a"/><path d="M10 2 3 24 10 19Z" fill="#c5f28c"/></svg></div><svg id="plan" aria-label="Интерактивный план первого этажа"></svg><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="reset" title="Вписать весь план"></button><button id="plus" aria-label="Увеличить">+</button></div></div><div id="listing" class="listing" hidden></div><div id="extra" hidden></div><div class="sheetfoot" id="legend"></div></section><aside class="cards" id="details"></aside></div></main></div>
 <script src="Интерьеры/views.js?v=dec14-window-hardware-r2"></script>
-<script src="Инженерная графика/план-проводки.js?v=dec14-kitchen-labels"></script>
+<script src="Инженерная графика/план-проводки.js?v=dec19-wiring"></script>
 <script src="Инженерная графика/маркировка-кабелей.js?v=passages11gkl"></script>
 <script src="Инженерная графика/интерьер.js"></script>
 <script src="Инженерная графика/комплект заземления.js"></script>
-<script src="Инженерная графика/внутри щита.js?v=dec14"></script>
+<script src="Инженерная графика/внутри щита.js?v=dec18-l15"></script>
 <script src="Инженерная графика/оборудование воды.js?v=tub-access"></script>
 <script src="Инженерная графика/соединения канализации.js?v=joint-support1"></script>
 <script src="Инженерная графика/канализация дома.js?v=wc-angle1"></script>
 <script src="Инженерная графика/трубопроводы.js?v=tags09"></script>
-<script src="Инженерная графика/коробки.js?v=dec14"></script>
+<script src="Инженерная графика/коробки.js?v=dec19-wiring"></script>
 <script src="Инженерная графика/рукава.js?v=bedroom-dec09"></script>
 <script src="Инженерная графика/спальня.js?v=tags09"></script>
 <script src="Инженерная графика/этапы подключения.js?v=fan-east-wall"></script>
@@ -123,7 +123,7 @@ const outdoorGarlands=[
  {s:'left',x:0,y:3.85,room:'Кухня-гостиная',entry:[.50,3.85],side:'западный'}
 ].map(({s,x,y,room,entry,side})=>({s,x,y,r:'Улица',g:13,t:'ip44',h:2.10,facadeRoom:room,entry,
  name:'Розетка для уличной гирлянды · '+side+' фасад',l:'Снаружи под свесом, со стороны помещения «'+room+'». Постоянное питание группы Л13. Отметка 2,10 м от чистого пола дома эскизная. Измерьте высоту свеса и расстояние до земли. Выберите наружную розетку, у которой защита от осадков сохраняется со вставленной вилкой, и гирлянду для улицы.'}));
-const stageSockets=[...SOCK.filter((_,i)=>i!==32),...(futureStage?[]:[deskSocket]),towelSocket,...hallGarlands,...outdoorGarlands];
+const stageSockets=[...SOCK.filter((_,i)=>i!==28&&i!==32&&i!==33),...(futureStage?[]:[deskSocket]),towelSocket,...hallGarlands,...outdoorGarlands];
 document.addEventListener('keydown',e=>{if(e.target.matches('g[data-wall-socket]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 const mirrorCabinet={name:'aVilla Клио 80',width:.80,height:.81,depth:.134,wallX:4.70,centerY:10.805,bottom:1.20,url:'https://ozon.by/product/2106153239/'};
 const basin={x:5.00,y:mirrorCabinet.centerY,top:.88,radius:.19,height:.12};
@@ -162,7 +162,7 @@ function socketCard(s){
  return f?line('Зона',f.zone)+line('Центр блока',f.height)+line('В одном блоке',f.block)+para(s.l):'';
 }
 
-const LIGHT = [{"id":"L1","r":"Кухня-гостиная","t":"ceiling","x":2.35,"y":5.45,"g":1,"l":"Общий свет: люстра или 4–6 точечных"},{"id":"L2","r":"Кухня-гостиная","t":"pendant","x":3.84,"y":4.73,"g":1,"l":"Подвес над обеденным столом"},{"id":"L3","r":"Кухня-гостиная","t":"strip","x":2.71,"y":7.05,"x2":4.4,"g":1,"l":"Подсветка столешницы под верхними шкафами"},{"id":"L4","r":"Спальня","t":"ceiling","x":2.35,"y":9.75,"g":2,"l":"Люстра"},{"id":"L5","r":"Спальня","t":"wall","x":0.65,"y":11.8,"s":"bottom","h":1.65,"g":2,"localSwitch":"pull","l":"Бра над кроватью; встроенный шнурковый выключатель","detail":"Южная стена над изголовьем. Проектный центр вывода 165 см от чистого пола, 40 см от юго-западного чистового угла. Постоянное питание L, N, PE от коробки света группы Л2; включение встроенным шнурковым выключателем на бра. Старое бра на западной стене удалено. Размеры крепления и длину шнурка уточнить по выбранному прибору."},{"id":"L6","r":"Ванная","t":"ceiling","x":5.9,"y":10.75,"g":15,"l":"Потолочный светильник IP44"},{"id":"L7","r":"Ванная","t":"wall","x":4.75,"y":10.805,"s":"left","g":15,"l":"Отдельная контурная подсветка за шкафом aVilla «Клио 80»"},{"id":"L8","r":"Ванная","t":"fan","x":7.1,"y":10.75,"s":"right","g":15,"l":"Вытяжка на восточной стене под потолком, на оси светильника L6 по плану. Центр — условно на 20 см ниже потолка. Предусмотрен выход наружу через стену. Модель, влажную зону и положение отверстия уточнить до монтажа."},{"id":"L9","r":"Прихожая 2","t":"ceiling","x":5.6,"y":4.6,"g":1,"l":"Потолочный светильник"},{"id":"L10","r":"Прихожая 2","t":"ceiling","x":5.6,"y":6.5,"g":1,"l":"Потолочный светильник"},{"id":"L11","r":"Прихожая 1","t":"ceiling","x":5.9,"y":8.6,"g":15,"l":"Потолочный светильник"},{"id":"L12","r":"Улица","t":"outdoor","x":entranceFacadeX,"y":entranceCenterY,"s":"right","g":16,"l":"Светильник над входной дверью","detail":"На восточном фасаде по центру проёма. Кабель Л16 проходит по потолку прихожей 1 и выходит к фонарю над центром двери. Место прохода уточните по конструкции перемычки. Условная отметка вывода около 2,29 м от чистого пола. До монтажа измерьте зазор до свеса, проверьте открывание двери и размеры уличного светильника."},{"id":"L13","r":"Детская Алисы","t":"ceiling","x":1.9,"y":1.75,"g":2,"l":"Люстра"},{"id":"L14","r":"Детская Лёши","t":"ceiling","x":5.45,"y":1.75,"g":2,"l":"Люстра"}];
+const LIGHT = [{"id":"L1","r":"Кухня-гостиная","t":"ceiling","x":2.35,"y":5.45,"g":1,"l":"Общий свет: люстра или 4–6 точечных"},{"id":"L2","r":"Кухня-гостиная","t":"pendant","x":3.84,"y":4.73,"g":1,"l":"Подвес над обеденным столом"},{"id":"L3","r":"Кухня-гостиная","t":"strip","x":2.71,"y":7.05,"x2":4.4,"g":1,"l":"Подсветка столешницы под верхними шкафами"},{"id":"L4","r":"Спальня","t":"ceiling","x":2.35,"y":9.75,"g":2,"l":"Люстра"},{"id":"L5","r":"Спальня","t":"wall","x":0.65,"y":11.8,"s":"bottom","h":1.65,"g":2,"localSwitch":"pull","l":"Бра над кроватью; встроенный шнурковый выключатель","detail":"Южная стена над изголовьем. Проектный центр вывода 165 см от чистого пола, 40 см от юго-западного чистового угла. Постоянное питание L, N, PE от коробки света группы Л2; включение встроенным шнурковым выключателем на бра. Старое бра на западной стене удалено. Размеры крепления и длину шнурка уточнить по выбранному прибору."},{"id":"L6","r":"Ванная","t":"ceiling","x":5.9,"y":10.75,"g":15,"l":"Потолочный светильник IP44"},{"id":"L7","r":"Ванная","t":"wall","x":4.75,"y":10.805,"s":"left","g":15,"l":"Отдельная контурная подсветка за шкафом aVilla «Клио 80»"},{"id":"L8","r":"Ванная","t":"fan","x":7.1,"y":10.75,"s":"right","g":15,"l":"Вытяжка на восточной стене под потолком, на оси светильника L6 по плану. Центр — условно на 20 см ниже потолка. Предусмотрен выход наружу через стену. Модель, влажную зону и положение отверстия уточнить до монтажа."},{"id":"L9","r":"Прихожая 2","t":"ceiling","x":5.6,"y":4.6,"g":1,"l":"Потолочный светильник"},{"id":"L10","r":"Прихожая 2","t":"ceiling","x":5.6,"y":6.5,"g":1,"l":"Потолочный светильник"},{"id":"L11","r":"Прихожая 1","t":"ceiling","x":5.9,"y":8.6,"g":15,"l":"Потолочный светильник"},{"id":"L12","r":"Улица","t":"outdoor","x":entranceFacadeX,"y":entranceCenterY,"s":"right","g":15,"l":"Светильник над входной дверью","detail":"На восточном фасаде по центру проёма. Фонарь подключён к общей группе Л15 через РК-16 и управляется отдельной клавишей. Место прохода уточните по конструкции перемычки. Условная отметка вывода около 2,29 м от чистого пола. До монтажа измерьте зазор до свеса, проверьте открывание двери и размеры уличного светильника."},{"id":"L13","r":"Детская Алисы","t":"ceiling","x":1.9,"y":1.75,"g":2,"l":"Люстра"},{"id":"L14","r":"Детская Лёши","t":"ceiling","x":5.45,"y":1.75,"g":2,"l":"Люстра"}];
 LIGHT.push({id:'L15',r:'Кухня-гостиная',t:'wall',x:1.06,y:3.55,s:'top',h:1.65,g:1,localSwitch:'pull',l:'Бра над диваном; встроенный шнурковый выключатель',detail:'Северная стена на месте картины с аистами. Проектный центр вывода 165 см от чистого пола, 81 см от северо-западного чистового угла. Постоянное питание L, N, PE от коробки света группы Л1; управление встроенным шнурковым выключателем на бра. Отдельного настенного выключателя и кабеля к нему нет. Размеры основания и точку вывода уточнить по выбранному бра.'});
 const entryLight=LIGHT.find(l=>l.id==='L12');
 const bathExhaust=LIGHT.find(l=>l.t==='fan'&&l.r==='Ванная');
@@ -945,7 +945,7 @@ function dimensions(){
  return P('M0 '+(y-.65)+'H7.35M0 '+(y-.85)+'v.45M7.35 '+(y-.85)+'v.45M-.74 '+y+'v'+houseDepth+'M-.94 '+y+'h.44M-.94 12.1h.44','#748965',.017)+R(3.03,y-.85,1.29,.34,'#141619')+T(3.67,y-.57,'7,35 м',.27,'#c5f28c')+'<g transform="translate(-.76 '+(y+houseDepth/2)+') rotate(-90)">'+R(-.8,-.23,1.6,.42,'#141619')+T(0,.08,fmt(houseDepth,2)+' м',.27,'#c5f28c')+'</g>';
 }
 const electricTabs={outlets:'Розетки и выключатели',lights:'Освещение',cables:'Проводка кабеля',panel:'Щиток',ground:'Заземление'};
-const groups={1:'Свет кухни и прихожей 2',2:'Свет спальни',3:'Рабочая зона кухни',5:'Кухонная техника и розетки гостиной',6:'Котёл',8:'Фен и полотенцесушитель',9:'Стиральная машина',10:'Спальня',11:'Розетки обеих детских',13:'Прихожие и улица',15:'Свет ванной и прихожей 1',16:'Уличное освещение',18:'Резерв света детских'};
+const groups={1:'Свет кухни и прихожей 2',2:'Свет спальни',3:'Рабочая зона кухни',5:'Кухонная техника и розетки гостиной',6:'Котёл',8:'Фен и полотенцесушитель',9:'Стиральная машина',10:'Спальня',11:'Розетки обеих детских',13:'Прихожие и улица',15:'Свет ванной, прихожей 1 и фонарь у входа',18:'Резерв света детских'};
 let electricTab='outlets',circuit=1,cableScope='all';
 let displayedGroups=[],displayedEnds=new Set();
 const deviceGroups=new Map();
@@ -971,7 +971,7 @@ const junctions=[
  [2,bed,3.98,8.48],[18,alice,2.94,2.49],[18,lesha,4.43,2.49],
  [3,kitchen,3.03,6.71],[5,kitchen,1.96,6.90],[5,kitchen,4.02,5.28],
  [8,hall1,6.49,9.04],[10,bed,4.01,8.85],[11,alice,2.94,2.12],
- [11,lesha,4.48,2.14],[13,hall2,5.04,box62and73Y],[14,hall1,5.42,8.68],[16,hall1,6.89,8.83]
+ [11,lesha,4.48,2.14],[13,hall2,5.04,box62and73Y],[14,hall1,5.42,8.68],[15,hall1,6.89,8.83]
 ].map(([group,room,x,y],i)=>{
  const tag='РК-'+String(i+1).padStart(2,'0');
  const p=point(tag,room,x,y,'Распаечная коробка группы Л'+group+' на потолке. Оставьте крышку доступной после отделки.','Распаечные коробки');
@@ -1030,8 +1030,8 @@ for(const [outlet,s] of socketByPoint){
  garlandPairs.set(control,pair);garlandPairs.set(outlet,pair);
 }
 applyBedroomRevision();
-for(const number of [33,44,85,86])if(el[number])el[number].removed=true;
-const hallPowerBox=point('РК-21',hall1,5.84,7.85,'Распаячная коробка Л13. Питание от РК-14, в том числе ветвь к насосу тёплого пола.','Распаечные коробки');
+for(const number of [29,33,34,44,85,86])if(el[number])el[number].removed=true;
+const hallPowerBox=point('РК-21',hall1,5.84,7.85,'Распаячная коробка Л13. Питание от РК-14.','Распаечные коробки');
 el.push(hallPowerBox);deviceGroups.set(hallPowerBox,[13]);junctions.push({p:hallPowerBox,group:13});
 function wiringPlanPoint(id){
  if(id===87)return hallPowerBox;
@@ -1266,7 +1266,7 @@ function hallPassageLane(group,from,to){
  if(group===15)return from===el[0]?2:3;
  if(group===14)return from===el[0]?5:4;
  if(group===13)return from===el[0]?9:to.x<5?(to.y<6?7:8):10;
- const lanes={2:0,10:1,9:6,8:11,1:12,16:13};
+ const lanes={2:0,10:1,9:6,8:11,1:12};
  return lanes[group]??14;
 }
 const routedCircuits=Object.entries(groups);
@@ -1305,12 +1305,12 @@ function buildWiringScheme(group){
  const panel=el[0],boxes=junctions.filter(j=>j.group===group&&!j.p.removed&&inStage(j.p)).map(j=>j.p);
  const devices=cableDevices.filter(p=>!p.removed&&inStage(p)&&deviceGroups.get(p).includes(group));
  const runs=[];
- function route(from,to){runs.push({from,to,options:ceilingOptions(from,to,spec,group)})}
+ function route(from,to,wireId){runs.push({from,to,wireId,options:ceilingOptions(from,to,spec,group)})}
  const transition=boxes.find(b=>b.extension);
  if(!futureStage||![11,18].includes(group)){
   for(const wire of latestWiringPlan.wires.filter(w=>w.group===group)){
    const from=wiringPlanPoint(wire.start), to=wiringPlanPoint(wire.end);
-   if(from&&to)route(from,to);
+   if(from&&to)route(from,to,wire.id);
   }
   return {boxes,devices,runs};
  }
@@ -1341,20 +1341,17 @@ function cableHeight(p){
  if(index<0)return panelCabinet.z;
  if(socketByPoint.has(p))return socketByPoint.get(p).h??1.55;
  const light=LIGHT[index-SOCK.length];
- if(light)return light.h??({fan:roomCeiling(ROOMS[6])-.2,wall:light.id==='L5'?1.3:1.75,strip:1.5,outdoor:roomCeiling(ROOMS[5])-conduitSpec(16).outside/2000})[light.t]??wireCeiling;
+ if(light)return light.h??({fan:roomCeiling(ROOMS[6])-.2,wall:light.id==='L5'?1.3:1.75,strip:1.5,outdoor:roomCeiling(ROOMS[5])-conduitSpec(light.g).outside/2000})[light.t]??wireCeiling;
  return SW[switchPoints.indexOf(p)]?.h??.9;
 }
 function junctionMark(p,x,y){
  const i=el.indexOf(p),group=deviceGroups.get(p)[0],ink=isGroundView()?'#79ead4':circuitColors[group];
- const fitted=futureStage||!p.extension;
- if(p.revisionBox){
-  const ports=[];for(const side of [-1,1])for(const dy of [-.052,0,.052])ports.push(R(x+side*.07625-.00625,y+dy-.016,.0125,.032,'#8a9c9f',ink,.004));
-  for(const side of [-1,1])for(const dx of [-.026,.026])ports.push(R(x+dx-.016,y+side*.10125-.00625,.032,.0125,'#8a9c9f',ink,.004));
-  return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(p.name+' · Greenel 190 × 140 × 70 мм · ГМЛ-П')+'</title>'+ports.join('')+R(x-.07,y-.095,.14,.19,'#20282b',selected===i?'#fff':ink,.009,.01)+T(x,y+.022,String(i),.065,ink)+'</g>';
- }
+ const housing=latestWiringPlan.boxes.find(([id])=>id===i);
+ const w=housing?.[4]??143.4,h=housing?.[5]??190.3;
+ const title=p.name+' · '+junctionHousing.detail;
+ return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(title)+'</title>'+
+  R(x-w/2000,y-h/2000,w/1000,h/1000,'#20282b',selected===i?'#fff':ink,.009,.01)+T(x,y+.022,String(i),.065,ink)+'</g>';
 
- const leverMark=fitted?R(x-.045,y+.052,.09,.021,'#a4b5b9','none',0,.008):'';
- return '<g'+link(p.name+' · Л'+group,i)+'><title>'+esc(p.name+' · Л'+group+' · '+p.r+(fitted?' · опрессовка ГМЛ-П':''))+'</title>'+R(x-.12,y-.10,.24,.20,'#20282b',selected===i?'#fff':ink,.018,.022)+T(x,y+.032,'Л'+group,.092,ink)+leverMark+'<g stroke="#202529" stroke-width=".035" stroke-linejoin="round" paint-order="stroke">'+T(x,y-.135,p.name,.113,'#e2f1f2')+'</g></g>';
 }
 const isGroundView=()=>section==='electric'&&electricTab==='ground';
 const isWireView=()=>isCableView()||isGroundView();
@@ -1374,37 +1371,52 @@ function groundRoutes(project,showBoxes){
  paths+=R(x-.41,y-.36,.35,.19,'#1c3b30','#74e2a1',.016,.03)+T(x-.235,y-.218,'PE',.135,'#d3f3ab');
  return '<g data-ground-routes="true" pointer-events="none">'+paths+'</g>'+(showBoxes?boxes.filter(p=>futureStage||!p.extension).map(p=>junctionMark(p,...xyz(p.x,p.y,cableHeight(p)))).join(''):'');
 }
-const earthLegend='Мятный пунктир — предполагаемый путь к заземлителю через восточный фасад.';
+const earthLegend='Мятный пунктир показывает трассу к заземлителю через западный фасад.';
 let earthHouseView=false;
-const earthExit={x:footprint.x+footprint.w,y:6.985,level:.12,underfloor:-.15};
+const earthExit={x:footprint.x,y:5.60,level:.12,underfloor:-.15};
+const earthElectrode={x:earthExit.x-1,y:earthExit.y,level:-.18};
+const earthGasEntry={x:footprint.x,y:7.2487};
+const earthLengthAllowance=1.8;
+function earthRouteVertices(){
+ const {x,y,z}=panelCabinet,{x:wall,y:exitY,level,underfloor:under}=earthExit;
+ const inside=ROOMS.find(r=>r.n===kitchen).x;
+ return [[x,y,z],[x,y,under],[x,exitY,under],[inside,exitY,under],
+  [inside,exitY,level],[wall,exitY,level],[earthElectrode.x,exitY,level],[earthElectrode.x,exitY,earthElectrode.level]];
+}
+function earthRouteLength(){
+ const vertices=earthRouteVertices();
+ return vertices.slice(1).reduce((sum,v,i)=>sum+Math.hypot(...v.map((n,j)=>n-vertices[i][j])),0);
+}
 function outdoorEarthRoute(project){
  const volume=!!project&&isGroundView();project=project||((x,y)=>[x,y]);
- const {x,y,z}=panelCabinet,{x:east,y:exitY,level}=earthExit;
- const inside=panelRoom.x+panelRoom.w-.08,under=earthExit.underfloor;
- const vertices=[[x,y,z],[x,y,under],[x,exitY,under],[inside,exitY,under],[inside,exitY,level],[east,exitY,level],[east+.54,exitY,level]];
+ const {x:west,y:exitY,level}=earthExit;
+ const vertices=earthRouteVertices();
  const path='M'+vertices.map(p=>project(...p).join(' ')).join('L');
- const [ex,ey]=project(east,exitY,level),[gx,gy]=project(...vertices.at(-1));
- const partPoint=z=>project(east+.54,exitY,z);
+ const [ex,ey]=project(west,exitY,level),[gx,gy]=project(...vertices.at(-1));
+ const partPoint=z=>project(earthElectrode.x,earthElectrode.y,z);
  const rod=volume?P('M'+[project(...vertices.at(-1)),partPoint(-.18),partPoint(-.18-earthKit.count*earthKit.rodLength)].map(q=>q.join(' ')).join('L'),'#b0c4c9',.045)+[0,1,2,3].map(i=>circ(...partPoint(-.18-i*earthKit.rodLength),i?.045:.065,'#d8b77a')).join(''):'';
+ const [gasX,gasY]=project(earthGasEntry.x,earthGasEntry.y,0);
+ const gas=isGroundView()&&!volume?'<g data-earth-gas="west"><title>Ориентир по отмеченному вводу газа к плите. Сверить фактическую трассу.</title>'+circ(gasX,gasY,.052,'#b75943','#fff',.014)+T(gasX-.12,gasY+.15,'Газ к плите',.10,'#ffd4c4')+'</g>':'';
  const symbol='M0 0v.12m-.15 0h.30m-.25 .07h.20m-.15 .07h.10';
- return '<g data-earth-outside="east" pointer-events="none"><title>От щита через прихожую 2 к восточному фасаду. Заземлитель показан условно.</title>'+P(path,'#192924',.088)+P(path,'#a8efc9',.048,'.14 .075')+circ(ex,ey,.075,'#192924','#a8efc9',.028)+rod+'<g transform="translate('+gx+' '+gy+')">'+P(symbol,'#b5f8d8',.035)+'</g><a href="#electric/ground/iso" data-earth-open="" aria-label="Открыть заземлитель в 3D" style="pointer-events:all">'+circ(gx,gy,.20,'transparent')+'</a></g>';
+ return '<g data-earth-outside="west" pointer-events="none"><title>От щита через Прихожую 2 и кухню к западному фасаду. Заземлитель показан условно.</title>'+P(path,'#192924',.088)+P(path,'#a8efc9',.048,'.14 .075')+circ(ex,ey,.075,'#192924','#a8efc9',.028)+rod+gas+'<g transform="translate('+gx+' '+gy+')">'+P(symbol,'#b5f8d8',.035)+'</g><a href="#electric/ground/iso" data-earth-open="" aria-label="Открыть заземлитель в 3D" style="pointer-events:all">'+circ(gx,gy,.20,'transparent')+'</a></g>';
 }
 function earthSchedule(){
  const places=[
   ['Щит и шина PE','Прихожая 2, южная стена. Отсюда идут защитные жилы групп и показана связь с наружным узлом.'],
-  ['Проход к участку','Из прихожей 2 через восточную стену южнее окна. Перед сверлением снять отметки пола, фундамента и проверить скрытые сети.'],
+  ['Проход к участку','Из Прихожей 2 под полом через кухню. Западный выход в 2,10 м от северного чистового угла кухни, проектная отметка +12 см от пола. По плану до ввода газа к плите примерно 1,65 м. Фактическую трассу газа проверить до сверления и земляных работ.'],
   ['Наружное соединение','Со стороны участка у выхода проводника. Доступ к зажиму, материал перехода и защиту от коррозии определяет проект.'],
-  ['Вертикальный электрод','Предложенное место на востоке дома. Отступ от фундамента, грунт и подземные коммуникации проверить до земляных работ.']
+  ['Вертикальный электрод','Предложенное место в грунте с западной стороны, примерно в 1 м от фасада. Грунт, фундамент и подземные коммуникации проверить на месте.']
  ];
  return card('Участок и дом','Расположение заземления',places.map(([n,d])=>'<div class="wall-item"><strong>'+panelText(n)+'</strong>'+para(d)+'</div>').join('')+
+ line('Проводник по эскизу',fmt(earthRouteLength(),2)+' м')+line('С запасом',fmt(earthRouteLength()+earthLengthAllowance,1)+' м')+
  '<a class="action" data-earth-open="" href="#electric/ground/iso">Рассмотреть комплект в 3D</a>')+
  card('Состав комплекта',earthKit.name+' · '+earthKit.article,earthKit.parts.map(([id,n,q,d])=>'<div class="wall-item"><strong>'+panelText(n+' · '+q)+'</strong><small>'+id+'</small>'+para(d)+'</div>').join('')+
  para('Отдельно по обмеру подбираются проводник до щита, проход через стену и смотровой узел. До покупки уточните систему заземления по ТУ. Достаточность электрода проверяет электролаборатория измерением на участке.')+
  '<a href="'+earthKit.ozon+'" target="_blank" rel="noopener">Комплект на Ozon</a> · <a href="'+earthKit.maker+'" target="_blank" rel="noopener">Состав у EZETEK</a>');
 }
 function earthVolume(){
- const q=new URLSearchParams({span:(earthExit.x-panelCabinet.x).toFixed(3),height:panelCabinet.z,level:earthExit.level,offset:(panelCabinet.y-earthExit.y).toFixed(3),burial:-earthExit.underfloor});
- return '<iframe class="pipe-reference" id="earth-volume" title="Заземление в разрезе у восточного фасада" allowfullscreen src="Инженерная графика/заземление.html?'+q+'"></iframe>';
+ const q=new URLSearchParams({span:(panelCabinet.x-earthExit.x).toFixed(3),height:panelCabinet.z,level:earthExit.level,offset:(panelCabinet.y-earthExit.y).toFixed(3),burial:-earthExit.underfloor,side:'west',rod:earthExit.x-earthElectrode.x});
+ return '<iframe class="pipe-reference" id="earth-volume" title="Заземление в разрезе у западного фасада" allowfullscreen src="Инженерная графика/заземление.html?'+q+'"></iframe>';
 }
 function earthViewBar(){
  return '<div class="eng-controls"><button data-earth-view="kit" aria-pressed="'+!earthHouseView+'">Разрез заземлителя</button><button data-earth-view="house" aria-pressed="'+earthHouseView+'">На схеме дома</button></div>';
@@ -1415,7 +1427,7 @@ function groundCard(){
  '<path d="M35 32v20" stroke="#b1b8ac" stroke-width="2" stroke-dasharray="3 3"/><rect x="5" y="52" width="240" height="31" rx="5" fill="#203e32" stroke="#79d59d"/><text x="125" y="72" text-anchor="middle">Шина PE · щит в прихожей 2</text>'+
  '<path d="M35 83v31h22" fill="none" stroke="#58ce91" stroke-width="4"/><path d="M35 83v31h22" fill="none" stroke="#ffe777" stroke-width="2" stroke-dasharray="5 4"/><text x="65" y="119">PE в кабеле группы Л'+circuit+'</text></g></svg>';
  const note='PE — защитный проводник. В щите защитные жилы групп собраны на шине PE. На плане показан путь жилы в составе группового кабеля. У выключателя показан приход защитной жилы к точке установки. Присоединение к открытым металлическим частям определяет электрик по конструкции прибора и его паспорту.';
- return card('Принципиальная схема','Заземление щита',scheme+para(note)+para('От щита на южной стене прихожей 2 проводник спускается под пол прихожей 2 и поднимается у восточного фасада. На эскизе проход свободен по всей ширине арки. Выход предложен южнее окна и места будущего радиатора. Наружный знак показывает сторону участка. Место и конструкцию заземлителя, высоту прохода и способ присоединения уточните по обмеру и техническим условиям на ввод.')+(isGroundView()?'':'<button class="action" data-electric="ground">Показать линии PE</button>'));
+ return card('Принципиальная схема','Заземление щита',scheme+para(note)+para('От щита проводник идёт под полом через Прихожую 2 и кухню к западному фасаду. Выход показан севернее отмеченного ввода газа к плите. Положение газовой трассы, конструкцию прохода и место заземлителя уточнить на объекте.')+(isGroundView()?'':'<button class="action" data-electric="ground">Показать линии PE</button>'));
 }
 // Эскиз ПВХ Ø20: ориентир внутреннего диаметра 14,9 мм; серия и применимость не подтверждены.
 const conduitModels={ '022':{dn:20,inside:14.9,outside:20,radius:60} };
@@ -1901,7 +1913,7 @@ function panelSheet(){
    const slots=row.map(m=>m.site?'<div class="meter-slot" style="grid-column:span '+m.w+'"><strong>'+m.t+' · '+panelText(m.s)+'</strong><span>Резерв · '+m.w+' М</span></div>':m.g?'<div style="grid-column:span '+m.w+'">'+panelFeeder(m.g,true)+'</div>':'<div class="meter-slot" style="grid-column:span '+m.w+'"><strong>'+m.t+'</strong><span>'+panelText(m.s)+'</span></div>').join('');
    return '<section class="shelf"><h3>Рейка '+(i+1)+'</h3><div class="din">'+slots+(free?'<div class="din-free" style="grid-column:span '+free+'">'+free+' М · свободно</div>':'')+'</div></section>';
   }).join('');
-  return '<article class="panel-sheet"><h2>Компоновка корпуса</h2>'+para('Эскиз на 48 модулей. QF1 и QF2 защищают свет кухни с прихожей 2 и свет спальной группы. Для ванной с прихожей 1 и для уличного фонаря предусмотрены отдельные дифавтоматы QFD15 и QFD16. Дифавтоматы IEK KARAT и CHINT NB1L занимают по два модуля (36 мм). Под общий дифавтомат розеток двух детских отведены два модуля. Ряд вмещает 12 модулей при боковой и задней укладке проводов. B10 для Л15 и Л16 предложен предварительно. Номиналы всех линий подтвердить расчётом. Смешанные серии требуют проверки совместимости распределения питания.')+shelves+'</article>';
+  return '<article class="panel-sheet"><h2>Компоновка корпуса</h2>'+para('Эскиз на 48 модулей. QF1 и QF2 защищают свет кухни с прихожей 2 и свет спальной группы. Ванная, прихожая 1 и фонарь у входа показаны на общем дифавтомате QFD15. Допустимость объединения подтвердить до монтажа. Дифавтоматы IEK KARAT и CHINT NB1L занимают по два модуля (36 мм). Под общий дифавтомат розеток двух детских отведены два модуля. Ряд вмещает 12 модулей при боковой и задней укладке проводов. B10 для Л15 предложен предварительно. Номиналы всех линий подтвердить расчётом. Смешанные серии требуют проверки совместимости распределения питания.')+shelves+'</article>';
  }
  return '<article class="panel-sheet"><h2>Распределительный щит</h2><p>Прихожая 2 · южная стена</p>'+
  '<div class="feed-box"><strong>Ввод дома</strong><span>'+panelText('Питающий кабель приходит в щит прихожей 2. Число фаз, выделенная мощность и защита питающего кабеля — по техническим условиям.')+'</span></div>'+
@@ -1909,7 +1921,7 @@ function panelSheet(){
  '<div class="inline-bus"></div><div class="feed-box"><strong>Счётчик электроэнергии</strong><span>'+panelText('Внутри щита, на верхней рейке. Учитывает расход всех отходящих групп в кВт·ч. Порядок аппаратов ввода и учёта на эскизе предварительный.')+'</span></div>'+
  '<div class="inline-bus"></div><div class="feed-box"><strong>Распределение питания</strong><span>'+panelText('Распределительный блок или совместимая гребёнка подаёт питание на групповые аппараты. Для трёхфазного ввода потребуется распределить группы по фазам.')+'</span></div>'+
  '<div class="panel-options"><div><b>УЗИП · по проекту</b><span>'+panelText('Параллельная защитная ветвь. Класс, точку установки и резервную защиту уточнить по вводу.')+'</span></div><div><b>Контроль напряжения · опция</b><span>'+panelText('Место под реле и, при необходимости, контактор. Решение зависит от требований к нагрузкам.')+'</span></div></div>'+
- '<p>Аппараты подобраны по эскизу. B10 для Л15 и Л16 принят предварительно. Проверить защиту и отключающую способность по расчёту и ТУ.</p><div class="outgoing">'+active.map(([id])=>panelFeeder(Number(id))).join('')+'</div>'+
+ '<p>Аппараты подобраны по эскизу. B10 для Л15 принят предварительно. Проверить защиту и отключающую способность по расчёту и ТУ.</p><div class="outgoing">'+active.map(([id])=>panelFeeder(Number(id))).join('')+'</div>'+
  '<div class="pe-strip"><b>PE</b><span>'+panelText('Шина защитных проводников всех групп. Наружная трасса выходит на восточную сторону.')+'</span></div>'+
  siteReserveCard()+(!futureStage?para('Л11 идёт до РК-17 у северной стены и остаётся без питания. После пристройки от РК-17 пойдут две ветви к розеткам детских. В РК-20 у щита линия Л2 расходится к рабочей коробке спальни РК-04 и к резервной РК-19. Кабель к РК-19 до пристройки отключён.'):'')+
  para('Нажмите на групповой аппарат, чтобы увидеть его кабельную трассу на плане.')+'</article>';
@@ -1951,7 +1963,7 @@ function siteReserveCard(){
 
 }
 function panelReference(){
- return card('Состав щита','Группы освещения',para('QF1 питает кухню и прихожую 2, QF2 — спальную группу. QFD15 питает ванную, её вентилятор и прихожую 1. QFD16 питает только фонарь у входа. У каждой линии свой отходящий кабель. Перед закупкой проектировщик уточнит номиналы, защиту освещения и схему ввода по техническим условиям.'))+card('Учёт электроэнергии','Счётчик внутри щита',
+ return card('Состав щита','Группы освещения',para('QF1 питает кухню и прихожую 2, QF2 — спальную группу. QFD15 питает ванную, её вентилятор, свет прихожей 1 и фонарь у входа. Фонарь управляется отдельной клавишей. У каждой линии свой отходящий кабель. Перед закупкой проектировщик уточнит номиналы, защиту освещения и схему ввода по техническим условиям.'))+card('Учёт электроэнергии','Счётчик внутри щита',
  para('Для прибора на верхней рейке оставлено шесть модульных мест. После выбора модели проверьте ширину и глубину вместе с клеммной крышкой, доступ к дисплею, возможность опломбирования и место для изгиба вводного кабеля.')+
  para('Если по показаниям этого счётчика будете оплачивать электроэнергию, до покупки согласуйте место учёта, модель и схему ввода с энергоснабжающей организацией. Если расчётный прибор будет снаружи, внутренний счётчик сможет показывать расход дома для собственного контроля.'))+
  card('Аппараты защиты','Что делает дифавтомат',
@@ -2051,7 +2063,7 @@ const offers={
  'Выключатели':['Подобрать в одной серии с розетками','В списке есть одно- и двухклавишные, обычные и проходные. У местного Electrikam цена механизмов по запросу.',electrikam],
  'Светильники и подсветка':['Подбор по помещениям','Запланированы подвес над столом, бра, подсветка мебели и общий свет. Количество светильников общего света зависит от модели.',['E-Mogilev','https://www.e-mogilev.com/svet.html']],
  'Серая ПВХ-гофра Ø20':['Тип и диаметр к уточнению','Запишите длину каждого участка с поворотами, подъёмами и спусками. ПВХ Ø20 показана для оценки габаритов; внутренний Ø14,9 мм и радиус 60 мм взяты только как ориентир типовой серии. Для трасс за обшивкой по дереву электрик должен проверить конструкцию потолка и требования п. 11.3 к сменяемой проводке. При необходимости стальной трубы заново подобрать вводы, диаметр скоб и коробки.', ['СН 4.04.01-2019 · п. 11.3','https://stroystandart.info/uploads/pdf/sn-4.04.01-2019-stroystandart.info.pdf#page=24']],
- 'Распаечные коробки':['Корпуса Greenel',futureStage?'Состав после пристройки смотрите в карточке каждого узла.':'Для существующего дома GE41234 — 6 шт., GE41242 — 3 шт., GE41244 — 6 шт. Ориентир по витрине Ozon — 88,95 BYN за корпуса. До заказа электрик проверяет систему прокладки за деревянным потолком, доступ к крышкам и посадку муфты. Муфты, гильзы и изоляция считаются отдельно.',['Greenel GE41234 · 100 × 100 × 50','https://ozon.by/product/1931695084/'],['Greenel GE41242 · 150 × 110 × 70','https://ozon.by/product/1933513046/'],['Greenel GE41244 · 190 × 140 × 70','https://ozon.by/product/1933679195/'],['Размерные чертежи Greenel','https://greenelbox.ru/files/katalog_2024_web.pdf#page=26']],
+ 'Распаечные коробки':['Промрукав 60-0620',futureStage?'Состав после пристройки смотрите на плане.':latestWiringPlan.boxes.length+' корпусов на текущем плане. Один корпус уже куплен для примерки. Проверить подводы гофры Ø20 и заполнение коробок до закупки партии.',['Промрукав 60-0620-9003 · карточка производителя',junctionHousing.url]],
  'Пресс-клещи для гильз':['КВТ ПГРс-70М · арт. 106482 · кандидат','Шестигранный гидравлический пресс, диапазон 4–70 мм². Перед закупкой сверить матрицы с выбранными ГМЛ-П и составом жил. Квадратные кримперы НШВИ применяются к втулочным наконечникам; профиль и диапазон сами по себе не подтверждают применимость к гильзе.',['Паспортные данные КВТ','https://kvt.su/prod/electrical-tools/crimpers_pgr/hdcrimp/pgrs70m/sku_106482/'],['ПГРс-70М 106482 · карточка кандидата','https://letra.by/106482-press-gidravlicheskij-ruchnoj-pgrs-70m-seriya-ergoline-kvt-62859']],
  'Изоляция опрессованных соединений':['КВТ ТТК 3:1 чёрная клеевая, до 1 кВ','Кандидаты: 6/2 (59695), 9/3 (59696), 12/4 (59697). Серия с подавлением горения. Первое число — диаметр до усадки, второе — после. Трубка должна проходить поверх гильзы и попадать в рабочий диапазон на пучке изолированных жил. Размер, длину и закрытие свободного торца проверить на образце по инструкции. Метраж считать по утверждённой длине изоляции каждой гильзы плюс 15 % на пробные соединения и подрезку. Открытая с торца трубка требует отдельного решения для закрытия торца.',['КВТ ТТК 3:1 · размеры','https://www.test.kvt.su/prod/heat-shrink-tubes/adhesive-lined-tubes/ttk31/']],
  'Гильзы ГМЛ-П для коробок':['КВТ ГМЛ-П · после проверки сочетаний жил','Кандидаты по серии: ГМЛ-П 4 (92333), 6 (67292), 10 (67293), 16 (67294). Каждое соединение подобрать по таблице КВТ с учётом числа, сечений и класса жил. Точные количества по типоразмерам — после проверки состава кабелей.',['Данные КВТ','https://kvt.su/prod/cable-lugs/cu/gmlp/'],['ГМЛ-П 16 · КВТ 67294 · карточка кандидата','https://letra.by/67294-gilza-gml-p-16-kvt-17945']],
@@ -2282,7 +2294,7 @@ function paintOrbit(){
  const sceneNorth=section==='sewer'?septicInletY:northEdge,sceneDepth=12.1-sceneNorth;
  const [cx,cy]=project(3.675,sceneNorth+sceneDepth/2);
  const span=Math.hypot(7.35,sceneDepth)+1.3,height=span*tilt+2.80*rise+1.0;
- const top=cy-height/2-rise,bottom=isGroundView()?Math.max(top+height,project(earthExit.x+.54,earthExit.y,-.18-earthKit.count*earthKit.rodLength)[1]+.4):top+height;
+ const top=cy-height/2-rise,bottom=isGroundView()?Math.max(top+height,project(earthElectrode.x,earthElectrode.y,earthElectrode.level-earthKit.count*earthKit.rodLength)[1]+.4):top+height;
  svg.setAttribute('viewBox',[cx-span/2,top,span,bottom-top].join(' '));
  $('orbit-plane').setAttribute('transform','matrix('+[co,si*tilt,-si,co*tilt,0,0].join(' ')+')');
  $('orbit-base').innerHTML=corners.map(([x,y],i)=>{
@@ -2596,10 +2608,10 @@ function wallView(){
   if(socketFacts(sock))drawing+='</g>';
  });
 
- const showEarthExit=section==='electric'&&['panel','ground'].includes(electricTab)&&wallSide===1&&(outside||r.n===hall2);
+ const showEarthExit=section==='electric'&&['panel','ground'].includes(electricTab)&&wallSide===3&&(outside||r.n===kitchen);
  if(showEarthExit){
   const sx=at(earthExit.x,earthExit.y),sy=floor-earthExit.level;
-  drawing+='<g data-earth-exit="east"><title>Предлагаемый выход заземления</title>'+circ(sx,sy,.065,'#192924','#a8efc9',.028)+P('M'+sx+' '+(sy-.065)+'v-.15','#a8efc9',.018)+T(sx,sy-.26,'Заземление',.11,'#a8efc9')+'</g>';
+  drawing+='<g data-earth-exit="west"><title>Предлагаемый выход заземления</title>'+circ(sx,sy,.065,'#192924','#a8efc9',.028)+P('M'+sx+' '+(sy-.065)+'v-.15','#a8efc9',.018)+T(sx,sy-.26,'Заземление',.11,'#a8efc9')+'</g>';
  }
  const direction=outside?-1:1,left=(wallSide-direction+4)%4,right=(wallSide+direction+4)%4;
  const above=outside?'':'<div class="wall-vertical">'+wallStep(4,'↑ Потолок','up')+'</div>';
@@ -2747,7 +2759,7 @@ function render(){
   const place=cableScope==='all'?'Все линии дома':ROOMS[Number(cableScope.slice(1))].n;
   const entries=displayedGroups.map(({id})=>'<button class="action" data-line="'+id+'">'+esc(typ('Л'+id+' · '+(!futureStage&&id===2?'Свет спальни':groups[id])))+'</button>').join('');
   $('details').insertAdjacentHTML('beforeend',card('Кабельные группы',place,entries));
-  $('legend').textContent=typ('Толщина линии соответствует наружному диаметру гофры. Л внутри коробки — номер группы щита. Нажмите на коробку, чтобы увидеть её подключения.');
+  $('legend').textContent=typ('Толщина линии соответствует наружному диаметру гофры. Цифра внутри корпуса обозначает номер коробки. Нажмите на коробку, чтобы увидеть её подключения.');
  }
  if(isCableView()&&cableScope==='r3'&&futureStage)$('details').insertAdjacentHTML('afterbegin',bedroomRevisionCard());
  if(isCableView()&&cableScope!=='group')$('details').insertAdjacentHTML('afterbegin',cableMarkerCard());
@@ -2758,7 +2770,7 @@ function render(){
  }
  if(isCableView()&&!futureStage&&['iso','wall'].includes(mode))$('legend').textContent=typ('Расчётный вид для спусков и перепадов высот. Ручная раскладка приведена на общем плане.');
  if(isCableView()&&!futureStage&&mode==='draw'){
-  $('legend').textContent=typ('План Figma от 14 декабря · номера у вводов и выводов. Пунктир от щита, мелкий пунктир для 1,5 мм², точки для пятижильных кабелей.');
+  $('legend').textContent=typ('План Figma от 18 декабря · номера у вводов и выводов. Пунктир от щита, мелкий пунктир для 1,5 мм², точки для пятижильных кабелей.');
   const rows=latestWiringPlan.wires.filter(w=>cableScope==='all'||cableScope==='group'&&w.group===circuit||cableScope.startsWith('r')&&
    [w.start,w.end].some(id=>wiringPlanPoint(id)?.r===ROOMS[Number(cableScope.slice(1))].n));
   $('details').insertAdjacentHTML('afterbegin',card('Электрика · план Figma','Ведомость кабелей',
