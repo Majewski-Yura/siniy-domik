@@ -2200,19 +2200,23 @@ function marker(p,i,x,y,r){
  const color=waterLoops.includes(p)?floorHeating.color:systems[section][1];
  return '<g'+link(p.name+' · '+p.r,i)+'><title>'+esc(p.name+' · '+p.r)+'</title>'+circ(x,y,r*1.8,'transparent','none',0)+(selected===i?circ(x,y,r*1.6,'none','#fff',r*.24):'')+circ(x,y,r,color,'#191c20',r*.28)+'</g>';
 }
-const ruler={active:false,points:[],mode:null};
+const ruler={active:false,points:[],mode:null,section:null};
 let orbitFaces=[],orbitProjection=null;
 const planCorners=roomsInStage.flatMap(r=>[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]]);
 const rulerFormat=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
 function rulerLength(n){return rulerFormat.format(n)+' м'}
 function rulerResult(){
  if(ruler.points.length<2)return ruler.points.length?'Выберите вторую точку.':'Выберите первую точку.';
- const [a,b]=ruler.points,plan=Math.hypot(b[0]-a[0],b[1]-a[1]),dz=Math.abs(b[2]-a[2]);
- return 'По модели ≈ '+rulerLength(Math.hypot(plan,dz))+(mode==='iso'?' · На плане '+rulerLength(plan)+' · Перепад высот '+rulerLength(dz):'');
+ const [a,b]=ruler.points,dx=Math.abs(b[0]-a[0]),dy=Math.abs(b[1]-a[1]),dz=Math.abs(b[2]-a[2]);
+ const plan=Math.hypot(dx,dy),result='По модели ≈ '+rulerLength(Math.hypot(plan,dz));
+ if(mode==='iso')return result+' · На плане '+rulerLength(plan)+' · Перепад высот '+rulerLength(dz);
+ return section==='plan'?result+' · Запад–восток '+rulerLength(dx)+' · Север–юг '+rulerLength(dy):result;
 }
 function rulerBar(){
- if(ruler.mode!==mode){ruler.active=false;ruler.points=[];ruler.mode=mode}
- $('rulerbar').hidden=!['iso','draw'].includes(mode);
+ if(ruler.mode!==mode||ruler.section!==section){ruler.active=false;ruler.points=[];ruler.mode=mode;ruler.section=section}
+ const onDrawing=['iso','draw'].includes(mode);
+ $('rulerbar').hidden=!onDrawing&&section!=='plan';
+ $('ruler-toggle').title=onDrawing?'Измерить расстояние между двумя точками':'Открыть вид сверху для замера';
  $('ruler-toggle').setAttribute('aria-pressed',String(ruler.active));
  $('ruler-status').textContent=ruler.active?rulerResult():'';
  $('ruler-clear').hidden=!ruler.active||!ruler.points.length;
@@ -2823,7 +2827,13 @@ document.addEventListener('click',e=>{
  if(target.dataset.cabinetBundle){const comparing=$('extra').querySelector('.bundle-compare').open;cabinetBundle=target.dataset.cabinetBundle;history.replaceState(null,'',modeHash());$('extra').innerHTML=cabinetPage();$('extra').querySelector('.bundle-compare').open=comparing;$('extra').querySelector('[data-cabinet-bundle="'+cabinetBundle+'"]').focus({preventScroll:true});return}
  if(target.dataset.earthView){earthHouseView=target.dataset.earthView==='house';render();return}
  if(target.id==='interior-points'){showInteriorPoints=!showInteriorPoints;render();$('interior-points').focus();return}
- if(target.id==='ruler-toggle'){ruler.active=!ruler.active;ruler.points=[];placing=false;refreshRuler();return}
+ if(target.id==='ruler-toggle'){
+  if(section==='plan'&&!['draw','iso'].includes(mode)){
+   mode='draw';ruler.mode=mode;ruler.active=true;placing=false;
+   history.replaceState(null,'',modeHash());render();return;
+  }
+  ruler.active=!ruler.active;ruler.points=[];placing=false;refreshRuler();return;
+ }
  if(target.id==='ruler-clear'){ruler.points=[];refreshRuler();return}
  if(target.dataset.facing!==undefined){
   if(wallSide!==4)previousWall=wallSide;
