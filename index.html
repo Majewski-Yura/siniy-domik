@@ -2015,6 +2015,19 @@ try{const saved=JSON.parse(localStorage.getItem(shoppingKey));if(saved&&typeof s
  delete purchased['Радиаторы, включая резервный в ванной'];
 }}catch{}
 const radiatorCount=points.heat.filter(p=>inStage(p)&&p.type==='Радиаторы').length;
+const cablePurchaseLengths=new Map([
+ ['3×1,5',[65]],
+ ['5×1,5',[30]],
+ ['3×2,5',[80,80]]
+]);
+const cablePurchaseTotals=wiringCutTotals();
+const conduitRouteLength=[...cablePurchaseTotals.values()].reduce((sum,row)=>sum+row.plan+row.vertical,0);
+const conduitPurchaseLength=50;
+const conduitPurchaseReserve=.10;
+const conduitPurchaseCount=Math.ceil(conduitRouteLength*(1+conduitPurchaseReserve)/conduitPurchaseLength);
+const purchasePack=(lengths)=>lengths.length+' × '+lengths[0]+' м';
+const cablePurchaseLabel=[...cablePurchaseLengths].map(([spec,lengths])=>spec+' · '+purchasePack(lengths)).join(' / ');
+const conduitPurchaseLabel=purchasePack(Array(conduitPurchaseCount).fill(conduitPurchaseLength));
 const basket=[
  ['electric',earthKit.name,'1 комплект · по эскизу'],
  ['electric','Щит распределительный','1 шт.'],
@@ -2023,9 +2036,9 @@ const basket=[
  ['electric','Выключатели',SW.filter(inStage).length+' точек'],
  ['electric','Электрический полотенцесушитель','1 шт.'],
  ['electric','Светильники и подсветка',LIGHT.filter(l=>inStage(l)&&l.t!=='fan').length+' точек'],
- ['electric','Кабель для групповых линий','После обмера'],
+ ['electric','Кабель для групповых линий',cablePurchaseLabel],
  ['electric',siteCableItem,'Метраж после обмера'],
- ['electric','Серая ПВХ-гофра Ø20','После обмера'],
+ ['electric','Серая ПВХ-гофра Ø20',conduitPurchaseLabel],
  ['electric','Распаечные коробки',junctions.filter(j=>inStage(j.p)).length+' шт. по эскизу'],
  ['electric','Гильзы ГМЛ-П для коробок','По соединениям в коробках'],
  ['electric','Пресс-клещи для гильз','1 шт. · совместимость матриц подтвердить'],
@@ -2115,26 +2128,26 @@ const offers={
  'Воздуховоды и решётки':['После расчёта сечения','Сравнить каналы по длине, сечению и числу поворотов. В местном каталоге переходник Vents 511 стоит 12,90 BYN.',['E-Mogilev','https://www.e-mogilev.com/kupit/domashnuu-ventilyaciu']],
  'Газовая плита':['GEFEST · уточнить исполнение','Если нужна встраиваемая панель, СГ СН 1210 К2 в прейскуранте стоит 303,66 BYN. У Ozon другая модификация 1210-02 К2 за 406,60 BYN. Для плиты с духовкой требуется отдельная модель.',['GEFEST','https://gefest-shop.by/price_list-gazovie_plity'],['Ozon','https://ozon.by/product/3550512732/']]
 };
-offers['Кабель для групповых линий']=['ЩЗА ВВГнг(А)-LS','Сечения и количества в ведомости. Карточки из каталога поставщика; наличие и отрезы уточнить.',['3×1,5','https://electrica-shop.by/product/kabel-vvg-png-a-ls-3-1-5-0-66-kv-shchza-50-m'],['3×2,5','https://electrica-shop.by/product/kabel-vvg-png-a-ls-3-2-5-0-66-kv-shchza-30-m'],['5×1,5','https://electrica-shop.by/product/kabel-vvgng-a-ls-5-1-5-0-66-kv-shchza-30-m']];
-offers['Серая ПВХ-гофра Ø20']=['Серая ПВХ-гофра Ø20 — выбор владельца','Прежний металлический вариант исключён. Выбран наружный Ø20 мм. Серия, проходимость кабелей и допустимость скрытого монтажа по деревянному потолку пока не подтверждены. Геометрия трасс эскизная; крепления и вводы требуют подбора. Карточка товара не назначена.'];
+offers['Кабель для групповых линий']=['Медный круглый ВВГнг(А)-LS','Фасовка кабеля в списке означает заказные цельные отрезы. Каждая длина трассы помещается в один отрез. Сверьте метраж после обмера.', ['ЩЗА 3×1,5 · заказать 65 м','https://electrica-shop.by/product/kabel-vvgng-a-ls-3-1-5-0-66-kv-shchza'],['ККЗ 5×1,5 · заказать 30 м','https://elektroshop.by/product/kaluzhskij-kabelnyj-zavod-vvgng-a-ls-5-1-5-gost-kabel-silovoj-vvgng-a-ls-5x1-5/'],['ККЗ 3×2,5 · заказать два отреза по 80 м','https://elektroshop.by/product/kaluzhskij-kabelnyj-zavod-vvg-ng-a-ls-3-2-5-gost-k-kabel-silovoj-vvgng-a-ls-3x2-5-kruglyj-s/']];
+offers['Серая ПВХ-гофра Ø20']=['Серая ПВХ-гофра Ø20, бухта 50 м','Товар для сравнения фасовки. Фактический внутренний диаметр, проходимость кабелей и допустимость скрытого монтажа по деревянному потолку сверить до закупки.',['Ozon · серая ПВХ-гофра Ø20 с зондом, 50 м','https://ozon.by/product/gofra-dlya-kabelya-20mm-pvh-gofr-20-50-pvs-legkaya-s-zondom-50m-seraya-3487113035/?at=1quu1ZYkAMK5Ibr-4Lq7roFXiOFLQFc2']];
 function offerDetails(name){
  const [title,reason,...rawLinks]=offers[name];
  const links=rawLinks.filter(l=>!/(?:search[/?]|category[/?]|catalog[/?]|text=)/i.test(l[1]));
  let takeoff='';
- if(['Гильзы ГМЛ-П для коробок','Кабель для групповых линий'].includes(name)){
-  let joints=0,ends=0;
+ if(name==='Кабель для групповых линий')takeoff=cablePurchaseRows();
+ if(name==='Серая ПВХ-гофра Ø20')takeoff=conduitPurchaseRows();
+ if(name==='Гильзы ГМЛ-П для коробок'){
+  let joints=0;
   const rows=[];
   for(const box of el.filter(p=>inStage(p)&&p.type==='Распаечные коробки')){
    const template=document.createElement('template');template.innerHTML=junctionDiagram(box);
    const n=template.content.querySelectorAll('[data-crimp]').length;
    joints+=n;
    const branches=wiringScheme(deviceGroups.get(box)[0]).runs.filter(r=>r.from===box||r.to===box);
-   ends+=branches.length;
    rows.push(line(box.name,n+' гильз · '+branches.length+' концов кабеля'));
   }
   takeoff=rows.join('')+line('Итого гильз без запаса',joints+' шт.')+
-   line('Запас кабеля в коробках',fmt(ends*.25,2)+' м · '+ends+' концов × 0,25 м')+
-   para('Эта добавка относится к концам в коробках. Запас в щите и приборах считают отдельно. По каждому отрезку: обмер трассы плюс 0,25 м за каждый конец в распаечной коробке. Типоразмеры подтвердить по сочетаниям жил и таблице КВТ. После проверки добавить 10 % каждого типоразмера и округлить по упаковкам.');
+   para('Типоразмеры подтвердить по сочетаниям жил и таблице КВТ. После проверки добавить 10 % каждого типоразмера и округлить по упаковкам.');
  }
 
  if(name==='Трубы ХВС и ГВС'||name==='Труба тёплого пола'){
@@ -2164,15 +2177,22 @@ function breakerEstimate(){
  }).join('');
  return '<section class="panel-sheet" id="breaker-estimate"><h2>Дифавтоматы · '+money(total)+'</h2>'+para('Выбранные аппараты для этого этапа. '+quantity+' шт., все 1P+N, тип A, 6 кА. Цены в Беларуси на 23 ноября 2026 года, без доставки.')+rows+para('Каждая позиция занимает два места на рейке. Те же аппараты показаны на чертеже и в 3D.')+'</section>';
 }
+function cablePurchaseRows(){
+ return [...cablePurchaseLengths].map(([spec,lengths])=>
+  line(spec+' мм²',fmt(cablePurchaseTotals.get(spec).total,2)+' м по схеме · '+purchasePack(lengths))).join('');
+}
+function conduitPurchaseRows(){
+ return line('Гофра по трассам',fmt(conduitRouteLength,2)+' м')+
+  line('С запасом 10 %',fmt(conduitRouteLength*(1+conduitPurchaseReserve),2)+' м')+
+  line('К заказу',conduitPurchaseLabel+' · '+conduitPurchaseCount*conduitPurchaseLength+' м');
+}
 function cableShoppingGuide(){
- if(!futureStage){
-  const totals=wiringCutTotals();
-  const length=[...totals.values()].reduce((sum,group)=>sum+group.total,0);
-  return '<section class="panel-sheet" id="cable-order"><h2>Метраж кабелей · '+fmt(length,1)+' м</h2>'+
-   [...totals.entries()].map(([spec,group])=>line(spec+' мм²',fmt(group.total,1)+' м · '+group.count+' отрезков')).join('')+
-   para('В расчёте оси трасс, подъёмы от щита, спуски, перепады потолка и по 30 см на каждом конце. Ввод в дом, подземные линии и разводка будущей пристройки считаются отдельно. Длины проектные, перед нарезкой сверить на месте.')+
-   '<a class="action" href="#electric/cables">Открыть ведомость кабелей</a></section>';
- }
+ const length=[...cablePurchaseTotals.values()].reduce((sum,group)=>sum+group.total,0);
+ const guide='<section class="panel-sheet" id="cable-order"><h2>Кабель и гофра · существующий дом</h2>'+
+  line('Метраж кабеля',fmt(length,2)+' м с монтажными концами')+cablePurchaseRows()+conduitPurchaseRows()+
+  para('Для кабеля учтены спуски, подъёмы и по 30 см на каждый конец. Для гофры заложено 10 % на подрезку. Ввод в дом, участки за фасадом и проводка будущей пристройки считаются отдельно.')+
+  '<a class="action" href="#electric/cables">Открыть ведомость кабелей</a></section>';
+ if(!futureStage)return guide;
  const layout=sleeveLayout(),bedRuns=wiringScheme(10).runs;
  const lengthOf=runs=>runs.reduce((total,run)=>total+layout.get(run).length,0);
  const circuits=panelEquipment.GROUPS.map(g=>({label:'Л'+g.id+' · '+g.n,runs:wiringScheme(g.id).runs}));
@@ -2182,7 +2202,7 @@ function cableShoppingGuide(){
   const turns=runs.reduce((total,r)=>total+layout.get(r).conflicts.length,0);
   return line(label,fmt(lengthOf(runs),1)+' м'+(turns?' · проверить повороты ('+turns+')':''));
  }).join('');
- return '<section class="panel-sheet" id="cable-order"><h2>Первая закупка · розетки спальни</h2>'+
+ return guide+'<section class="panel-sheet"><h2>Трассы после пристройки</h2>'+
  line('Л10 · розетки спальни',fmt(lengthOf(bedRuns),1)+' м по осям')+
  para('Кандидат для Л10 — медный круглый ВВГнг(А)-LS 3×2,5 мм². Ориентир для сравнения цен — 50 м одним отрезом. До покупки сверьте длину каждого участка на месте и добавьте концы для разделки в щите, коробке и розетках. Раскладка световых линий с проходными выключателями требует отдельной проверки числа жил.')+
  '<details class="offer"><summary>Отрезки для обмера спальни</summary>'+branches+'</details>'+
