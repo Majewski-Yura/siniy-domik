@@ -1601,13 +1601,23 @@ function conduitDrawing(run,spec,project,ceilingOnly=false,color='#ffcf65'){
  const hit=ceilingOnly?g.edges.filter(e=>e.axis!==2).map(e=>'M'+e.samples.map(xyz).join('L')).join(' '):'';
  return '<g data-outside-mm="'+spec.outside+'" data-conduit="'+spec.code+'" data-wire-end="'+el.indexOf(run.to)+'"><title>'+esc(typ(run.from.name+' → '+run.to.name))+'</title>'+svg+(hit?'<path fill="none" stroke="transparent" stroke-width=".075" pointer-events="stroke" d="'+hit+'"/>':'')+'</g>';
 }
+function visiblePrintWires(){
+ const groups=new Set(displayedGroups.map(({id})=>id));
+ return latestWiringPlan.wires.filter(w=>wiringPlanPoint(w.start)&&wiringPlanPoint(w.end)&&
+  (cableScope!=='group'||w.group===circuit&&(branchEnd===null||el.indexOf(wiringPlanPoint(w.end))===branchEnd))&&
+  (!futureStage||!cableScope.startsWith('r')||groups.has(w.group)));
+}
 function wireRoutes(project,showBoxes=true){
  if(isGroundView())return groundRoutes(project,showBoxes);
- if(!project&&!futureStage&&mode==='draw'){
-  const wires=latestWiringPlan.wires.filter(wire=>cableScope!=='group'||wire.group===circuit&&
-   (branchEnd===null||el.indexOf(wiringPlanPoint(wire.end))===branchEnd));
+ if(!project&&mode==='draw'){
   const room=cableScope.startsWith('r')?ROOMS[Number(cableScope.slice(1))]:null;
-  const drawing=wiringPlanSvg(wires,true);
+  const additions=futureStage?displayedGroups.filter(({id})=>[11,18].includes(id)).map(({id,runs,spec})=>{
+   const branches=runs.filter(run=>run.from!==el[0]);
+   const boxes=[...new Set(branches.flatMap(run=>[run.from,run.to]))].filter(p=>p.type==='Распаечные коробки'&&[alice,lesha].includes(p.r));
+   return '<g data-wire-group="'+id+'">'+branches.map(run=>conduitDrawing(run,spec,(x,y)=>[x,y],true,circuitColors[id])).join('')+'</g>'+
+    boxes.map(p=>junctionMark(p,p.x,p.y)).join('');
+  }).join(''):'';
+  const drawing=wiringPlanSvg(visiblePrintWires(),true)+additions;
   if(!room)return drawing;
   return '<defs><clipPath id="wiring-room-clip">'+R(room.x-.16,room.y-.16,room.w+.32,room.h+.32,'white')+
    '</clipPath></defs><g clip-path="url(#wiring-room-clip)">'+drawing+'</g>';
@@ -1739,7 +1749,7 @@ function radiatorPipes(){
  return [...paths].join('');
 }
 function routes(layer=section){
- if(isWireView())return mode==='iso'?'':wireRoutes(null,false)+(isCableView()&&siteFloorScope()&&(futureStage||mode!=='draw')?siteRoutes(): '')+(isGroundView()?outdoorEarthRoute():'');
+ if(isWireView())return mode==='iso'?'':wireRoutes(null,false)+(isCableView()&&siteFloorScope()&&mode!=='draw'?siteRoutes(): '')+(isGroundView()?outdoorEarthRoute():'');
  if(section==='electric'&&electricTab==='panel')return mode==='iso'?'':outdoorEarthRoute()+siteRoutes();
  if(layer==='water')return (waterTab==='floor'?'':routes('supply'))+(waterTab==='inlet'?'':routes('heat'))+(mode==='draw'&&waterTab!=='floor'?gardenTapOverlay():'');
  const route=(d,c)=>P(d,c,.055,'.12 .09');
@@ -1795,8 +1805,9 @@ function diagram(){
  let labels=mapRooms((r,i)=>{const x=[1.9,5.45,2.55,2.55,5.72,isCableView()?6.33:5.83,5.9][i],y=[2.13,2.13,6.12,9.02,5.43,8.5,10.65][i];const detailed=section==='plan';
  if(previewBath()&&r.n===bath)return '';
  return '<g opacity="'+(detailed?1:.86)+'">'+(section==='heat'&&r.n===bath?T(5.095,10.65,r.n,.20):T(x,y,r.n,detailed?.295:.26))+(detailed?T(x,y+.32,fmt(r.w*r.h)+' м²',.195,'#acb4bf'):'')+'</g>'}).join('');
- let hits=isCableView()&&!futureStage&&mode==='draw'?'':section==='plan'?mapRooms((r,i)=>'<g'+link(r.n,i)+'>'+R(r.x,r.y,r.w,r.h,'transparent')+'</g>').join(''):source.map((p,i)=>{
+ let hits=section==='plan'?mapRooms((r,i)=>'<g'+link(r.n,i)+'>'+R(r.x,r.y,r.w,r.h,'transparent')+'</g>').join(''):source.map((p,i)=>{
  if(!pointVisible(p)||(filter!=='Все'&&filter!==p.type))return '';
+ if(isCableView()&&mode==='draw'&&(!futureStage||![alice,lesha].includes(p.r)||p.type==='Распаечные коробки'))return '';
  let focused=i===selected;
  if(isWireView()&&p.type==='Распаечные коробки')return junctionMark(p,p.x,p.y);
  if(p===waterHeader||p===heatHeader)return '<g'+link(p.name,i)+'>'+R(p.x-.20,p.y-.13,.40,.26,'transparent')+hallManifoldSymbol(p,focused)+'</g>';
@@ -2789,10 +2800,10 @@ function render(){
   $('legend').textContent=typ(cableLegend());
  }
  if(isCableView()&&!futureStage&&['iso','wall'].includes(mode))$('legend').textContent=typ('Расчётный вид для спусков и перепадов высот. Ручная раскладка приведена на общем плане.');
- if(isCableView()&&!futureStage&&mode==='draw'){
-  $('legend').textContent=typ('План Figma от 18 декабря · номера у вводов и выводов. Пунктир от щита, мелкий пунктир для 1,5 мм², точки для пятижильных кабелей.');
-  const rows=latestWiringPlan.wires.filter(w=>cableScope==='all'||cableScope==='group'&&w.group===circuit||cableScope.startsWith('r')&&
-   [w.start,w.end].some(id=>wiringPlanPoint(id)?.r===ROOMS[Number(cableScope.slice(1))].n));
+ if(isCableView()&&mode==='draw'){
+  $('legend').textContent=typ('Трассы существующего дома по PDF с размерами. Пунктир от щита, мелкий пунктир для 1,5 мм², точки для пятижильных кабелей.'+(futureStage?' В пристройке показаны проектные продолжения Л11 и Л18.':''));
+  const room=cableScope.startsWith('r')?ROOMS[Number(cableScope.slice(1))]:null;
+  const rows=visiblePrintWires().filter(w=>!room||[w.start,w.end].some(id=>wiringPlanPoint(id)?.r===room.n));
   $('details').insertAdjacentHTML('afterbegin',card('Электрика · план Figma','Ведомость кабелей',
    para('Длина отрезка со спусками, перепадами потолка и запасом по 30 см на каждом конце. Проектные размеры.')+
    '<details class="offer"><summary>Кабели · '+rows.length+'</summary>'+rows.map(w=>line(w.title,w.spec+' мм² · '+fmt(wiringCut(w).total,2)+' м')).join('')+'</details>'+
