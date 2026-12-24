@@ -44,6 +44,7 @@ function startTour(host,exit){
    v.push(x,z,y);c.push(rgb.r,rgb.g,rgb.b);
   }
  }
+ const oak='#cbab87',trim='#fff9ee';
  function block(x,y,z,w,d,h,col,kind){
   if(col===oak)kind='wood';
   if(col==='#969a9a')kind='metal';
@@ -216,7 +217,7 @@ function startTour(host,exit){
   }
   for(const poly of part.polygons)polygon(poly,part.color,({lit:'lit',mirrorLED:'lit',mirror:'mirror',metal:'metal',handle:'metal',glassDoor:'glass',cotton:'cloth',linen:'cloth',cloth:'cloth',porcelain:'satin'})[part.mat]||'solid');
  }
- const oak='#cbab87',trim='#fff9ee';
+
  for(const {h:[x,y],l:[u,v],o:[ox,oy]} of DOORS){
   const along=x!==u,sign=Math.sign(along?u-x:v-y),len=Math.abs(u-x)+Math.abs(v-y);
   barriers.push([Math.min(x,u),Math.min(y,v),Math.abs(x-u)||.035,Math.abs(y-v)||.035]);
