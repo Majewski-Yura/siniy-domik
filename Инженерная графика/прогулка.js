@@ -300,10 +300,10 @@ function startTour(host,exit){
  const stops=[
   [5,6.22,8.46,0,futureStage?'entry':'hall','Прихожая 1'],
   [4,5.89,futureStage?5.87:5.97,-.18,futureStage?'passage':'desk','Прихожая 2'],
-  [2,2.1,5.13,3.02,'kitchen','Кухня'],
+  [2,2.1,5.13,3.02,futureStage?'future':'kitchen','Кухня'],
   [2,2.52,6.14,-.79,futureStage?'lounge':'dining','Гостиная'],
   [3,2.55,9.50,-2.52,'bed','Спальня'],
-  [6,5.94,10.47,-2.37,'bath','Ванная'],
+  [6,5.94,10.47,-2.37,futureStage?'wash':'bath','Ванная'],
   ...(futureStage?[[0,2.32,2.17,-.64,'kids1','Детская Алисы'],[1,5.68,2.04,.16,'kids2','Детская Лёши']]:[])
  ].map(([room,x,y,heading,file,name],id)=>({room,x,y,heading,file,name,id}));
  // Координаты переходов совпадают с проёмами, а не с центрами соседних комнат.
