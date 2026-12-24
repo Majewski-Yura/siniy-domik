@@ -3007,13 +3007,16 @@ if(tourUrl.searchParams.get('walk')==='1'){
  tourUrl.searchParams.delete('walk');
  document.body.innerHTML='<div id="tour"><p>Загружаю дом…</p></div>';
  document.title='Прогулка по дому | Синий домик';
+ const firstView=new Image();
+ firstView.crossOrigin='anonymous';
+ firstView.src=futureStage?'tour/entry.jpg':'tour/hall.jpg';
  const tour=document.getElementById('tour');
  const loadTour=file=>new Promise((resolve,reject)=>{
   const script=document.createElement('script');
-  script.src='Инженерная графика/'+file;
+  script.src=file.startsWith('tour/')?file:'Инженерная графика/'+file;
   script.onload=resolve; script.onerror=reject;document.head.append(script);
  });
- Promise.all(['three.r128.min.js','детали интерьера.js','прогулка.js'].map(loadTour))
+ Promise.all(['three.r128.min.js',futureStage?'tour/future.js':'tour/current.js','прогулка.js?v=cycles1'].map(loadTour))
  .then(()=>startTour(tour,tourUrl)).catch(error=>{
   console.error(error);
   tour.innerHTML='<p>Не удалось открыть модель. Проверьте поддержку WebGL в браузере.</p><a style="color:#bbfa72">Вернуться к плану</a>';
