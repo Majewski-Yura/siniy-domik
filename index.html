@@ -2954,6 +2954,7 @@ $('plan').addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)ret
 window.addEventListener('pointerup',()=>{drag=null;setTimeout(()=>ignoreClick=false,0)});window.addEventListener('pointercancel',()=>{drag=null;ignoreClick=false});
 $('plan').addEventListener('click',e=>{if(ignoreClick){e.stopPropagation();e.preventDefault()}},true);
 function openAddress(){
+ if(new URLSearchParams(location.search).get('walk')==='1')return;
  const [route,query]=location.hash.slice(1).split('?'),[k,id,submode]=route.split('/');
  pipeEdition=new URLSearchParams(query).get('model')==='original'?'original':'current';
  if(k==='electric'&&id==='panel'){cabinetBundle=new URLSearchParams(query).get('bundle')==='rear'?'rear':'right';const tab=new URLSearchParams(query).get('panel');panelTab=Object.hasOwn(panelTabs,tab)?tab:'single'}
@@ -2982,7 +2983,7 @@ function openAddress(){
 Object.assign(paths,{wall:'M3 20V4h18v16H3Z M7 20v-9h5v9 M15 8h3v4h-3z',draw:'M3 3h18v18H3z M3 12h8V3 M11 15h10',list:'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1',iso:'m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10',shop:'M2 3h3l3 12h11l3-9H6 M9 19a1.1 1.1 0 1 0 0 .1 M18 19a1.1 1.1 0 1 0 0 .1',visual:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'});
 document.querySelector('.tabset').innerHTML=Object.entries(modeNames).map(([id,name])=>'<button id="'+id+'" aria-label="'+name+'">'+icon(id)+'</button>').join('');
 window.addEventListener('hashchange',openAddress);
-if(new URLSearchParams(location.search).get('walk')!=='1')openAddress();
+openAddress();
 </script><style>.wall-vertical,.wall-adjacent{display:flex;padding:7px 12px;gap:8px;background:#1d2125}.wall-vertical{justify-content:center}.wall-adjacent{justify-content:space-between}.wall-step{color:#d7e3ed;border:1px solid #48515a;border-radius:7px;padding:7px 12px;font-size:13px;min-height:34px}.wall-step:hover,.wall-step:focus-visible{color:var(--system);border-color:var(--system)}#orbit-scene{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#orbit-scene.rotating,#orbit-scene.rotating *{cursor:grabbing}.orbitbar{flex-wrap:wrap}.orbitbar>div{display:flex}#orbit-reset{font-size:17px}.wall-target{cursor:pointer}.wall-target:hover,.wall-target:focus-visible{stroke:var(--system);stroke-opacity:.62;outline:none}.wallbar #back-to-plan{font-size:13px;padding:7px 12px;margin:0}.line span,.line b{min-width:0;overflow-wrap:anywhere}.line span{flex:1}.line b{max-width:54%}#watertabs button[aria-pressed=true]{color:#80e9fc;background:#243b40}.action{display:block;width:100%;margin-top:12px;background:#303b2c;border:1px solid #41454c;border-radius:7px;color:#b4fb73;font-weight:550;font-size:12px;padding:8px}.action:hover{background:#3b4d33}.pointlist button[aria-pressed=true]{background:#30432a}.roomlist button:hover,.pointlist button:hover{background:#303238}#orbit-scene:focus{outline:none}#orbit-scene:focus-visible{box-shadow:inset 0 0 0 2px #a7bf94}#orbit-lines path{fill:none;stroke:#edf3f8;vector-effect:non-scaling-stroke;stroke-width:.85px;stroke-linejoin:round}.shell-lines{stroke-opacity:.43}.furniture-lines{stroke-opacity:.28}
 :is(#orbit-scene,#plan),:is(#orbit-scene,#plan) *{-webkit-tap-highlight-color:transparent}
 :is(#orbit-scene,#plan) [tabindex]:focus{outline:none}
